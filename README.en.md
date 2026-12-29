@@ -12,6 +12,13 @@ Rather than assuming every head unit offers the same capabilities, ScubyDrive ai
 
 > **V6 – development preview.** The first design target is the Zestech ZX10+, Android 10, and a 2000 × 1200 landscape display (5:3). The following images are design mockups, not screenshots verified on a real vehicle.
 
+## V7 – Boot Diagnostics and launcher (development)
+
+- [Proposed target profile](profiles/honda-city-2018-zx10plus.json): Honda City 2018, Zestech ZX10+ camera 360, Android 10; full restart on ignition is owner-reported, not measured.
+- [Boot Diagnostics](references/boot-performance.md) distinguishes cold boot, resume and app startup. Optional snapshots are isolated-bench-only; the offline timing analyzer does not change Android, firmware, CAN/MCU, power or OEM camera behavior.
+- V7 builds on the existing V6 interactive layout with six dock destinations, simulated YouTube Music/Spotify sources, a Boot Diagnostics settings screen, deferred decorative wallpaper, and playback tick suspension while idle.
+- The downloadable APK below is still V6. V7 has not been built, rendered on Android, or tested in a vehicle. Owner-designed app logo/startup artwork is planned separately (no firmware logo changes).
+
 ## Sneak peek
 
 ![ScubyDrive V6 — currently in development](docs/sneak-peek/01-app-intro.jpg)
@@ -53,7 +60,7 @@ flowchart LR
 | Component | Current status |
 | --- | --- |
 | Android audit skill | Source and mock-ADB tests included; does not modify the device |
-| Offline launcher | Source included, demo APK built and signed |
+| Offline launcher | V7 source in development; retained V6 demo APK built and signed |
 | V6 design | 16 screens, two Glass variants, seven introduction cards |
 | Connectivity, playback and driving/parked state | Simulated demo interactions and data |
 | Actual music-app launching and media-session control | Planned, not implemented |
@@ -103,7 +110,7 @@ The scanner tests run offline in Python without a connected device:
 python3 -m unittest discover -s tests -v
 ```
 
-All 14 mock-ADB tests passed. Launcher state and synthetic DOM interaction tests also passed. See the [APK and UI verification artifacts](launcher/verification/). These are not vehicle-safety or performance tests.
+All 25 V7 offline Python scanner and timing-analysis tests passed; the Node VM launcher-state regression also passed. Synthetic DOM and APK verification artifacts are historical V6 checks. See the [APK and UI verification artifacts](launcher/verification/). These are not vehicle-safety or performance tests.
 
 Perform a live read-only audit only on an explicitly authorized stationary target with a previously authorized ADB connection, following [the scanner workflow](SCANNER.md). Do not test while driving.
 
@@ -148,3 +155,4 @@ Original ScubyDrive software is released under the [MIT License](LICENSE). The l
 Interface suggestions, demo bug reports and improvements are welcome through [Issues](https://github.com/gopnikak47/scubydrive/issues) and pull requests. Contributions should preserve the read-only audit scope, OEM camera priority and the distinction between mock states and verified capabilities.
 
 **ScubyDrive is currently in development. It is not ready for use in a moving vehicle.**
+

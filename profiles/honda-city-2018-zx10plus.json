@@ -1,0 +1,10 @@
+{
+  "profile_id": "honda-city-2018-zx10plus",
+  "vehicle": {"make": "Honda", "model": "City", "model_year": 2018},
+  "ahu": {"model": "Zestech ZX10+ camera 360", "android_target_api": 29, "reported_android_release": "10"},
+  "source": "project target supplied by the owner; not a hardware inspection",
+  "observations": {"cold_boot_on_short_key_cycle": "owner reported logo and Android restart; unverified", "camera_360": "owner reports OEM camera app opens on turn signal; timing unmeasured"},
+  "unknown": ["actual SoC", "RAM", "storage", "firmware build", "display resolution", "sleep/resume support", "power draw", "camera latency", "Bluetooth/TPMS/DiPlay compatibility"],
+  "scope": {"development": "offline emulator or authorized isolated bench", "vehicle_connected": "read-only inspection when authorized and parked; no benchmarks or device writes", "oem_camera": "unchanged", "can_mcu_ecu_power_firmware": "out of scope"},
+  "status": "unverified-target"
+}

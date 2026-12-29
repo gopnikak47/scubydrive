@@ -12,6 +12,13 @@ Thay vì giả định mọi đầu Android đều có cùng khả năng, ScubyD
 
 > **V6 – bản đang phát triển.** Mục tiêu thiết kế ban đầu là Zestech ZX10+, Android 10, màn hình ngang 2000 × 1200 (5:3). Các hình bên dưới là bản thiết kế mô phỏng, không phải giao diện đã kiểm chứng trên xe thật.
 
+## V7 – Boot Diagnostics và launcher (đang phát triển)
+
+- [Hồ sơ thiết bị dự kiến](profiles/honda-city-2018-zx10plus.json): Honda City 2018, Zestech ZX10+ camera 360, Android 10; khởi động lại Android khi bật xe là hiện tượng do chủ dự án báo cáo, chưa đo thực tế.
+- [Boot Diagnostics](references/boot-performance.md): phân biệt cold boot, resume và thời gian mở launcher. Snapshot tùy chọn chỉ dành cho thiết bị thử độc lập; công cụ phân tích thời gian chạy ngoại tuyến, không thay đổi Android, firmware, CAN/MCU, cơ chế nguồn hoặc camera OEM.
+- Mã nguồn V7 sử dụng giao diện V6 làm nền, thêm dock 6 mục, nguồn âm thanh mô phỏng YouTube Music/Spotify, mục Khởi động trong Cài đặt, tải hình nền trang trí sau khung giao diện chính và ngừng timer playback giả lập khi không dùng.
+- APK hiện có bên dưới vẫn là V6. Chưa có APK V7 biên dịch/kiểm chứng hoặc kết quả thử nghiệm trên xe. Logo và artwork khởi động ứng dụng sẽ được tích hợp sau khi chủ dự án thiết kế (không thay logo firmware).
+
 ## Xem trước giao diện
 
 ![ScubyDrive V6 — currently in development](docs/sneak-peek/01-app-intro.jpg)
@@ -53,7 +60,7 @@ flowchart LR
 | Thành phần | Hiện trạng |
 | --- | --- |
 | Skill kiểm tra Android | Đã có mã nguồn và kiểm thử ADB giả lập, không tự thay đổi thiết bị |
-| Launcher ngoại tuyến | Đã có mã nguồn, APK demo biên dịch và ký |
+| Launcher ngoại tuyến | Mã nguồn V7 đang phát triển; APK demo V6 đã biên dịch và ký |
 | Giao diện V6 | 16 màn hình, 2 biến thể Glass, 7 ảnh giới thiệu |
 | Kết nối, phát nhạc, trạng thái Lái/Đỗ | Dữ liệu và tương tác mô phỏng trong demo |
 | Mở ứng dụng nhạc thật, điều khiển phiên phát | Hướng tích hợp tiếp theo, chưa triển khai |
@@ -103,7 +110,7 @@ Bài kiểm thử scanner chạy ngoại tuyến bằng Python, không cần c�
 python3 -m unittest discover -s tests -v
 ```
 
-14/14 bài kiểm thử ADB giả lập đã đạt. Các bài kiểm thử logic và sự kiện DOM giả lập của launcher cũng đạt. Xem [kết quả kiểm tra APK và giao diện](launcher/verification/) để đối chiếu. Đây chưa phải kiểm thử hiệu năng hoặc độ an toàn trên ô tô thật.
+25/25 bài kiểm thử Python (ADB giả lập và phân tích thời gian ngoại tuyến) đã đạt với mã nguồn V7. Kiểm thử logic launcher V7 qua Node VM đã đạt. Kiểm thử DOM và APK trong thư mục verification là kết quả lịch sử của V6. Xem [kết quả kiểm tra APK và giao diện](launcher/verification/) để đối chiếu. Đây chưa phải kiểm thử hiệu năng hoặc độ an toàn trên ô tô thật.
 
 Chỉ khi có thiết bị được ủy quyền rõ ràng, trạng thái dừng an toàn và kết nối ADB đã được cho phép từ trước mới thực hiện kiểm tra chỉ đọc theo [quy trình scanner](SCANNER.md). Không chạy kiểm tra trên xe đang di chuyển.
 
@@ -148,3 +155,4 @@ Mã nguồn gốc của ScubyDrive được phát hành theo [giấy phép MIT](
 Bạn có thể đề xuất cải tiến giao diện, báo lỗi trong bản demo hoặc đóng góp mã nguồn qua [Issues](https://github.com/gopnikak47/scubydrive/issues) và pull request. Khi đóng góp, vui lòng giữ nguyên nguyên tắc kiểm tra chỉ đọc, bảo vệ camera gốc và phân biệt tính năng mô phỏng với khả năng đã được xác minh.
 
 **ScubyDrive hiện đang phát triển. Chưa phải bản dành cho xe đang lưu thông.**
+

@@ -1,6 +1,6 @@
 ---
 name: scubydrive
-description: Audit an owned, authorized Android automotive head unit (AHU) through a strict read-only ADB workflow, compare reported hardware and firmware with published specifications, diagnose Android performance, evaluate camera-360 foreground/display latency without touching vehicle systems, assess basic DiPlay CarPlay compatibility, and design an uncluttered automotive launcher with safe Bluetooth hands-free, audio-first YouTube-family media and configurable app shortcuts. Use for Zestech ZX10+ or other AHUs, configuration verification, performance baselines, parked-camera observations, planning controlled app-compatibility tests, and offline launcher prototyping. Works with Codex and Claude Code on a trusted local computer.
+description: Audit an owned, authorized Android automotive head unit (AHU) through a strict read-only ADB workflow, compare reported hardware and firmware with published specifications, diagnose Android performance and cold-boot/resume/launcher readiness, evaluate camera-360 foreground/display latency without touching vehicle systems, assess basic DiPlay CarPlay compatibility, and design an uncluttered automotive launcher with safe Bluetooth hands-free, audio-first YouTube-family media and configurable app shortcuts. Use for Zestech ZX10+ or other AHUs, configuration verification, performance baselines, parked-camera observations, planning controlled app-compatibility tests, and offline launcher prototyping. Works with Codex and Claude Code on a trusted local computer.
 ---
 
 # ScubyDrive — AHU Detective
@@ -24,6 +24,13 @@ Collect reproducible evidence about the Android layer of an aftermarket head uni
 - Loading the skill makes the bundled offline launcher component discoverable in [launcher/](launcher/README.md). Skill installation alone never writes to an Android device, changes a home app, starts a vehicle service, or installs an APK.
 - The launcher is designed as a normal standalone Activity for an Android 10 (API 29) emulator or an explicitly authorized isolated bench unit. The APK and source must actually exist, and any limitations must be disclosed. Offline artifact construction and device installation are separate activities. If hardware requirements are uncertain, retain the mockup/preview and the OEM launcher.
 - Use the locally packaged replacement scanner solely under the existing hard safety boundaries. See [SCANNER.md](SCANNER.md) for provenance, tests, and exclusions. Do not transfer local reports or device identifiers to a repository.
+
+## Boot Diagnostics (V7 development)
+
+- Follow [boot performance](references/boot-performance.md) and the [Honda City 2018 / ZX10+ target profile](profiles/honda-city-2018-zx10plus.json). Confirm all hardware/firmware properties separately; the profile is not live evidence.
+- Distinguish OS cold boot, standby/resume, and app startup. On an authorized **isolated bench** only, the scanner's explicit boot-snapshot option adds one boot-complete property and generic kernel uptime query. It will not poll or read logs. Do not use the flag on a vehicle-connected AHU. Readiness is not boot duration or camera availability.
+- Analyze user-recorded comparable bench observations offline using `scripts/boot_report.py`. Do not benchmark a connected vehicle, change power or OEM boot behavior, or automate startup. Preserve the existing manufacturer/installer gate. Any abnormal behavior stops the evaluation.
+- V7 launcher source defers decoration and idle demo work and reports app readiness; no daemon, boot receiver, HOME category or device privileges. The old V6 APK is retained as an explicitly labeled artifact. No V7 APK is claimed until built and verified.
 
 ## Workflow
 
@@ -49,8 +56,10 @@ Collect reproducible evidence about the Android layer of an aftermarket head uni
 - Findings table: item | expected | observed evidence | interpretation | confidence (high/medium/low/unknown).
 - Discrepancy list, including plausible non-fraud explanations.
 - Performance observations, no unsupported causal conclusions.
+- Boot diagnostics: scenario, timing origin, observed boot-completion metadata if explicitly collected on an isolated bench, comparable trial counts and uncertainty, median/p95/worst where supported, and unknown resume support. Never equate app readiness with AHU or camera readiness.
 - Camera latency: external observations, trial counts, timing uncertainty, worst observed, compare baseline only where equivalent; state if not measured.
 - Launcher assessment: target resolution, basic app shortcuts, hands-free supported integration/fallback, YouTube/audio integration and preserved native video safety restrictions, camera non-interference constraints, mockup/test status.
 - DiPlay assessment: version/source, requirements, support status, APK inspection outcome, camera/overlay risk, compatibility gate, installation status (not tested unless actually tested).
 - Risk-ordered recommendations: safe observation; user-level change requiring confirmation; vendor/installer-only; forbidden.
 - Stop conditions and residual uncertainties. Do not claim a safety certification, zero interference, or compatibility without evidence.
+

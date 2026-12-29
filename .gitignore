@@ -6,3 +6,10 @@ report.json
 .env
 *.keystore
 local.properties
+
+boot-snapshot*.json
+observations*.json
+launcher/build/
+launcher/toolchain/
+launcher/node_modules/
+*.jks

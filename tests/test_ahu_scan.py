@@ -20,6 +20,8 @@ class FakeADB:
         self.responses = {
             ("devices",): "List of devices attached\nBENCH_FIXTURE\tdevice\n\n",
             ("shell", "id", "-u"): "2000\n",
+            scan.BOOT_COMPLETE_QUERY: "1\n",
+            scan.UPTIME_QUERY: "123.45 321.11\n",
             ("shell", "getconf", "_NPROCESSORS_ONLN"): "8\n",
             ("shell", "cat", "/proc/meminfo"): "MemTotal: 4026531 kB\nMemAvailable: 2241400 kB\nHugePages_Total: 0\n",
             ("shell", "cat", "/proc/loadavg"): "0.10 0.37 0.50 1/123 456\n",
@@ -69,6 +71,7 @@ class Tests(unittest.TestCase):
         self.assertEqual({"physical": "2000x1200", "override": "1600x960"}, result["display_size_reported"])
         self.assertFalse(result["vehicle_compatibility_verified"])
         self.assertFalse(result["camera_latency_measured"])
+        self.assertNotIn("boot_snapshot", result)
         self.assertNotIn("user_packages", result)
         self.assertNotIn("diplay_exact_package_present", result)
         self.assertNotIn(fake.serial, repr(result))
@@ -77,6 +80,41 @@ class Tests(unittest.TestCase):
         self.assertNotIn(("-s", fake.serial, *scan.USER_APPS_QUERY), fake.calls)
         self.assertNotIn(("-s", fake.serial, *scan.DIPLAY_QUERY), fake.calls)
         self.assertTrue(all(c == ("devices",) or c[2:] in scan.ALLOWED_QUERIES for c in fake.calls))
+
+    def test_boot_snapshot_requires_separate_bench_confirmation(self):
+        fake = FakeADB()
+        with self.assertRaises(scan.ScanError):
+            scan.scan(fake.serial, confirmed=True, boot_snapshot=True, runner=fake)
+        self.assertEqual(fake.calls, [])
+
+    def test_boot_snapshot_one_shot(self):
+        fake = FakeADB()
+        result = scan.scan(fake.serial, confirmed=True, boot_snapshot=True,
+                           confirmed_isolated_bench=True, runner=fake)
+        boot = result["boot_snapshot"]
+        self.assertTrue(boot["android_boot_completed_property"])
+        self.assertEqual(boot["kernel_uptime_seconds_at_snapshot"], 123.45)
+        self.assertIsNone(boot["boot_duration_seconds"])
+        self.assertIsNone(boot["sleep_resume_support"])
+        self.assertFalse(boot["camera_ready_verified"])
+        for query in (scan.BOOT_COMPLETE_QUERY, scan.UPTIME_QUERY):
+            self.assertEqual(fake.calls.count(("-s", fake.serial, *query)), 1)
+
+    def test_boot_snapshot_stops_without_polling(self):
+        for value in ("0", "", "unknown"):
+            fake = FakeADB({scan.BOOT_COMPLETE_QUERY: value})
+            with self.assertRaises(scan.ScanError):
+                scan.scan(fake.serial, confirmed=True, boot_snapshot=True,
+                          confirmed_isolated_bench=True, runner=fake)
+            self.assertEqual(len(fake.calls), 3)
+            self.assertEqual(fake.calls[-1][2:], scan.BOOT_COMPLETE_QUERY)
+
+    def test_boot_snapshot_rejects_bad_uptime(self):
+        fake = FakeADB({scan.UPTIME_QUERY: "invalid"})
+        with self.assertRaises(scan.ScanError):
+            scan.scan(fake.serial, confirmed=True, boot_snapshot=True,
+                      confirmed_isolated_bench=True, runner=fake)
+        self.assertEqual(fake.calls[-1][2:], scan.UPTIME_QUERY)
 
     def test_offline_wrong_or_multiple_target_stops(self):
         for output in (
@@ -165,4 +203,5 @@ class Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

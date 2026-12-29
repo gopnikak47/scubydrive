@@ -20,11 +20,12 @@ KEYSTORE="${DEMO_KEYSTORE:-$PWD/build/demo-signing.jks}"
 if [[ ! -f "$KEYSTORE" ]]; then
   keytool -genkeypair -alias scubydrive-demo -keyalg RSA -keysize 2048 -validity 3650     -dname "CN=ScubyDrive Demo" -keystore "$KEYSTORE"     -storepass android -keypass android -noprompt
 fi
-"$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias scubydrive-demo --ks-pass pass:android --key-pass pass:android --out build/ScubyDrive-v0.6.0-demo.apk build/aligned.apk
-"$TOOLS/apksigner" verify --verbose --print-certs build/ScubyDrive-v0.6.0-demo.apk > build/signature.txt
-"$TOOLS/aapt" dump badging build/ScubyDrive-v0.6.0-demo.apk > build/badging.txt
-"$TOOLS/aapt" dump permissions build/ScubyDrive-v0.6.0-demo.apk > build/permissions.txt
-"$TOOLS/aapt" dump xmltree build/ScubyDrive-v0.6.0-demo.apk AndroidManifest.xml > build/manifest.txt
-sha256sum build/ScubyDrive-v0.6.0-demo.apk > build/SHA256SUMS.txt
+"$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias scubydrive-demo --ks-pass pass:android --key-pass pass:android --out build/ScubyDrive-v0.7.0-dev.apk build/aligned.apk
+"$TOOLS/apksigner" verify --verbose --print-certs build/ScubyDrive-v0.7.0-dev.apk > build/signature.txt
+"$TOOLS/aapt" dump badging build/ScubyDrive-v0.7.0-dev.apk > build/badging.txt
+"$TOOLS/aapt" dump permissions build/ScubyDrive-v0.7.0-dev.apk > build/permissions.txt
+"$TOOLS/aapt" dump xmltree build/ScubyDrive-v0.7.0-dev.apk AndroidManifest.xml > build/manifest.txt
+sha256sum build/ScubyDrive-v0.7.0-dev.apk > build/SHA256SUMS.txt
 echo "Built and statically verified:"
 cat build/SHA256SUMS.txt
+

@@ -45,11 +45,13 @@ DISPLAY_QUERY = ("shell", "wm", "size")
 DENSITY_QUERY = ("shell", "wm", "density")
 USER_APPS_QUERY = ("shell", "pm", "list", "packages", "-3")
 DIPLAY_QUERY = ("shell", "pm", "list", "packages", "com.shihab.diplay")
+BOOT_COMPLETE_QUERY = ("shell", "getprop", "sys.boot_completed")
+UPTIME_QUERY = ("shell", "cat", "/proc/uptime")
 
 ALLOWED_QUERIES = frozenset(PROPERTY_QUERIES.values()) | {
     IDENTITY_QUERY, CORE_QUERY, MEMORY_QUERY, LOAD_QUERY,
     STORAGE_QUERY, DISPLAY_QUERY, DENSITY_QUERY,
-    USER_APPS_QUERY, DIPLAY_QUERY,
+    USER_APPS_QUERY, DIPLAY_QUERY, BOOT_COMPLETE_QUERY, UPTIME_QUERY,
 }
 
 # The CLI uses the OS-provided subprocess runner. Tests inject only a fake runner.
@@ -217,19 +219,43 @@ def _packages(value: str) -> list[str]:
     return sorted(names)
 
 
+def _boot_snapshot(serial: str, runner: Runner) -> dict:
+    # One shot, no polling, no restart, no bootloader or vendor data.
+    complete = _query(serial, BOOT_COMPLETE_QUERY, runner)
+    if complete != "1":
+        raise ScanError("Android boot completion is absent or uncertain; stop without polling.")
+    raw = _query(serial, UPTIME_QUERY, runner)
+    match = re.fullmatch(r"([0-9]{1,10}(?:\.[0-9]{1,3})?)\s+[0-9]{1,12}(?:\.[0-9]{1,3})?", raw)
+    if not match:
+        raise ScanError("Unexpected uptime response; stop.")
+    return {
+        "android_boot_completed_property": True,
+        "kernel_uptime_seconds_at_snapshot": float(match.group(1)),
+        "boot_duration_seconds": None,
+        "sleep_resume_support": None,
+        "camera_ready_verified": False,
+        "note": "Uptime is not boot duration. This snapshot does not identify a power transition or prove OEM readiness.",
+    }
+
+
 def scan(
     serial: str,
     *,
     confirmed: bool,
     include_user_apps: bool = False,
     check_diplay: bool = False,
+    boot_snapshot: bool = False,
+    confirmed_isolated_bench: bool = False,
     runner: Runner = run_adb,
 ) -> dict:
     if not confirmed:
         raise ScanError("Confirm owner authorization and safe stationary conditions first.")
+    if boot_snapshot and not confirmed_isolated_bench:
+        raise ScanError("Boot snapshot requires separately confirmed isolated bench hardware.")
     _validate_target(serial, runner)
     if _query(serial, IDENTITY_QUERY, runner) != "2000":
         raise ScanError("Nonstandard ADB shell privilege; stop.")
+    boot = _boot_snapshot(serial, runner) if boot_snapshot else None
     props = {}
     for key, args in PROPERTY_QUERIES.items():
         raw = _query(serial, args, runner)
@@ -248,6 +274,8 @@ def scan(
         "camera_latency_measured": False,
         "vehicle_compatibility_verified": False,
     }
+    if boot is not None:
+        result["boot_snapshot"] = boot
     if include_user_apps:
         result["user_packages"] = _packages(_query(serial, USER_APPS_QUERY, runner))
         result["contains_private_package_names"] = True
@@ -265,11 +293,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirmed-authorized-stationary", action="store_true", help="Attest explicitly authorized, safe stationary conditions.")
     parser.add_argument("--include-user-apps", action="store_true", help="Only after separate consent; package names may be sensitive.")
     parser.add_argument("--check-diplay", action="store_true", help="Check only exact known DiPlay package identity.")
+    parser.add_argument("--boot-snapshot", action="store_true", help="One-shot generic boot completion and uptime snapshot, isolated bench only.")
+    parser.add_argument("--confirmed-isolated-bench", action="store_true", help="Separately attest physically isolated, authorized bench hardware; not an in-vehicle AHU.")
     parser.add_argument("--output", type=Path, help="Write a new private local JSON file instead of stdout; no overwrite.")
     args = parser.parse_args(argv)
     try:
         report = scan(args.serial, confirmed=args.confirmed_authorized_stationary,
-                      include_user_apps=args.include_user_apps, check_diplay=args.check_diplay)
+                      include_user_apps=args.include_user_apps, check_diplay=args.check_diplay,
+                      boot_snapshot=args.boot_snapshot, confirmed_isolated_bench=args.confirmed_isolated_bench)
         data = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
         if args.output:
             # Host-only file creation. No device writes; no overwrite.
@@ -289,4 +320,5 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 

@@ -31,6 +31,10 @@ python3 scripts/ahu_scan.py --serial SERIAL --confirmed-authorized-stationary --
 
 Replace `SERIAL` locally with the exact already-authorized selected device. It is deliberately excluded from the report. The scanner requires exactly one authorized online device and produces a new local output file without overwriting one. If a query is unavailable, errors, times out, or yields unexpected output, stop; do not substitute arbitrary commands. The collector does not measure camera safety or establish hardware compatibility. `--include-user-apps` requires separate explicit consent because package names may be private. The default excludes app names.
 
+## Boot diagnostics (optional)
+
+The [V7 boot guide](references/boot-performance.md) describes the Honda City 2018 / ZX10+ target, the optional isolated-bench-only boot snapshot, and the local manual timing analyzer. No extra ADB commands are permitted. Retain the default scanner on a vehicle-connected unit and do not benchmark it. Neither skill nor launcher changes OEM power/boot/camera behavior.
+
 ## Use the launcher demo
 
 The launcher is an ordinary standalone visual prototype targeting Android 10 (API 29), with no default-home registration, vehicle interfaces or access to live OEM data. A skill-aware agent can find the bundled demo source and APK in `launcher/` and explain its offline use. The APK may be used for an emulator or, after a separately documented safety gate and approval, an isolated bench unit. Do not install it on a vehicle-connected AHU using the skill.
@@ -42,3 +46,4 @@ The agent must **never** auto-install, change the home app, modify system settin
 ScubyDrive is independently developed. Android, Apple CarPlay, Google Maps, YouTube, Beach Bunny and vehicle/product names are references to their respective owners, not evidence of endorsement or compatibility. The repository should contain only user-approved, public-safe materials. Keep locally collected reports and device identifiers out of Git. Do not publish real device screenshots or map imagery containing personal data.
 
 A package does not convey permission to access or change a real device. Stop when authorization, isolation, documented supported behavior, or safety is uncertain.
+

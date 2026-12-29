@@ -8,12 +8,16 @@ import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.graphics.Color;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
 /** Offline interactive design preview only. No Android, vehicle, or OEM service integration. */
 public final class MainActivity extends Activity {
     private WebView web;
+    private boolean readyReported;
+    private boolean readinessRequested;
     private static final String LOCAL = "file:///android_asset/";
+    private static final String ENTRY = LOCAL + "index.html";
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
@@ -35,6 +39,43 @@ public final class MainActivity extends Activity {
         cfg.setDomStorageEnabled(false);
         cfg.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                if (view != web || !ENTRY.equals(url) || readinessRequested || readyReported) return;
+                readinessRequested = true;
+                // The local UI signals after rendering Home and registering click handlers.
+                // No injected JS bridge, device data, or external page is involved.
+                view.evaluateJavascript("window.scubyDriveReady === true", result -> {
+                    if (web != view || isFinishing() || isDestroyed()) return;
+                    if (!"true".equals(result)) {
+                        readinessRequested = false;
+                        return; // A broken/unfinished UI must not be counted as ready.
+                    }
+                    view.postVisualStateCallback(1L, new WebView.VisualStateCallback() {
+                        @Override public void onComplete(long requestId) {
+                            if (web != view || isFinishing() || isDestroyed()) return;
+                            final ViewTreeObserver observer = view.getViewTreeObserver();
+                            if (!observer.isAlive()) return;
+                            observer.addOnDrawListener(new ViewTreeObserver.OnDrawListener() {
+                                private boolean posted;
+                                @Override public void onDraw() {
+                                    if (posted) return;
+                                    posted = true;
+                                    // Remove and report after the actual drawing traversal.
+                                    view.post(() -> {
+                                        if (observer.isAlive()) observer.removeOnDrawListener(this);
+                                        if (web != view || readyReported || isFinishing() ||
+                                                isDestroyed() || !view.isShown()) return;
+                                        readyReported = true;
+                                        // App readiness only, NOT physical AHU boot.
+                                        reportFullyDrawn();
+                                    });
+                                }
+                            });
+                            view.invalidate();
+                        }
+                    });
+                });
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !req.getUrl().toString().startsWith(LOCAL);
             }
@@ -43,7 +84,7 @@ public final class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl(LOCAL + "index.html");
+        web.loadUrl(ENTRY);
     }
     @Override public void onBackPressed() {
         if (web != null) web.evaluateJavascript("window.demoBack && window.demoBack()", null);
@@ -54,3 +95,4 @@ public final class MainActivity extends Activity {
         super.onDestroy();
     }
 }
+

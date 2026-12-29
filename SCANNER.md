@@ -15,8 +15,13 @@ Queries read:
 
 The scanner does not inspect app content, logs, screenshots, contacts, VIN, GPS, network configuration, Bluetooth identifiers, camera interfaces, vehicle services, hidden APIs or low-level hardware. Reported strings are evidence, not proof of specific SoC, panel configuration, total flash storage, camera timing, or safe actual driving operation.
 
+- With explicit isolated-bench confirmation and the separate `--boot-snapshot` flag only: generic `sys.boot_completed` and `/proc/uptime`, once each, after validated target/UID. Stops without polling if boot completion is not exactly 1. Default scan unchanged. Uptime is not elapsed boot duration. See [boot performance](references/boot-performance.md).
+
+The companion `scripts/boot_report.py` analyzes comparable manually recorded isolated-bench timings entirely offline. It does not invoke ADB, infer a cause, or certify vehicle/camera compatibility.
+
 ## Verification
 
 Offline tests use hard-coded fictitious ADB responses only. They cover explicit authorization, selected target, rejected multiple/offline/unauthorized device, normal shell privileges, unexpected output, fixed allowlist, exact optional package check, default minimized data, and absence of device serial in output.
 
 No real ADB device was contacted; runtime compatibility with specific Android builds is unverified. Some versions may return unfamiliar formats or lack a command. Stop and report the limitation rather than attempting extra commands or escalating privilege.
+
