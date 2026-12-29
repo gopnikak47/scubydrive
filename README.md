@@ -10,7 +10,17 @@ A Vietnamese-first Android head-unit project that brings two things together: a 
 
 ## Sneak peek
 
-The V6 Stitch design visuals are being exported at full HD or higher. This public repository contains the complete MIT-licensed source for the standalone launcher demo now; the full-resolution gallery will be added separately.
+![ScubyDrive V6](docs/sneak-peek/01-app-intro.jpg)
+
+The images are design mockups, not screenshots from a running APK on an actual vehicle. The design frames render at 2000 × 1200. This gallery uses native-resolution captures cropped to 1980 × 1188 (still exceeds Full HD) to exclude the browser pointer; no upscaling. [All 16 screens](docs/screens/) · [Glass variants](docs/glass/). Native Stitch ZIP export was unavailable, so these previews are captured from the original rendered image assets. The Android demo’s complete independent source is included under `launcher/src/`.
+
+| Navigation | Now playing |
+| --- | --- |
+| ![Navigation](docs/sneak-peek/02-app-intro.jpg) | ![Music](docs/sneak-peek/03-app-intro.jpg) |
+| Phone & connectivity | Personalization |
+| ![Connectivity](docs/sneak-peek/04-app-intro.jpg) | ![Personalization](docs/sneak-peek/05-app-intro.jpg) |
+| Apps | Information |
+| ![Apps](docs/sneak-peek/06-app-intro.jpg) | ![Information](docs/sneak-peek/07-app-intro.jpg) |
 
 ## One project, two connected components
 
