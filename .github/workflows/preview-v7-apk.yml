@@ -1,0 +1,88 @@
+name: Capture exact V7 Bench APK on Android 10 emulator
+on:
+  push:
+    branches: [preview/v7-screens]
+    paths:
+      - '.github/workflows/preview-v7-apk.yml'
+      - 'launcher/preview/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify exact published APK bytes
+        shell: bash
+        run: |
+          printf '%s  %s\n' '8bf1213f6d174b1781c830e7c05a2b174338fcaf43143c0001c64ea640365fed' 'launcher/apk/ScubyDrive-v0.7.0-bench.apk' | sha256sum -c -
+          test -e /dev/kvm
+          if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+            sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+          fi
+      - name: Prepare official Android 10 emulator toolchain
+        shell: bash
+        run: |
+          export ANDROID_HOME="${RUNNER_TEMP}/android-sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME/cmdline-tools" "${RUNNER_TEMP}/cli"
+          curl --fail --location --retry 2 --output "${RUNNER_TEMP}/cli.zip" https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
+          printf '%s  %s\n' '4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583' "${RUNNER_TEMP}/cli.zip" | sha256sum -c -
+          unzip -q "${RUNNER_TEMP}/cli.zip" -d "${RUNNER_TEMP}/cli"
+          mv "${RUNNER_TEMP}/cli/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          rc=${PIPESTATUS[1]}
+          set -o pipefail
+          test "$rc" -eq 0
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "emulator" "system-images;android-29;google_apis;x86_64"
+          export ANDROID_AVD_HOME="${RUNNER_TEMP}/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name scubydrive_v7 --package "system-images;android-29;google_apis;x86_64" --device "pixel_c"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path(os.environ["ANDROID_AVD_HOME"])/"scubydrive_v7.avd"/"config.ini"
+          text=p.read_text()
+          overrides={"hw.lcd.width":"1200","hw.lcd.height":"2000","hw.lcd.density":"240","hw.initialOrientation":"landscape","hw.ramSize":"3072","hw.keyboard":"yes"}
+          text="\n".join(line for line in text.splitlines() if line.split("=",1)[0].strip() not in overrides)
+          p.write_text(text+"\n"+"\n".join(f"{k}={v}" for k,v in overrides.items())+"\n")
+          PY
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nANDROID_AVD_HOME=%s\n' "$ANDROID_HOME" "$ANDROID_HOME" "$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+      - name: Start isolated emulator, install published APK and capture
+        shell: bash
+        run: |
+          mkdir -p screenshots
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          adb start-server
+          test "$(adb devices | sed -n '2,$p' | grep -c '[^[:space:]]' || true)" -eq 0
+          "$ANDROID_HOME/emulator/emulator" -avd scubydrive_v7 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -memory 3072 > "${RUNNER_TEMP}/emulator.log" 2>&1 &
+          EMU_PID=$!
+          trap 'kill "$EMU_PID" 2>/dev/null || true' EXIT
+          timeout 360 adb -s emulator-5554 wait-for-device
+          for attempt in $(seq 1 150); do
+            if [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" == '1' ]]; then break; fi
+            kill -0 "$EMU_PID"
+            sleep 2
+          done
+          test "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
+          test "$(adb -s emulator-5554 shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          test "$(adb -s emulator-5554 shell getprop ro.build.version.sdk | tr -d '\r')" = 29
+          test "$(adb devices | sed -n '2,$p' | grep -c '[^[:space:]]' || true)" -eq 1
+          adb -s emulator-5554 shell input keyevent 82
+          adb -s emulator-5554 install launcher/apk/ScubyDrive-v0.7.0-bench.apk
+          adb -s emulator-5554 shell am start -W -n com.scubydrive.bench/com.scubydrive.demo.MainActivity
+          python3 launcher/preview/capture-emulator.py
+      - name: Upload screen captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ScubyDrive-V7-Android10-APK-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 30
