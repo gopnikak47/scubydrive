@@ -1,6 +1,6 @@
 # ScubyDrive — launcher demo and V7 Bench
 
-**Current Android source: [V7 Bench](BENCH-V7.md).** The Android APK uses a separate package (`com.scubydrive.bench`, version 0.7.0-bench, versionCode 3), with isolated-test-only app shortcuts and app-private appearance settings. The V6 APK and desktop mockup below are historical; they do not describe the current Android runtime. Build status must be checked in the GitHub Actions artifact. No vehicle installation or safety verification is implied.
+**Current Android source: [V7 Bench](BENCH-V7.md).** The Android APK uses a separate package (`com.scubydrive.bench`, version 0.7.0-bench, versionCode 3), with isolated-test-only app shortcuts and app-private appearance settings. The V6 APK and desktop mockup below are historical; they do not describe the current Android runtime. [V7 Bench APK](apk/ScubyDrive-v0.7.0-bench.apk) was successfully built and statically verified. See [V7 verification](verification/v7-bench/BUILD.md). No vehicle installation or safety verification is implied.
 
 ## Historical V6 desktop mockup
 

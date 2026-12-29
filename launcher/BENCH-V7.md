@@ -18,6 +18,10 @@ The desktop `index.html` remains the V6 style interaction mockup; `bench.html` i
 
 OEM hands-free background behavior, actual TPMS, CarPlay/Android Auto, DiPlay launch/install, system PiP, live navigation embedded inside ScubyDrive, vehicle state, firmware boot animation, CAN/MCU, camera 360, power management, default-home replacement, and OEM app controls. DiPlay presence is not proof of compatibility. The prior mockup PiP screen remains desktop-only. A verified, safe, public API and separate test/installation approval are needed for each hardware-dependent integration.
 
+## Verified test APK
+
+[Download the exact V7 Bench APK](apk/ScubyDrive-v0.7.0-bench.apk) · [Build verification](verification/v7-bench/BUILD.md) · [Successful CI run](https://github.com/gopnikak47/scubydrive/actions/runs/52515469854). SHA-256: `8bf1213f6d174b1781c830e7c05a2b174338fcaf43143c0001c64ea640365fed`. Build and static checks passed. Runtime compatibility remains untested.
+
 ## Build and validation
 
 The GitHub Actions workflow `.github/workflows/build-v7-bench.yml` builds with Android platform 29, Build Tools 35.0.0, ECJ 3.39.0, fresh demo signing, static signature/manifest checks and an APK artifact with SHA-256. It never uploads the signing private key. A future independently signed APK may not update a prior bench build; do not bypass signature errors. This is development signing and not a release certificate.

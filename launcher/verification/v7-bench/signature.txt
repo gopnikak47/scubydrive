@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=ScubyDrive Demo
+Signer #1 certificate SHA-256 digest: 3453316d9cf7c07847aacc72781537a084c161b02ed47282143e108b30d54aa3
+Signer #1 certificate SHA-1 digest: 7170293bd1259bdcdaaecde4d4ea384a7a513e62
+Signer #1 certificate MD5 digest: ce185f3a59ffde073ecf383d19f90682
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: c778f8d7517ef6d86758da4aefa2e4cd549c1da1d565a012820ef13c6e218a11
+Signer #1 public key SHA-1 digest: ad2e841ce04ebb7ffd89b8acb5c7bddc82b3a58d
+Signer #1 public key MD5 digest: 8e5a5a2f0f50ffda1a5766f2e5d8d477

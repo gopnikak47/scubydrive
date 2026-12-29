@@ -14,6 +14,8 @@ Thay vì giả định mọi đầu Android đều có cùng khả năng, ScubyD
 
 ## V7 Bench – tích hợp Android thử nghiệm
 
+[Tải ScubyDrive-v0.7.0-bench.apk](launcher/apk/ScubyDrive-v0.7.0-bench.apk) · [Kiểm tra build V7](launcher/verification/v7-bench/BUILD.md). APK đã build và ký thử nghiệm thành công; chưa chạy trên Android thật.
+
 Mã nguồn Android hiện dùng package riêng `com.scubydrive.bench` (0.7.0-bench, API 29). [Thông tin bản Bench](launcher/BENCH-V7.md) · [GitHub Actions build](https://github.com/gopnikak47/scubydrive/actions/workflows/build-v7-bench.yml). Bản này chỉ dành cho trình giả lập hoặc thiết bị Android đã cô lập khỏi xe. Mở Google Maps, Spotify, YouTube Music đã cài và giao diện gọi/Bluetooth chuẩn Android thông qua thao tác người dùng; lưu thiết lập giao diện riêng. DiPlay chỉ kiểm tra sự hiện diện package sau khi đồng ý; TPMS, hands-free OEM, PiP thật, projection và camera chưa tích hợp/kiểm chứng. Không dùng trên AHU đang kết nối xe.
 
 ## V7 – Boot Diagnostics và launcher (đang phát triển)

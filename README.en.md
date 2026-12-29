@@ -14,6 +14,8 @@ Rather than assuming every head unit offers the same capabilities, ScubyDrive ai
 
 ## V7 Bench – Android integration preview
 
+[Download ScubyDrive-v0.7.0-bench.apk](launcher/apk/ScubyDrive-v0.7.0-bench.apk) · [V7 build verification](launcher/verification/v7-bench/BUILD.md). Build and demo signing passed; Android runtime remains untested.
+
 Current Android source uses separate package `com.scubydrive.bench` (0.7.0-bench, API 29). [Bench guide](launcher/BENCH-V7.md) · [GitHub Actions build](https://github.com/gopnikak47/scubydrive/actions/workflows/build-v7-bench.yml). Isolated emulator/device use only: open installed Google Maps, Spotify and YouTube Music and existing dialer/Bluetooth UI through direct user actions; persist app appearance settings. DiPlay presence only with explicit consent; actual OEM hands-free, TPMS, PiP, projection and camera integration remain unverified and unimplemented. Not for a vehicle-connected head unit.
 
 ## V7 – Boot Diagnostics and launcher (development)
