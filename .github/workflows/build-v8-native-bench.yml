@@ -1,0 +1,56 @@
+name: Build ScubyDrive V8 Native Bench
+on:
+  push:
+    branches: [main, feat/v8-native-launcher]
+    paths:
+      - 'launcher-v8/**'
+      - 'scripts/configure_launcher_v8.py'
+      - 'scripts/plan_launcher.py'
+      - 'tests/**'
+      - '.github/workflows/build-v8-native-bench.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e6cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Run offline unit and regression tests
+        run: |
+          python3 -m unittest discover -s tests -v
+          node launcher/test-state.cjs
+          node launcher/test-bench.cjs
+          mkdir -p /tmp/bench-route-test /tmp/v8-core-test
+          javac -d /tmp/bench-route-test launcher/src/main/java/com/scubydrive/demo/BenchRoute.java launcher/tests/BenchRouteTest.java
+          java -cp /tmp/bench-route-test com.scubydrive.demo.BenchRouteTest
+          javac -d /tmp/v8-core-test launcher-v8/src/main/java/com/scubydrive/launcher/model/*.java launcher-v8/tests/LauncherCoreTest.java
+          java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
+      - name: Setup JDK 21 and Android SDK
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android SDK packages
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0"
+      - name: Build and verify V8 Native Bench APK
+        run: |
+          ANDROID_SDK_ROOT="${ANDROID_HOME}" bash launcher-v8/build.sh
+      - name: Upload V8 APK and verification reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ScubyDrive-V8-Native-Bench
+          path: |
+            launcher-v8/build/ScubyDrive-v0.8.0-bench.apk
+            launcher-v8/build/badging.txt
+            launcher-v8/build/permissions.txt
+            launcher-v8/build/manifest.txt
+            launcher-v8/build/signature.txt
+            launcher-v8/build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

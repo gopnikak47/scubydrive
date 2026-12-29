@@ -1,0 +1,71 @@
+{
+  "schema": "scuby.launcher.plan.v1",
+  "source_scan_sha256": "0cc73c56b80aaf2187d1d453fc8c63cad9af38b46a33f46fbfc08f8417e18cc9",
+  "source_status": "complete",
+  "ready_for_codegen": true,
+  "blocked_by": [],
+  "warnings": [],
+  "android": {
+    "reported_release": "10",
+    "reported_api": 29,
+    "baseline_min_sdk": 21,
+    "bench_target_sdk": 29,
+    "compile_sdk_minimum": 29,
+    "reported_abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ],
+    "native_libraries": "none_by_default"
+  },
+  "display": {
+    "effective_px": [
+      2000,
+      1200
+    ],
+    "effective_density_dpi": 240,
+    "approx_dp": [
+      1333.3,
+      800.0
+    ],
+    "long_to_short_aspect": 1.667,
+    "responsive": true,
+    "layout_hint": "wide_two_pane",
+    "min_touch_target_dp": 48,
+    "test_actual_orientation_and_insets": true
+  },
+  "resources": {
+    "reported_ram_kib": 4096000,
+    "tier": "balanced",
+    "rendering": "native_views_preferred",
+    "startup": "render essentials first; defer decoration and noncritical setup",
+    "wallpaper": "bounded, local, downsampled static asset; no animated backgrounds",
+    "background_work": "none by default",
+    "unnecessary_dependencies": "avoid"
+  },
+  "feature_policy": {
+    "ordinary_app_shortcuts": "user_selected_and_supported_public_intents_only",
+    "maps": "launch installed app; live embed requires supported SDK and separate review",
+    "audio": "supported audio-only route; preserve native video restrictions",
+    "bluetooth_hfp": "unverified; OEM supported UI fallback",
+    "tpms": "unverified; no values until supported interface is independently confirmed",
+    "diplay": "unverified; assess official package separately",
+    "pip": "unverified; require API and supported app capability; no overlay",
+    "camera": "OEM only; no interception or takeover",
+    "can_vehicle_access": "prohibited",
+    "default_home_boot_daemon": "prohibited"
+  },
+  "build": {
+    "type": "standalone_bench_apk",
+    "permissions_default": [],
+    "package": "new_unique_package_not_oem",
+    "compile_target_policy": "Match observed API for isolated bench baseline; compile with installed SDK >= target. Do not lower target to bypass protections; production target follows current Android policy.",
+    "steps": [
+      "design original UI or import user-authorized Stitch design",
+      "write native Android source using plan; use supported public app intents",
+      "build offline from trusted prepared Android SDK/Gradle; no ADB",
+      "verify APK signature, package, min/target SDK, permissions and native ABIs",
+      "run emulator at reported API and size; capture real screenshots and startup timings",
+      "deliver APK, SHA-256, source, build instructions and limitations"
+    ]
+  }
+}

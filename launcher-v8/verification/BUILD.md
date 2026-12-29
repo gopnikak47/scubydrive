@@ -1,0 +1,58 @@
+# Verified Build — ScubyDrive V8 Native Bench (`0.8.0-bench`)
+
+- **Deliverable:** [ScubyDrive-v0.8.0-bench.apk](../apk/ScubyDrive-v0.8.0-bench.apk)
+- **Package:** `com.scubydrive.launcher`, `versionCode 1`, `versionName 0.8.0-bench`
+- **Size:** `412,217 bytes` (~403 KB)
+- **SHA-256:** `e2cdcdc16e530d3a2f66442ace75d393b6f0b9e996bb36176e04061606f20a87`
+- **Plan fixture:** `launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json` (**synthetic test fixture only** — not a real vehicle or AHU scan)
+- **SDK compatibility:** `minSdkVersion 21` (Android 5.0), `targetSdkVersion 29` (from plan fixture), `compileSdkVersion 34` (Android 14)
+- **ABIs:** Universal pure Java — zero `.so` native libraries (`native-code:` absent from `badging.txt`)
+- **Requested permissions:** None (`aapt2 dump permissions` lists only `package: com.scubydrive.launcher`)
+- **Manifest audit:** Single exported `MainActivity` with `MAIN` + `LAUNCHER` only. Zero `HOME` category, `BOOT_COMPLETED`, `receiver`, `service`, `provider`, `SYSTEM_ALERT_WINDOW`, or `WebView`. Android 11+ `<queries>` entries cover only allowlisted official apps/actions (`Maps`, `YouTube Music`, `Spotify`, `Android Auto`, `ACTION_DIAL`, `ACTION_BLUETOOTH_SETTINGS`, `geo:`, `CATEGORY_APP_MUSIC`).
+
+## Toolchain & Signing
+
+- JDK `21` (`javac --release 8 -encoding UTF-8 -Xlint:deprecation`)
+- Android SDK Build Tools `35.0.0` (`aapt2`, `d8 --min-api 21`, `zipalign -f -p 4`, `apksigner`)
+- Android SDK Platform `34` (`compileSdk=34 >= max(targetSdk, 30)`)
+- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `d65127a4ace99fd4c815c84fe5428270b4db64b4fc10fb69174c691804b7df9f`). Verified v1, v2, and v3 schemes (`signature.txt`). **Not a production release key; private keystore is never committed.**
+
+## Verification Artifacts
+
+- [SHA256SUMS.txt](SHA256SUMS.txt)
+- [signature.txt](signature.txt)
+- [badging.txt](badging.txt)
+- [permissions.txt](permissions.txt)
+- [manifest.txt](manifest.txt)
+
+## Offline Tests (All Passed)
+
+- `python3 -m unittest discover -s tests -v`: **43 tests OK** (includes new `tests/test_v8_plan_config.py`)
+- `node launcher/test-state.cjs`: **PASS** (historical V6/V7 regression)
+- `node launcher/test-bench.cjs`: **PASS** (historical V7 regression)
+- `com.scubydrive.demo.BenchRouteTest`: **PASS** (historical V7 route test)
+- `com.scubydrive.launcher.LauncherCoreTest`: **PASS** (V8 state, allowlist, capability gates, responsive metrics)
+
+## Android 10 (API 29) Emulator Verification
+
+- **Emulator:** Android Emulator `37.3.10.0`, AVD `scuby_api29_x64` (`system-images;android-29;default;x86_64`), **software CPU emulation (TCG, `-accel off`, no `/dev/kvm`)**, SwiftShader GLES, 2048 MB RAM.
+- **Resolutions tested:** `2000×1200 @ 240 dpi` (primary), `1280×720 @ 160 dpi`, `1024×600 @ 160 dpi`.
+- **Install & stability:** `adb install -r` succeeded; **zero crashes** (`NO CRASHES FOUND` in `adb logcat -d *:E` for `com.scubydrive|AndroidRuntime|FATAL EXCEPTION`).
+- **Touch interaction:** Real tap at dock center `(1000, 1110)` transitioned Home → App Drawer (`docs/screenshots/v8-emulator/16-touch-tap-apps.png`).
+- **App startup timing (TCG software emulation only — NOT AHU hardware speed, NOT OS boot):**
+  - `LaunchState: COLD`, `Status: ok`
+  - `ScubyDriveStartup: first_frame_ms=4921` (`screen=HOME`, `api=29`, `plan_tier=balanced`)
+  - `ActivityTaskManager: Fully drawn +11s218ms`, `Displayed +14s893ms`, `TotalTime: 11218 ms`
+- **Truthful capability checks observed on API 29 emulator:**
+  - Bluetooth hardware absent on AVD → displayed `BT · Không khả dụng`.
+  - Maps / YouTube Music / Spotify / Android Auto not installed on AVD → displayed truthful `Chưa cài đặt`.
+  - TPMS → displayed `—` / `Chưa có dữ liệu`.
+  - Apple CarPlay → displayed `Chưa hỗ trợ · Cần OEM`.
+  - System PiP → emulator reports `FEATURE_PICTURE_IN_PICTURE` on API 29 → `Hỗ trợ PiP hệ thống`.
+- **Screenshots:** 18 genuine PNG captures saved in [docs/screenshots/v8-emulator/](../../docs/screenshots/v8-emulator/).
+
+## Limitations
+
+- Not tested on a physical AHU or vehicle. Emulator software timing is not predictive of real AHU cold boot or OEM camera latency.
+- Visual reference was the owner-supplied ScubyDrive V6 export archive (`ScubyDrive-V6-Full-HD-31jtku.zip`) because Google Stitch (`stitch.google.com`) requires interactive Google Sign-In unavailable in the remote build environment.
+- No live Google Maps tiles, Bluetooth HFP background reliability, Apple CarPlay, TPMS sensors, or OEM camera integration.
