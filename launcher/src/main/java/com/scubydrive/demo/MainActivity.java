@@ -3,6 +3,7 @@ package com.scubydrive.demo;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -14,6 +15,7 @@ import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
@@ -76,7 +78,8 @@ public final class MainActivity extends Activity {
     private void maybeReportDrawn(WebView view) {
         if (readinessRequested || readyReported) return;
         readinessRequested = true;
-        view.evaluateJavascript("window.scubyDriveReady === true", result -> {
+        view.evaluateJavascript("window.scubyDriveReady === true", new ValueCallback<String>() {
+          @Override public void onReceiveValue(String result) {
             if (view != web || isFinishing() || isDestroyed()) return;
             if (!"true".equals(result)) { readinessRequested = false; return; }
             view.postVisualStateCallback(1L, new WebView.VisualStateCallback() {
@@ -89,18 +92,22 @@ public final class MainActivity extends Activity {
                         @Override public void onDraw() {
                             if (posted) return;
                             posted = true;
-                            view.post(() -> {
-                                if (observer.isAlive()) observer.removeOnDrawListener(this);
-                                if (view != web || readyReported || isFinishing() ||
-                                        isDestroyed() || !view.isShown()) return;
-                                readyReported = true;
-                                reportFullyDrawn(); // App-only readiness; not AHU or camera boot.
+                            final ViewTreeObserver.OnDrawListener listener = this;
+                            view.post(new Runnable() {
+                                @Override public void run() {
+                                    if (observer.isAlive()) observer.removeOnDrawListener(listener);
+                                    if (view != web || readyReported || isFinishing() ||
+                                            isDestroyed() || !view.isShown()) return;
+                                    readyReported = true;
+                                    reportFullyDrawn(); // App-only readiness; not AHU or camera boot.
+                                }
                             });
                         }
                     });
                     view.invalidate();
                 }
             });
+          }
         });
     }
 
@@ -154,8 +161,10 @@ public final class MainActivity extends Activity {
                     .setTitle("Bản thử nghiệm độc lập")
                     .setMessage("Chỉ xác nhận nếu đây là trình giả lập hoặc thiết bị Android thử nghiệm đã cô lập khỏi xe. Không dùng khi lái xe hoặc trên đầu Android đang kết nối với xe. Cho phép kiểm tra sự hiện diện của Google Maps, Spotify, YouTube Music và DiPlay trên thiết bị này. Không đọc dữ liệu ứng dụng.")
                     .setNegativeButton("Hủy", null)
-                    .setPositiveButton("Xác nhận thiết bị độc lập", (d, w) -> {
-                        if (resumed && !isFinishing()) { benchConfirmed = true; pushState(); }
+                    .setPositiveButton("Xác nhận thiết bị độc lập", new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface d, int which) {
+                            if (resumed && !isFinishing()) { benchConfirmed = true; pushState(); }
+                        }
                     }).show();
             return;
         }
@@ -208,10 +217,13 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (web == null || !pageLoaded) { super.onBackPressed(); return; }
         final WebView current = web;
-        current.evaluateJavascript("window.scubyBackHandled && window.scubyBackHandled()", value -> {
-            if (current == web && resumed && !"true".equals(value)) super.onBackPressed();
+        current.evaluateJavascript("window.scubyBackHandled && window.scubyBackHandled()", new ValueCallback<String>() {
+            @Override public void onReceiveValue(String value) {
+                if (current == web && resumed && !"true".equals(value)) finishFromBack();
+            }
         });
     }
+    private void finishFromBack() { super.onBackPressed(); }
     @Override protected void onDestroy() {
         benchConfirmed = false;
         pageLoaded = false;
