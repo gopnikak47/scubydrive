@@ -1,27 +1,15 @@
-# Scanner provenance and boundaries
+# Quick Scan: scope and limits
 
-The original user skill's SKILL.md and four linked reference pages were recovered from the registered cloud skill. The original Python scanner was not accessible in the cloud skill resource or prior exported archive (access unavailable). This package therefore includes a **new, separately implemented conservative replacement** at `scripts/ahu_scan.py`, not a verified byte-for-byte reproduction. The references were retained except for removal of project-specific user observations and adjustment to the unified offline launcher package.
+The universal default is scripts/quick_scan.py. The historical scripts/ahu_scan.py and boot_report.py are retained with their original synthetic tests; do not invoke the per-query legacy scanner for the universal live workflow. Boot observations are separate, isolated-bench-only.
 
-## Command scope
+- Read-only local ADB, exactly one explicitly selected previously authorized online target, shell UID 2000.
+- Fixed queries: reported API/release, effective display and overrides, RAM, board/platform/SoC properties, ABI and security patch, /data capacity, online CPU count if supported. No full getprop, logs, vendor services or device identifiers. Packages only with separate consent.
+- One device list plus one shell batch. Default 10s shared local subprocess budget, range 1–15s with no automatic retry. No timing guarantee for firmware, boot, setup or host scheduling.
+- Completed records are persisted even after a recognized timeout or transport loss. Field format failure stops parsing. Unknowns remain unknown. On completion/partial/stop, disconnect and allow normal power-off when safe. Continue from the local JSON only.
+- No vehicle networks, MCU, CAN, ECU, private APIs, root, camera, ADB writes, settings or installation.
 
-The replacement limits itself to one explicitly selected, already authorized local device, exactly one target online, normal ADB shell UID 2000, and a fixed allowlist of generic Android-layer metadata/snapshot read queries. It runs commands without a host shell, with a ten-second timeout and bounded accepted output. No arbitrary shell arguments, vehicle interface access, device-setting writes, installation, or retry after failure is supplied. No root or privilege elevation is attempted.
+The scanner collects reported Android-layer facts, not tamper-proof physical hardware. Memory reservations and filesystem capacity may differ from advertised RAM/flash. Model and ABI do not prove a physical chipset. Do not infer OEM integration or safety from package presence. No real-vehicle timing measurements yet.
 
-Queries read:
-- Non-unique Android build properties: product manufacturer/model/board, platform, SoC model claim, CPU ABI and Android release/API.
-- Logical online processor count.
-- Total/available visible memory and one-shot load average (process identifiers are discarded).
-- Linux-reported `/data` capacity (underlying device path is discarded) and display size/density.
-- **Only with separate explicit consent**, package names for third-party apps; or exact known DiPlay package identity presence.
+See [SKILL.md](SKILL.md), [universal build](references/universal-build.md) and [installation](INSTALLATION.md).
 
-The scanner does not inspect app content, logs, screenshots, contacts, VIN, GPS, network configuration, Bluetooth identifiers, camera interfaces, vehicle services, hidden APIs or low-level hardware. Reported strings are evidence, not proof of specific SoC, panel configuration, total flash storage, camera timing, or safe actual driving operation.
-
-- With explicit isolated-bench confirmation and the separate `--boot-snapshot` flag only: generic `sys.boot_completed` and `/proc/uptime`, once each, after validated target/UID. Stops without polling if boot completion is not exactly 1. Default scan unchanged. Uptime is not elapsed boot duration. See [boot performance](references/boot-performance.md).
-
-The companion `scripts/boot_report.py` analyzes comparable manually recorded isolated-bench timings entirely offline. It does not invoke ADB, infer a cause, or certify vehicle/camera compatibility.
-
-## Verification
-
-Offline tests use hard-coded fictitious ADB responses only. They cover explicit authorization, selected target, rejected multiple/offline/unauthorized device, normal shell privileges, unexpected output, fixed allowlist, exact optional package check, default minimized data, and absence of device serial in output.
-
-No real ADB device was contacted; runtime compatibility with specific Android builds is unverified. Some versions may return unfamiliar formats or lack a command. Stop and report the limitation rather than attempting extra commands or escalating privilege.
-
+Offline verification: python3 -m unittest discover -s tests -v. Synthetic fixtures only; no hardware required. Do not publish actual reports or app inventory.

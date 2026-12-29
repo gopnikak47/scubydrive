@@ -13,3 +13,10 @@ launcher/build/
 launcher/toolchain/
 launcher/node_modules/
 *.jks
+
+# Universal scan artifacts: keep real reports and build plans outside Git.
+ahu-scan*.json
+launcher-plan*.json
+*.private.json
+private/
+scan-output/
