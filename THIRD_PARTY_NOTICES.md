@@ -8,3 +8,10 @@ The MIT License applies to the original ScubyDrive software and its accompanying
 - The launcher source and APK use original schematic map and illustrative artwork instead of the third-party reference images. The demo device name is a fictional test label specified by the project owner; it is not a hardware identifier.
 
 The design review visuals are not a general grant of third-party image reuse rights.
+
+## Upstream project acknowledgments
+
+- [Open Headunit](https://github.com/andreknieriem/open-headunit) — AGPL-3.0, copyright and attribution remain with the upstream authors and contributors.
+- [DiPlay](https://github.com/shihabal3amri/DiPlay) — GPL-3.0, copyright and attribution remain with the upstream authors and contributors.
+
+These are technical references and potential future separate integrations only; neither project's code or binaries are included in the current ScubyDrive APK. Their licenses are not replaced by ScubyDrive's MIT license. Any future integration must preserve applicable upstream notices and comply with the relevant license.

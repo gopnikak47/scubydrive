@@ -134,6 +134,9 @@ Next steps include emulator and isolated bench validation, verifying each suppor
 - **Product concept, direction and feedback:** [@gopnikak47](https://github.com/gopnikak47).
 - **Design, source and documentation assistance:** Chiikawa (AI assistant). V6 design concepts were created using Google Stitch.
 - **Tooling and platforms:** Android SDK, Android Build Tools and Eclipse Compiler for Java; thanks to the open-source Android and media ecosystem.
+- **[Open Headunit](https://github.com/andreknieriem/open-headunit)** — Andre Knieriem and contributors. Technical reference for planned Android Auto/Apple CarPlay connectivity (AGPL-3.0).
+- **[DiPlay](https://github.com/shihabal3amri/DiPlay)** — Shihab Al Amri and contributors. Technical reference for CarPlay receiver support on compatible Android head units (GPL-3.0).
+- Both projects are references for future integration, not source code or libraries embedded in the current ScubyDrive APK. Future integrations must respect their respective licenses and be verified separately.
 - **Map:** a Google Maps reference provided by the project owner, used in mockups only; not live map integration.
 - **Music example:** [Entropy – Beach Bunny](https://beachbunny.bandcamp.com/track/entropy), from [Emotional Creature (2022)](https://beachbunny.bandcamp.com/album/emotional-creature). Album artwork is shown as a player-interface reference only. The APK does not distribute standalone album art, recordings or lyrics.
 - Third-party app icons, names and marks identify proposed features only; no affiliation, endorsement, certification or verified compatibility is implied. See [Third-party notices](THIRD_PARTY_NOTICES.md).

@@ -134,6 +134,9 @@ Bước tiếp theo là thử trên trình giả lập và thiết bị cô lậ
 - **Ý tưởng, định hướng sản phẩm và phản hồi:** [@gopnikak47](https://github.com/gopnikak47).
 - **Hỗ trợ thiết kế, mã nguồn và tài liệu:** Chiikawa (trợ lý AI). Bộ giao diện V6 được xây dựng trong Google Stitch.
 - **Công cụ và nền tảng:** Android SDK, Android Build Tools, Eclipse Compiler for Java; cảm ơn cộng đồng mã nguồn mở Android và hệ sinh thái âm thanh.
+- **[Open Headunit](https://github.com/andreknieriem/open-headunit)** — Andre Knieriem và cộng đồng đóng góp. Tham chiếu kỹ thuật cho hướng kết nối Android Auto/Apple CarPlay (AGPL-3.0).
+- **[DiPlay](https://github.com/shihabal3amri/DiPlay)** — Shihab Al Amri và cộng đồng đóng góp. Tham chiếu kỹ thuật cho bộ nhận CarPlay trên đầu Android tương thích (GPL-3.0).
+- Hai dự án trên là nguồn tham khảo cho lộ trình tích hợp, không phải mã nguồn hay thư viện được nhúng trong APK ScubyDrive hiện tại. Mọi tích hợp tương lai phải tuân thủ giấy phép gốc và được kiểm thử riêng.
 - **Bản đồ:** ảnh tham chiếu Google Maps do chủ dự án cung cấp, dùng trong mockup; không phải tích hợp bản đồ trực tiếp.
 - **Nhạc mẫu:** [Entropy – Beach Bunny](https://beachbunny.bandcamp.com/track/entropy), album [Emotional Creature (2022)](https://beachbunny.bandcamp.com/album/emotional-creature). Bìa album chỉ xuất hiện để minh họa giao diện trình phát; không phân phối riêng bìa, bản thu nhạc hay lời bài hát trong APK.
 - Các biểu tượng, tên ứng dụng và nhãn hiệu của bên thứ ba chỉ dùng để mô tả chức năng dự kiến. Không hàm ý liên kết, tài trợ, chứng nhận hoặc xác nhận tương thích từ các bên đó. Xem [thông báo quyền của bên thứ ba](THIRD_PARTY_NOTICES.md).
