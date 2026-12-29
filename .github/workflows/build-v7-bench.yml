@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Offline code tests
@@ -29,14 +29,23 @@ jobs:
       - name: Install exact Android SDK and compiler
         shell: bash
         run: |
-          sdkmanager --install 'platforms;android-29' 'build-tools;35.0.0'
+          # Use the same pinned official component archives as the original V6 build;
+          # this also works when sdkmanager is absent from the runner.
+          curl --fail --location --retry 2 --output "${RUNNER_TEMP}/platform29.zip" https://dl.google.com/android/repository/platform-29_r05.zip
+          curl --fail --location --retry 2 --output "${RUNNER_TEMP}/buildtools35.zip" https://dl.google.com/android/repository/build-tools_r35_linux.zip
+          printf '%s  %s\n' '9d8a7e0ffa5168dbca6c60355b9129c6c7572aff' "${RUNNER_TEMP}/platform29.zip" '2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc' "${RUNNER_TEMP}/buildtools35.zip" | sha1sum -c -
+          mkdir -p "${RUNNER_TEMP}/sdk-platform" "${RUNNER_TEMP}/sdk-tools"
+          unzip -q "${RUNNER_TEMP}/platform29.zip" -d "${RUNNER_TEMP}/sdk-platform"
+          unzip -q "${RUNNER_TEMP}/buildtools35.zip" -d "${RUNNER_TEMP}/sdk-tools"
+          platform="$(find "${RUNNER_TEMP}/sdk-platform" -name android.jar -type f -print)"
+          aapt="$(find "${RUNNER_TEMP}/sdk-tools" -name aapt -type f -print)"
+          test -f "$platform" && test -x "$aapt"
+          printf 'ANDROID_JAR=%s\nANDROID_BUILD_TOOLS=%s\n' "$platform" "$(dirname "$aapt")" >> "$GITHUB_ENV"
           curl --fail --location --retry 2 --output "${RUNNER_TEMP}/ecj.jar" https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.39.0/ecj-3.39.0.jar
           printf '%s  %s\n' 'da787c5669578ffd5324bf29c18b361904a5a1bb' "${RUNNER_TEMP}/ecj.jar" | sha1sum -c -
       - name: Build and statically verify bench APK
         shell: bash
         run: |
-          ANDROID_JAR="${ANDROID_HOME}/platforms/android-29/android.jar" \
-          ANDROID_BUILD_TOOLS="${ANDROID_HOME}/build-tools/35.0.0" \
           ECJ_JAR="${RUNNER_TEMP}/ecj.jar" bash launcher/build.sh
           grep -F "package: name='com.scubydrive.bench'" launcher/build/badging.txt
           grep -F "targetSdkVersion:'29'" launcher/build/badging.txt
@@ -48,7 +57,7 @@ jobs:
             echo "Unexpected home/background component"; exit 1
           fi
       - name: Upload test APK and verification (no signing key)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ScubyDrive-V7-Android10-Bench
           path: |
