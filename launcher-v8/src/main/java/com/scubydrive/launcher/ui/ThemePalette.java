@@ -103,18 +103,18 @@ public final class ThemePalette {
         }
         return new ThemePalette(
                 true,
-                0xFF0E1B24, 0x450A141B, 0xB80B1011,
+                0xFF0E1B24, 0x3A0A141B, 0xB8090E0F,
                 0xFF7DC8B4, 0xFF08241C, 0xFF1D463B, 0xFF9DE6D2,
-                0xE3212625, 0xDC181C1B, 0xEA2B302F,
-                0x24FFFFFF, 0xFF7DC8B4,
-                0xDE161A19, 0xFF2B302E,
-                0xD6222827, 0x22FFFFFF,
+                0xE61B201F, 0xED151918, 0xEB262C2B,
+                0x1EFFFFFF, 0xFF7DC8B4,
+                0xE3141818, 0xFF282D2C,
+                0xD61A2326, 0x20FFFFFF,
                 0xDE433320, 0xFF6B502D, 0xFFF2C98A,
                 0xFF47351F, 0xFFF2C27A,
                 0xFF204D41, 0xFFC7F3E6,
                 0xFF243432, 0xFF8ED8C4,
                 0xFF3D4245,
-                0xFFF5F8F7, 0xFFA6B2AF, 0xFF7E8C88,
+                0xFFF4F7F6, 0xFFC4CECC, 0xFF93A09D,
                 0x337DC8B4
         );
     }

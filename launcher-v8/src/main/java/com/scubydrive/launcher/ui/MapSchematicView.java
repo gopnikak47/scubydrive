@@ -49,7 +49,7 @@ public final class MapSchematicView extends View {
         // Base land surface
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
-        paint.setColor(dark ? 0xFF1A2834 : 0xFFD9E4E7);
+        paint.setColor(dark ? 0xFF15202B : 0xFFEDF1F2);
         canvas.drawRect(0, 0, w, h, paint);
 
         // Park polygon

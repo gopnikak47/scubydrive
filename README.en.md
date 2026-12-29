@@ -8,11 +8,11 @@ ScubyDrive combines the Scooby-Doo skill for Codex, Claude Code and compatible a
 
 ## ScubyDrive V8 Native Bench (`0.8.0-bench`) — Latest
 
-Rebuilt as a **100% pure native Android Views Java app** (zero `WebView`, does not reuse the V7 Bench UI), preserving the Material 3 hierarchy, palette, typography, spacing, and wallpaper atmosphere of the owner-supplied ScubyDrive V6 design export (`ScubyDrive-V6-Full-HD-31jtku.zip`). Upgraded all **30 icons plus brand/adaptive logo to Material 3 (`Material Symbols Rounded`, Apache-2.0)** and bundled **Google Sans (SIL OFL 1.1: Regular/Medium/Bold, full Vietnamese support)**.
+Rebuilt as a **100% pure native Android Views Java app** (zero `WebView`, does not reuse the V7 Bench UI), tightly aligned to the card proportions, typography spacing, Material 3 palette, and wallpaper atmosphere of the owner-supplied ScubyDrive V6 design export (`ScubyDrive-V6-Full-HD-31jtku.zip` / `01-v6.jpg`). Features **30 Material Symbols Rounded icons plus brand/adaptive logo (Apache-2.0)**, bundled **Google Sans (SIL OFL 1.1: Regular/Medium/Bold, full Vietnamese support, Stitch-matched tracking)**, and original flat 2D urban navigation map illustrations (`MapPreviewView`: `map_preview_dark.jpg` / `map_preview_light.jpg`, zero copyrighted Google Maps screenshots/tiles).
 
 - **Package:** `com.scubydrive.launcher` · **Version:** `0.8.0-bench` (`versionCode 1`)
-- **Signed & verified APK:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`527,850 bytes` / ~515 KB)
-- **SHA-256:** `0bc7008d0e6bc392ed2b63664ee3293be2690af273587e4ce185c71b28305576`
+- **Signed & verified APK:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`749,211 bytes` / ~732 KB)
+- **SHA-256:** `ccee1ebcf57ed19241fcf9ee349b40edc8a82ebe151557d87cd91f4634e36ab8`
 - **Verification records:** [launcher-v8/verification/BUILD.md](launcher-v8/verification/BUILD.md) · [signature.txt](launcher-v8/verification/signature.txt) · [permissions.txt](launcher-v8/verification/permissions.txt) · [manifest.txt](launcher-v8/verification/manifest.txt)
 - **Plan-driven build:** `scripts/configure_launcher_v8.py` generates `PlanConfig.java` and `AndroidManifest.xml` directly from `launcher-plan.json` (no hard-coded Android 10 or vehicle model). The default build fixture (`launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json`) is explicitly **synthetic**, not a live AHU scan.
 - **Android SDK & ABI matrix:** `minSdk 21` (Android 5.0), plan-driven `targetSdk` (`29` in default fixture), `compileSdk 34` (Android 14). Zero `.so` native libraries → universal ABI compatibility (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
@@ -20,9 +20,9 @@ Rebuilt as a **100% pure native Android Views Java app** (zero `WebView`, does n
 
 ### Real Android 10 Emulator Screenshot (`0.8.0-bench` APK)
 
-Single exported screenshot captured directly from the running APK via `adb exec-out screencap -p` at `2000×1200 @ 240 dpi` (not a mockup):
+Single exported screenshot captured directly from the running APK via `adb shell screencap -p` at `2000×1200 @ 240 dpi` (not a mockup):
 
-![ScubyDrive V8 Native Bench — Home (Material 3 + Google Sans)](docs/screenshots/v8-emulator/01-home-nav.png)
+![ScubyDrive V8 Native Bench — Home (Stitch-aligned Google Sans + Original 2D Map Preview)](docs/screenshots/v8-emulator/01-home-nav.png)
 
 ### Offline Build & Tests
 
@@ -46,7 +46,7 @@ java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
 ### Measured App Startup (Separate from OS Boot)
 
 - Environment: Android Emulator `37.3.10.0`, API 29 (`x86_64`), **TCG software CPU emulation (`-accel off`, no `/dev/kvm`)**, SwiftShader GLES, 2048 MB RAM.
-- Cold app start (`am start -S -W`): `first_frame_ms=7359 ms`, `TotalTime=14519 ms`, `Displayed=+19s770ms`, **zero crashes**.
+- Cold app start (`am start -S -W` under slow TCG): `first_frame_ms=11857 ms`, `Fully drawn=+19s635ms`, `Displayed=+25s393ms`, **zero crashes**.
 - Measured inside slow software CPU emulation — **not** representative of real AHU hardware speed, OS cold boot, or OEM camera latency.
 
 ### Capability Matrix & Known Limitations
@@ -54,7 +54,7 @@ java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
 | Area | V8 Bench Status |
 | --- | --- |
 | Home (3 presets), App Drawer (4×2 + reorder), Settings, Wallpaper Picker (3 original assets), Home Editor, Dark/Light, Font Size | Implemented natively & verified on emulator |
-| Navigation | Original `Canvas` schematic + public launch intent for installed maps (`Maps` / `geo:`) |
+| Navigation | Original flat 2D urban map preview (`MapPreviewView`: `map_preview_dark.jpg`/`map_preview_light.jpg`, `MapSchematicView` fallback) + public launch intent for installed maps (`Maps` / `geo:`) |
 | Audio | Standard `AudioManager` media keys + official `YouTube Music` (audio-first), `Spotify`, `CATEGORY_APP_MUSIC` |
 | Phone & Bluetooth | Launches `ACTION_DIAL` & `ACTION_BLUETOOTH_SETTINGS`; no contacts/call-log access; HFP background status explicitly *unverified* |
 | Android Auto / Apple CarPlay | Exact Android Auto package check; CarPlay truthfully shows *Unsupported · Needs OEM* |
@@ -83,7 +83,7 @@ bash launcher-v8/build.sh --plan launcher-plan.json
 
 - `launcher-v8/` — pure native Android V8 launcher source, synthetic fixtures, unit tests, signed APK & verification evidence.
 - `scripts/configure_launcher_v8.py` — `launcher-plan.json` → `PlanConfig.java` & `AndroidManifest.xml` generator.
-- `docs/screenshots/v8-emulator/` — 18 real Android 10 emulator PNG captures.
+- `docs/screenshots/v8-emulator/` — single real Android 10 emulator PNG capture (`01-home-nav.png`).
 - `launcher/` — preserved historical V6/V7 source and APKs.
 - `SKILL.md`, `scripts/quick_scan.py`, `scripts/plan_launcher.py`, `tests/`, `references/` — universal scan/plan workflow and offline tests.
 

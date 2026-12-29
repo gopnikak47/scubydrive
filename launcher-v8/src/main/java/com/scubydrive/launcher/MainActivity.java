@@ -194,8 +194,9 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         if (shellColumn == null) return;
         ResponsiveMetrics rm = currentMetrics();
         int padH = UiFactory.dp(this, rm.outerPaddingDp);
-        int padV = UiFactory.dp(this, rm.compactHeight ? 8 : 12);
-        shellColumn.setPadding(padH + insetLeft, padV + insetTop, padH + insetRight, padV + insetBottom);
+        int padTop = UiFactory.dp(this, rm.compactHeight ? 4 : 6);
+        int padBottom = UiFactory.dp(this, rm.compactHeight ? 6 : 10);
+        shellColumn.setPadding(padH + insetLeft, padTop + insetTop, padH + insetRight, padBottom + insetBottom);
     }
 
     private ResponsiveMetrics currentMetrics() {
@@ -247,7 +248,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
         // 1. Top status header
         shellColumn.addView(buildHeader(host, clockText, dateText));
-        shellColumn.addView(UiFactory.vSpacer(this, rm.compactHeight ? 8 : 12));
+        shellColumn.addView(UiFactory.vSpacer(this, rm.compactHeight ? 6 : 10));
 
         // 2. Main screen content slot
         contentSlot = new FrameLayout(this);
@@ -281,10 +282,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         LinearLayout hdr = new LinearLayout(this);
         hdr.setOrientation(LinearLayout.HORIZONTAL);
         hdr.setGravity(Gravity.CENTER_VERTICAL);
+        int hdrH = rm.compactHeight ? 44 : (rm.heightDp >= 680 ? 56 : 48);
         hdr.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(this, rm.compactHeight ? 42 : 48)));
+                LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(this, hdrH)));
 
-        // Optional back button on deep sub-screens
+        // Optional back button on deep sub-screens (top-level starts flush-left with clock like 01-v6.jpg)
         if (state.currentScreen != LauncherState.Screen.HOME
                 && state.currentScreen != LauncherState.Screen.APPS
                 && state.currentScreen != LauncherState.Screen.SETTINGS) {
@@ -301,44 +303,41 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             });
             backBtn.addView(UiFactory.icon(this, R.drawable.ic_back, 20, pal.textPrimary));
             hdr.addView(backBtn);
-            hdr.addView(UiFactory.hSpacer(this, 10));
-        } else {
-            ImageView logoIv = new ImageView(this);
-            logoIv.setImageResource(R.drawable.ic_brand_logo);
-            logoIv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            logoIv.setContentDescription("ScubyDrive logo");
-            hdr.addView(logoIv, new LinearLayout.LayoutParams(
-                    UiFactory.dp(this, 34), UiFactory.dp(this, 34)));
             hdr.addView(UiFactory.hSpacer(this, 12));
         }
 
-        headerClockView = UiFactory.title(this, clockText, rm.sp(31f), pal.textPrimary, true);
+        headerClockView = UiFactory.title(this, clockText, rm.sp(48f), pal.textPrimary, true);
         hdr.addView(headerClockView);
-        hdr.addView(UiFactory.hSpacer(this, 14));
+        hdr.addView(UiFactory.hSpacer(this, 16));
 
         String sub = headerTitleForScreen(dateText);
         headerSubtitleView = UiFactory.singleLine(
-                UiFactory.body(this, sub, rm.sp(17f), pal.textSecondary));
+                UiFactory.title(this, sub, rm.sp(20f), pal.dark ? 0xFFE6ECEB : pal.textSecondary, false));
         hdr.addView(headerSubtitleView, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        // Compact honest status pills on right (matching 01-v6.jpg)
+        // Compact honest status pills on right (matching calm dark glass pills in 01-v6.jpg)
         String benchTag = PlanConfig.IS_SYNTHETIC ? "Bench · Synthetic" : "Bench · Độc lập";
-        hdr.addView(UiFactory.statusPill(this, benchTag, 0,
-                pal.amberBg, pal.amberStroke, pal.amberText, pal.amberText, rm.sp(12.5f),
+        LinearLayout benchPill = UiFactory.dotStatusPill(this, benchTag, pal.primary,
+                pal.pillNeutralBg, pal.pillNeutralStroke, pal.textPrimary, rm.sp(15f),
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { navigate(LauncherState.Screen.SETTINGS); }
-                }));
+                });
+        benchPill.setMinimumHeight(UiFactory.dp(this, 42));
+        hdr.addView(benchPill);
 
         if (rm.widthDp >= 640) {
-            hdr.addView(UiFactory.hSpacer(this, 8));
-            String btText = "BT · " + CapabilityPolicy.bluetoothStatusShort(
+            hdr.addView(UiFactory.hSpacer(this, 10));
+            String btText = (rm.widthDp >= 960 ? "Bluetooth · " : "BT · ")
+                    + CapabilityPolicy.bluetoothStatusShort(
                     caps.hasBluetoothFeature, caps.hasBluetoothSettingsIntent);
-            hdr.addView(UiFactory.statusPill(this, btText, R.drawable.ic_bluetooth,
+            LinearLayout btPill = UiFactory.statusPill(this, btText, R.drawable.ic_bluetooth,
                     pal.pillNeutralBg, pal.pillNeutralStroke, pal.textPrimary,
-                    caps.hasBluetoothFeature ? pal.primary : pal.textMuted, rm.sp(12.5f),
+                    pal.primary, rm.sp(15f),
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { navigate(LauncherState.Screen.BLUETOOTH); }
-                    }));
+                    });
+            btPill.setMinimumHeight(UiFactory.dp(this, 42));
+            hdr.addView(btPill);
         }
         return hdr;
     }
@@ -352,7 +351,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER_VERTICAL);
         dock.setBackground(UiFactory.roundRect(this, pal.dockBarBg, pal.cardStroke, 1f, 999f));
-        int dPad = UiFactory.dp(this, 6);
+        int dPad = UiFactory.dp(this, 7);
         dock.setPadding(dPad, dPad, dPad, dPad);
         dock.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(this, rm.dockHeightDp)));
@@ -362,12 +361,12 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { navigate(LauncherState.Screen.HOME); }
                 }), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-        dock.addView(UiFactory.hSpacer(this, 8));
+        dock.addView(UiFactory.hSpacer(this, 12));
         dock.addView(dockTab(host, "Ứng dụng", R.drawable.ic_apps, activeTab == 1,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { navigate(LauncherState.Screen.APPS); }
                 }), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-        dock.addView(UiFactory.hSpacer(this, 8));
+        dock.addView(UiFactory.hSpacer(this, 12));
         dock.addView(dockTab(host, "Cài đặt",
                 activeTab == 2 ? R.drawable.ic_settings : R.drawable.ic_settings_outline, activeTab == 2,
                 new View.OnClickListener() {
@@ -392,9 +391,9 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         tab.setFocusable(true);
         tab.setContentDescription(label);
         tab.setOnClickListener(onClick);
-        tab.addView(UiFactory.icon(this, iconRes, 21, iconTint));
-        tab.addView(UiFactory.hSpacer(this, 9));
-        tab.addView(UiFactory.singleLine(UiFactory.title(this, label, rm.sp(17f), fg, true)));
+        tab.addView(UiFactory.icon(this, iconRes, 24, iconTint));
+        tab.addView(UiFactory.hSpacer(this, 10));
+        tab.addView(UiFactory.singleLine(UiFactory.title(this, label, rm.sp(20.5f), fg, active)));
         return tab;
     }
 

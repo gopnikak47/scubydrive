@@ -56,10 +56,10 @@ public final class ResponsiveMetrics {
         int baseTouch = Math.max(48, planMinTouchDp);
         int minTouch = (safeW >= 960 && safeH >= 580) ? Math.max(baseTouch, 56) : baseTouch;
 
-        int pad = safeW >= 1000 ? 20 : (safeW >= 700 ? 14 : 12);
+        int pad = safeW >= 1000 ? 14 : (safeW >= 700 ? 12 : 10);
         int gap = safeW >= 1000 ? 14 : (safeW >= 700 ? 10 : 8);
         int radius = safeW >= 1000 ? 24 : 20;
-        int dockH = compactHeight ? 52 : (safeH >= 680 ? 64 : 56);
+        int dockH = compactHeight ? 54 : (safeH >= 680 ? 72 : 60);
 
         float bucketScale = (safeW >= 1100 && safeH >= 680) ? 1.06f
                 : (safeW >= 820 ? 0.96f : (safeW >= 640 ? 0.88f : 0.84f));

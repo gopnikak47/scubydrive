@@ -10,13 +10,13 @@ import android.widget.LinearLayout;
 import com.scubydrive.launcher.R;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
-import com.scubydrive.launcher.ui.MapSchematicView;
+import com.scubydrive.launcher.ui.MapPreviewView;
 import com.scubydrive.launcher.ui.ScreenHost;
 import com.scubydrive.launcher.ui.ThemePalette;
 import com.scubydrive.launcher.ui.UiFactory;
 
 /**
- * Navigation hub screen: schematic preview + official Maps intent + capability-gated real PiP.
+ * Navigation hub screen: original urban map preview + official Maps intent + capability-gated real PiP.
  * Never embeds fake live maps, never simulates PiP with an overlay, never blocks OEM camera.
  */
 public final class NavigationScreen {
@@ -30,9 +30,9 @@ public final class NavigationScreen {
         LinearLayout root = new LinearLayout(ctx);
         root.setOrientation(rm.twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
 
-        // Large schematic preview card
+        // Large original navigation map preview card
         FrameLayout mapFrame = new FrameLayout(ctx);
-        mapFrame.addView(new MapSchematicView(ctx, pal.dark, rm.cardRadiusDp),
+        mapFrame.addView(new MapPreviewView(ctx, pal, rm),
                 new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                         FrameLayout.LayoutParams.MATCH_PARENT));
 

@@ -75,9 +75,20 @@ public final class UiFactory {
     public static LinearLayout clickableCard(Context ctx, ThemePalette pal, float radiusDp,
                                              boolean elevated, boolean activeBorder,
                                              View.OnClickListener onClick) {
+        return clickableCardWithFill(ctx, pal, elevated ? pal.cardElevated : pal.cardSurface,
+                radiusDp, activeBorder, onClick);
+    }
+
+    public static LinearLayout clickableCardSubtle(Context ctx, ThemePalette pal, float radiusDp,
+                                                   View.OnClickListener onClick) {
+        return clickableCardWithFill(ctx, pal, pal.cardSurfaceSubtle, radiusDp, false, onClick);
+    }
+
+    private static LinearLayout clickableCardWithFill(Context ctx, ThemePalette pal, int fill,
+                                                      float radiusDp, boolean activeBorder,
+                                                      View.OnClickListener onClick) {
         LinearLayout ll = new LinearLayout(ctx);
         ll.setOrientation(LinearLayout.VERTICAL);
-        int fill = elevated ? pal.cardElevated : pal.cardSurface;
         int stroke = activeBorder ? pal.cardStrokeActive : pal.cardStroke;
         ll.setBackground(rippleRoundRect(ctx, fill, stroke, activeBorder ? 1.5f : 1f, radiusDp, pal.rippleColor));
         ll.setClickable(true);
@@ -93,6 +104,8 @@ public final class UiFactory {
         tv.setTextColor(color);
         tv.setTypeface(bold ? sansBold : sansMedium);
         tv.setIncludeFontPadding(false);
+        tv.setLetterSpacing(sp >= 40f ? -0.035f : (sp >= 26f ? -0.028f : (sp >= 18f ? -0.018f : -0.012f)));
+        tv.setLineSpacing(0f, 0.96f);
         return tv;
     }
 
@@ -103,6 +116,8 @@ public final class UiFactory {
         tv.setTextColor(color);
         tv.setTypeface(sansRegular);
         tv.setIncludeFontPadding(false);
+        tv.setLetterSpacing(-0.012f);
+        tv.setLineSpacing(0f, 1.02f);
         return tv;
     }
 
@@ -139,6 +154,12 @@ public final class UiFactory {
     public static LinearLayout pillButton(Context ctx, ThemePalette pal, ResponsiveMetrics rm,
                                           String label, int iconRes, boolean primary,
                                           View.OnClickListener onClick) {
+        return pillButton(ctx, pal, rm, label, iconRes, primary, 15.5f, onClick);
+    }
+
+    public static LinearLayout pillButton(Context ctx, ThemePalette pal, ResponsiveMetrics rm,
+                                          String label, int iconRes, boolean primary,
+                                          float labelBaseSp, View.OnClickListener onClick) {
         LinearLayout btn = new LinearLayout(ctx);
         btn.setOrientation(LinearLayout.HORIZONTAL);
         btn.setGravity(Gravity.CENTER);
@@ -146,22 +167,22 @@ public final class UiFactory {
         int fgColor = primary ? pal.onPrimary : pal.textPrimary;
         int stroke = primary ? 0 : pal.cardStroke;
         btn.setBackground(rippleRoundRect(ctx, bgColor, stroke, primary ? 0f : 1f, 999f, pal.rippleColor));
-        int hPad = dp(ctx, primary ? 20 : 16);
-        int vPad = dp(ctx, 10);
+        int hPad = dp(ctx, primary ? (labelBaseSp >= 18f ? 24 : 22) : 16);
+        int vPad = dp(ctx, labelBaseSp >= 18f ? 12 : 11);
         btn.setPadding(hPad, vPad, hPad, vPad);
-        btn.setMinimumHeight(dp(ctx, rm.minTouchTargetDp));
+        btn.setMinimumHeight(dp(ctx, labelBaseSp >= 18f ? Math.max(50, rm.minTouchTargetDp) : rm.minTouchTargetDp));
         btn.setMinimumWidth(dp(ctx, rm.minTouchTargetDp));
         btn.setClickable(true);
         btn.setFocusable(true);
         btn.setContentDescription(label);
         btn.setOnClickListener(onClick);
         if (iconRes != 0) {
-            ImageView iv = icon(ctx, iconRes, 20, fgColor);
+            ImageView iv = icon(ctx, iconRes, labelBaseSp >= 18f ? 21 : 20, fgColor);
             LinearLayout.LayoutParams ilp = (LinearLayout.LayoutParams) iv.getLayoutParams();
             ilp.rightMargin = dp(ctx, 8);
             btn.addView(iv);
         }
-        TextView tv = singleLine(title(ctx, label, rm.sp(15.5f), fgColor, primary));
+        TextView tv = singleLine(title(ctx, label, rm.sp(labelBaseSp), fgColor, primary));
         btn.addView(tv);
         return btn;
     }
@@ -175,8 +196,8 @@ public final class UiFactory {
         pill.setBackground(onClick != null
                 ? rippleRoundRect(ctx, bgColor, strokeColor, 1f, 999f, 0x2A7DC8B4)
                 : roundRect(ctx, bgColor, strokeColor, 1f, 999f));
-        pill.setPadding(dp(ctx, 14), dp(ctx, 7), dp(ctx, 14), dp(ctx, 7));
-        pill.setMinimumHeight(dp(ctx, 40));
+        pill.setPadding(dp(ctx, 15), dp(ctx, 8), dp(ctx, 15), dp(ctx, 8));
+        pill.setMinimumHeight(dp(ctx, 38));
         if (onClick != null) {
             pill.setClickable(true);
             pill.setFocusable(true);
@@ -184,11 +205,40 @@ public final class UiFactory {
             pill.setContentDescription(label);
         }
         if (iconRes != 0) {
-            ImageView iv = icon(ctx, iconRes, 17, iconTint);
+            ImageView iv = icon(ctx, iconRes, 18, iconTint);
             LinearLayout.LayoutParams ilp = (LinearLayout.LayoutParams) iv.getLayoutParams();
-            ilp.rightMargin = dp(ctx, 7);
+            ilp.rightMargin = dp(ctx, 8);
             pill.addView(iv);
         }
+        pill.addView(singleLine(title(ctx, label, sp, fgColor, false)));
+        return pill;
+    }
+
+    public static LinearLayout dotStatusPill(Context ctx, String label, int dotColor,
+                                             int bgColor, int strokeColor, int fgColor,
+                                             float sp, View.OnClickListener onClick) {
+        LinearLayout pill = new LinearLayout(ctx);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setBackground(onClick != null
+                ? rippleRoundRect(ctx, bgColor, strokeColor, 1f, 999f, 0x2A7DC8B4)
+                : roundRect(ctx, bgColor, strokeColor, 1f, 999f));
+        pill.setPadding(dp(ctx, 15), dp(ctx, 8), dp(ctx, 15), dp(ctx, 8));
+        pill.setMinimumHeight(dp(ctx, 38));
+        if (onClick != null) {
+            pill.setClickable(true);
+            pill.setFocusable(true);
+            pill.setOnClickListener(onClick);
+            pill.setContentDescription(label);
+        }
+        View dot = new View(ctx);
+        GradientDrawable dg = new GradientDrawable();
+        dg.setShape(GradientDrawable.OVAL);
+        dg.setColor(dotColor);
+        dot.setBackground(dg);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(ctx, 7), dp(ctx, 7));
+        dlp.rightMargin = dp(ctx, 8);
+        pill.addView(dot, dlp);
         pill.addView(singleLine(title(ctx, label, sp, fgColor, false)));
         return pill;
     }

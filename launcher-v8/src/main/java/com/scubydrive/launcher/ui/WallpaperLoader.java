@@ -11,12 +11,23 @@ import com.scubydrive.launcher.R;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * Memory-safe, asynchronous static wallpaper loader honoring launcher-plan.json RAM tiers.
  * Never blocks the first rendered frame.
  */
 public final class WallpaperLoader {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final int DRAWABLE_TAG_KEY = 0x5C0B1001;
+    private static final Map<String, Bitmap> CACHE = new LinkedHashMap<String, Bitmap>(4, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Bitmap> eldest) {
+            return size() > 2;
+        }
+    };
+
     private int currentResId = 0;
     private int generation = 0;
 
@@ -61,6 +72,47 @@ public final class WallpaperLoader {
                 });
             }
         }, "scuby-wall-loader");
+        worker.setPriority(Thread.MIN_PRIORITY);
+        worker.start();
+    }
+
+    public static void loadDrawableAsync(final Context context, final ImageView target,
+                                         final int resId, final int maxDimPx) {
+        final String key = resId + "@" + maxDimPx;
+        target.setTag(DRAWABLE_TAG_KEY, key);
+
+        Bitmap cached;
+        synchronized (CACHE) {
+            cached = CACHE.get(key);
+        }
+        if (cached != null && !cached.isRecycled()) {
+            target.setImageBitmap(cached);
+            target.setAlpha(1f);
+            return;
+        }
+
+        final Context appCtx = context.getApplicationContext();
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final Bitmap bmp = decodeSampled(appCtx, resId, maxDimPx);
+                if (bmp == null) return;
+                synchronized (CACHE) {
+                    CACHE.put(key, bmp);
+                }
+                MAIN.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!key.equals(target.getTag(DRAWABLE_TAG_KEY)) || bmp.isRecycled()) {
+                            return;
+                        }
+                        target.setImageBitmap(bmp);
+                        target.setAlpha(0f);
+                        target.animate().alpha(1f).setDuration(140L).start();
+                    }
+                });
+            }
+        }, "scuby-map-loader");
         worker.setPriority(Thread.MIN_PRIORITY);
         worker.start();
     }

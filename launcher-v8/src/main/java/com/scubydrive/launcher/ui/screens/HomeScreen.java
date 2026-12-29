@@ -14,7 +14,7 @@ import com.scubydrive.launcher.R;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
-import com.scubydrive.launcher.ui.MapSchematicView;
+import com.scubydrive.launcher.ui.MapPreviewView;
 import com.scubydrive.launcher.ui.ScreenHost;
 import com.scubydrive.launcher.ui.ThemePalette;
 import com.scubydrive.launcher.ui.UiFactory;
@@ -89,17 +89,17 @@ public final class HomeScreen {
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
             mainRow.addView(right, UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.38f));
         } else {
-            // Default NAVIGATION preset matching 01-v6.jpg
+            // Default NAVIGATION preset matching 01-v6.jpg (57.2% : 40.4%)
             mainRow.addView(buildMapCard(host, false),
-                    UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.38f));
+                    UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.40f));
             mainRow.addView(UiFactory.hSpacer(ctx, rm.gapDp));
             LinearLayout right = new LinearLayout(ctx);
             right.setOrientation(LinearLayout.VERTICAL);
             right.addView(buildMediaCard(host, false), new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.28f));
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 2.10f));
             right.addView(UiFactory.vSpacer(ctx, rm.gapDp));
             right.addView(buildPhoneCard(host, false), new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 0.72f));
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.00f));
             mainRow.addView(right, UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.0f));
         }
 
@@ -167,36 +167,54 @@ public final class HomeScreen {
             }
         });
 
-        MapSchematicView map = new MapSchematicView(ctx, pal.dark, rm.cardRadiusDp);
-        frame.addView(map, new FrameLayout.LayoutParams(
+        frame.addView(new MapPreviewView(ctx, pal, rm), new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // Top badge row (truthful label: schematic preview, not live Google Maps tiles)
-        LinearLayout topRow = new LinearLayout(ctx);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
-        String badgeText = host.caps.mapsInstalled ? "Google Maps · Sẵn sàng" : "Sơ đồ minh họa";
-        topRow.addView(UiFactory.statusPill(ctx, badgeText, R.drawable.ic_nav,
-                pal.dark ? 0xD9171E21 : 0xEBFFFFFF, pal.cardStroke,
-                pal.textPrimary, pal.primary, rm.sp(13f), null));
+        int inset = UiFactory.dp(ctx, compact ? 14 : 18);
+
+        // Top-left badge (truthful label; real Google Maps opens on tap)
+        String badgeText = host.caps.mapsInstalled ? "Google Maps" : "Bản đồ · Xem trước";
+        LinearLayout topPill = UiFactory.statusPill(ctx, badgeText, R.drawable.ic_map,
+                pal.dark ? 0xE013191C : 0xF0FFFFFF, pal.cardStroke,
+                pal.textPrimary, pal.primary, rm.sp(15f), null);
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.START);
-        int inset = UiFactory.dp(ctx, compact ? 14 : 18);
         topLp.setMargins(inset, inset, inset, inset);
-        frame.addView(topRow, topLp);
+        frame.addView(topPill, topLp);
+
+        // Top-right circular map shortcut button (matching Stitch 01-v6.jpg)
+        if (!compact) {
+            LinearLayout topRightBtn = new LinearLayout(ctx);
+            topRightBtn.setGravity(Gravity.CENTER);
+            topRightBtn.setBackground(UiFactory.rippleRoundRect(ctx,
+                    pal.dark ? 0xCC13191C : 0xEBF5F8F8, pal.cardStroke, 1f, 999f, pal.rippleColor));
+            topRightBtn.setClickable(true);
+            topRightBtn.setFocusable(true);
+            topRightBtn.setContentDescription("Mở chi tiết dẫn đường");
+            topRightBtn.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    host.actions.navigate(LauncherState.Screen.NAVIGATION);
+                }
+            });
+            topRightBtn.addView(UiFactory.icon(ctx, R.drawable.ic_layout, 18, pal.primary));
+            FrameLayout.LayoutParams trLp = new FrameLayout.LayoutParams(
+                    UiFactory.dp(ctx, 38), UiFactory.dp(ctx, 38), Gravity.TOP | Gravity.END);
+            trLp.setMargins(inset, inset, inset, inset);
+            frame.addView(topRightBtn, trLp);
+        }
 
         // Bottom overlay row: "Bản đồ" left, mint "Mở bản đồ" CTA right
         LinearLayout bottomRow = new LinearLayout(ctx);
         bottomRow.setOrientation(LinearLayout.HORIZONTAL);
-        bottomRow.setGravity(Gravity.BOTTOM);
+        bottomRow.setGravity(Gravity.CENTER_VERTICAL);
 
         LinearLayout labelCol = new LinearLayout(ctx);
         labelCol.setOrientation(LinearLayout.VERTICAL);
         labelCol.addView(UiFactory.singleLine(
-                UiFactory.title(ctx, "Bản đồ", rm.sp(compact ? 22f : 27f), pal.textPrimary, true)));
+                UiFactory.title(ctx, "Bản đồ", rm.sp(compact ? 22f : 30.5f), pal.textPrimary, true)));
         if (compact) {
-            labelCol.addView(UiFactory.vSpacer(ctx, 3));
+            labelCol.addView(UiFactory.vSpacer(ctx, 2));
             labelCol.addView(UiFactory.singleLine(
                     UiFactory.body(ctx, host.caps.isPackageAvailableForSlot("maps") ? "Mở dẫn đường" : "Chưa cài ứng dụng",
                             rm.sp(13.5f), pal.textSecondary)));
@@ -206,6 +224,7 @@ public final class HomeScreen {
         String ctaLabel = compact ? "Mở" : "Mở bản đồ";
         LinearLayout cta = UiFactory.pillButton(ctx, pal, rm, ctaLabel,
                 compact ? R.drawable.ic_external : R.drawable.ic_nav, true,
+                compact ? 15.5f : 19f,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         host.actions.launchMaps();
@@ -213,10 +232,12 @@ public final class HomeScreen {
                 });
         bottomRow.addView(cta);
 
+        int insetH = UiFactory.dp(ctx, compact ? 14 : 22);
+        int insetBottom = UiFactory.dp(ctx, compact ? 14 : 18);
         FrameLayout.LayoutParams botLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM);
-        botLp.setMargins(inset, inset, inset, inset);
+        botLp.setMargins(insetH, inset, insetH, insetBottom);
         frame.addView(bottomRow, botLp);
 
         return frame;
@@ -228,7 +249,7 @@ public final class HomeScreen {
         ResponsiveMetrics rm = host.rm;
 
         LinearLayout card = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
-        int pad = UiFactory.dp(ctx, expanded ? 22 : 18);
+        int pad = UiFactory.dp(ctx, expanded ? 22 : 20);
         card.setPadding(pad, pad, pad, pad);
         card.setClickable(true);
         card.setFocusable(true);
@@ -242,20 +263,20 @@ public final class HomeScreen {
         LinearLayout hdr = new LinearLayout(ctx);
         hdr.setOrientation(LinearLayout.HORIZONTAL);
         hdr.setGravity(Gravity.CENTER_VERTICAL);
-        hdr.addView(UiFactory.iconCircle(ctx, R.drawable.ic_headphones, expanded ? 52 : 44, expanded ? 26 : 22,
+        hdr.addView(UiFactory.iconCircle(ctx, R.drawable.ic_headphones, expanded ? 56 : 52, expanded ? 28 : 25,
                 pal.audioCircleBg, pal.audioIconTint));
-        hdr.addView(UiFactory.hSpacer(ctx, 14));
+        hdr.addView(UiFactory.hSpacer(ctx, 15));
 
         LinearLayout textCol = new LinearLayout(ctx);
         textCol.setOrientation(LinearLayout.VERTICAL);
         String sourceTitle = audioSourceLabel(host.state.preferredAudioId);
         textCol.addView(UiFactory.singleLine(
-                UiFactory.title(ctx, sourceTitle, rm.sp(expanded ? 24f : 21f), pal.textPrimary, true)));
-        textCol.addView(UiFactory.vSpacer(ctx, 4));
+                UiFactory.title(ctx, sourceTitle, rm.sp(expanded ? 30f : 29.5f), pal.textPrimary, true)));
+        textCol.addView(UiFactory.vSpacer(ctx, 2));
         boolean playing = host.caps.isMusicActive();
         String statusSub = playing ? "Âm thanh đang phát · Chạm để mở" : "Chưa phát nhạc · Chạm để chọn nguồn";
         textCol.addView(UiFactory.singleLine(
-                UiFactory.body(ctx, statusSub, rm.sp(13.5f), pal.textSecondary)));
+                UiFactory.body(ctx, statusSub, rm.sp(16f), pal.textSecondary)));
         hdr.addView(textCol, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         if (expanded) {
@@ -283,17 +304,17 @@ public final class HomeScreen {
         LinearLayout controls = new LinearLayout(ctx);
         controls.setOrientation(LinearLayout.HORIZONTAL);
         controls.setGravity(Gravity.CENTER_VERTICAL);
-        int ctrlH = UiFactory.dp(ctx, expanded ? 84 : (rm.compactHeight ? 54 : 68));
+        int ctrlH = UiFactory.dp(ctx, expanded ? 84 : (rm.compactHeight ? 54 : (rm.heightDp >= 680 ? 78 : 66)));
 
         controls.addView(buildMediaKeyTile(host, R.drawable.ic_prev, expanded ? "Bài trước" : null,
                 false, KeyEvent.KEYCODE_MEDIA_PREVIOUS),
                 UiFactory.weightCol(0, ctrlH, 1f));
-        controls.addView(UiFactory.hSpacer(ctx, 10));
+        controls.addView(UiFactory.hSpacer(ctx, 12));
         controls.addView(buildMediaKeyTile(host, playing ? R.drawable.ic_pause : R.drawable.ic_play,
                 expanded ? (playing ? "Tạm dừng" : "Phát") : null,
                 true, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE),
                 UiFactory.weightCol(0, ctrlH, 1.15f));
-        controls.addView(UiFactory.hSpacer(ctx, 10));
+        controls.addView(UiFactory.hSpacer(ctx, 12));
         controls.addView(buildMediaKeyTile(host, R.drawable.ic_next, expanded ? "Bài tiếp" : null,
                 false, KeyEvent.KEYCODE_MEDIA_NEXT),
                 UiFactory.weightCol(0, ctrlH, 1f));
@@ -313,14 +334,14 @@ public final class HomeScreen {
         int bg = primary ? pal.primary : pal.cardElevated;
         int fg = primary ? pal.onPrimary : pal.textPrimary;
         int stroke = primary ? 0 : pal.cardStroke;
-        tile.setBackground(UiFactory.rippleRoundRect(ctx, bg, stroke, primary ? 0f : 1f, 18f, pal.rippleColor));
+        tile.setBackground(UiFactory.rippleRoundRect(ctx, bg, stroke, primary ? 0f : 1f, 20f, pal.rippleColor));
         tile.setClickable(true);
         tile.setFocusable(true);
         tile.setContentDescription(label != null ? label : (primary ? "Phát hoặc tạm dừng" : "Điều khiển nhạc"));
         tile.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { host.actions.sendMediaKey(keyCode); }
         });
-        tile.addView(UiFactory.icon(ctx, iconRes, primary ? 28 : 24, fg));
+        tile.addView(UiFactory.icon(ctx, iconRes, primary ? 30 : 27, fg));
         if (label != null) {
             tile.addView(UiFactory.vSpacer(ctx, 5));
             TextView tv = UiFactory.singleLine(UiFactory.title(ctx, label, rm.sp(14f), fg, primary));
@@ -342,24 +363,24 @@ public final class HomeScreen {
                 });
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = UiFactory.dp(ctx, compact ? 14 : 18);
+        int pad = UiFactory.dp(ctx, compact ? 14 : 20);
         card.setPadding(pad, pad, pad, pad);
 
-        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_phone, 46, 22,
+        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_phone, 54, 26,
                 pal.phoneCircleBg, pal.phoneIconTint));
-        card.addView(UiFactory.hSpacer(ctx, 14));
+        card.addView(UiFactory.hSpacer(ctx, 16));
 
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(UiFactory.singleLine(
-                UiFactory.title(ctx, "Điện thoại", rm.sp(21f), pal.textPrimary, true)));
-        col.addView(UiFactory.vSpacer(ctx, 4));
+                UiFactory.title(ctx, "Điện thoại", rm.sp(29.5f), pal.textPrimary, true)));
+        col.addView(UiFactory.vSpacer(ctx, 2));
         String sub = host.caps.hasDialerIntent
                 ? "Gọi rảnh tay · Mở quay số"
                 : "Chưa có ứng dụng quay số";
-        col.addView(UiFactory.singleLine(UiFactory.body(ctx, sub, rm.sp(13.5f), pal.textSecondary)));
+        col.addView(UiFactory.singleLine(UiFactory.body(ctx, sub, rm.sp(16.5f), pal.textSecondary)));
         card.addView(col, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(UiFactory.icon(ctx, R.drawable.ic_chevron, 24, pal.textSecondary));
+        card.addView(UiFactory.icon(ctx, R.drawable.ic_chevron, 26, pal.textSecondary));
         return card;
     }
 
@@ -407,23 +428,23 @@ public final class HomeScreen {
     private static View buildBottomStatusStrip(ScreenHost host) {
         Context ctx = host.context;
         ResponsiveMetrics rm = host.rm;
-        int stripH = UiFactory.dp(ctx, rm.compactHeight ? 68 : 88);
+        int stripH = UiFactory.dp(ctx, rm.compactHeight ? 72 : (rm.heightDp >= 680 ? 116 : 94));
 
         LinearLayout strip = new LinearLayout(ctx);
         strip.setOrientation(LinearLayout.HORIZONTAL);
         strip.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, stripH));
 
-        strip.addView(buildBtStripCard(host), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.0f));
+        strip.addView(buildBtStripCard(host), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.00f));
         if (host.state.showProjectionCard) {
             strip.addView(UiFactory.hSpacer(ctx, rm.gapDp));
             strip.addView(buildProjectionStripCard(host),
-                    UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.15f));
+                    UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.04f));
         }
         if (host.state.showTpmsCard) {
             strip.addView(UiFactory.hSpacer(ctx, rm.gapDp));
             strip.addView(buildTpmsStripCard(host),
-                    UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.9f));
+                    UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 2.10f));
         }
         return strip;
     }
@@ -432,22 +453,22 @@ public final class HomeScreen {
         Context ctx = host.context;
         ThemePalette pal = host.pal;
         ResponsiveMetrics rm = host.rm;
-        LinearLayout card = UiFactory.clickableCard(ctx, pal, 20f, false, false,
+        LinearLayout card = UiFactory.clickableCardSubtle(ctx, pal, 22f,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.BLUETOOTH); }
                 });
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 10), UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 10));
-        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_bluetooth, 36, 19, pal.btCircleBg, pal.btIconTint));
-        card.addView(UiFactory.hSpacer(ctx, 12));
+        card.setPadding(UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 10), UiFactory.dp(ctx, 16), UiFactory.dp(ctx, 10));
+        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_bluetooth, 44, 22, pal.btCircleBg, pal.btIconTint));
+        card.addView(UiFactory.hSpacer(ctx, 14));
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(UiFactory.singleLine(UiFactory.title(ctx, "Bluetooth", rm.sp(15.5f), pal.textPrimary, true)));
-        col.addView(UiFactory.vSpacer(ctx, 3));
+        col.addView(UiFactory.singleLine(UiFactory.title(ctx, "Bluetooth", rm.sp(19.5f), pal.textPrimary, false)));
+        col.addView(UiFactory.vSpacer(ctx, 2));
         String status = CapabilityPolicy.bluetoothStatusShort(
                 host.caps.hasBluetoothFeature, host.caps.hasBluetoothSettingsIntent);
-        col.addView(UiFactory.singleLine(UiFactory.body(ctx, status, rm.sp(12.5f),
+        col.addView(UiFactory.singleLine(UiFactory.body(ctx, status, rm.sp(15.5f),
                 host.caps.hasBluetoothFeature ? pal.primary : pal.textMuted)));
         card.addView(col, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         return card;
@@ -457,21 +478,24 @@ public final class HomeScreen {
         Context ctx = host.context;
         ThemePalette pal = host.pal;
         ResponsiveMetrics rm = host.rm;
-        LinearLayout card = UiFactory.clickableCard(ctx, pal, 20f, false, false,
+        LinearLayout card = UiFactory.clickableCardSubtle(ctx, pal, 22f,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.PHONE_CONNECTION); }
                 });
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 10), UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 10));
-        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_cast, 36, 19, pal.btCircleBg, pal.btIconTint));
-        card.addView(UiFactory.hSpacer(ctx, 12));
+        card.setPadding(UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 10), UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 10));
+        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_cast, 44, 22, pal.btCircleBg, pal.btIconTint));
+        card.addView(UiFactory.hSpacer(ctx, 14));
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(UiFactory.singleLine(UiFactory.title(ctx, "CarPlay / Android Auto", rm.sp(14.5f), pal.textPrimary, true)));
+        TextView projTitle = UiFactory.title(ctx, "Apple CarPlay\nAndroid Auto", rm.sp(18.5f), pal.textPrimary, false);
+        projTitle.setMaxLines(2);
+        projTitle.setLineSpacing(0f, 0.94f);
+        col.addView(projTitle);
         col.addView(UiFactory.vSpacer(ctx, 3));
         String sub = host.caps.androidAutoInstalled ? "Android Auto có sẵn" : "Chưa xác minh";
-        col.addView(UiFactory.singleLine(UiFactory.body(ctx, sub, rm.sp(12.5f),
+        col.addView(UiFactory.singleLine(UiFactory.body(ctx, sub, rm.sp(15.5f),
                 host.caps.androidAutoInstalled ? pal.primary : pal.textMuted)));
         card.addView(col, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(UiFactory.icon(ctx, R.drawable.ic_chevron, 20, pal.textMuted));
@@ -484,55 +508,55 @@ public final class HomeScreen {
         ResponsiveMetrics rm = host.rm;
         CapabilityPolicy.TpmsSnapshot tpms = CapabilityPolicy.resolveTpmsState();
 
-        LinearLayout card = UiFactory.clickableCard(ctx, pal, 20f, false, false,
+        LinearLayout card = UiFactory.clickableCardSubtle(ctx, pal, 22f,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.TPMS); }
                 });
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 8), UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 8));
-
-        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_tpms, 36, 19, pal.btCircleBg, pal.btIconTint));
-        card.addView(UiFactory.hSpacer(ctx, 12));
+        card.setPadding(UiFactory.dp(ctx, 22), UiFactory.dp(ctx, 10), UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 10));
 
         LinearLayout left = new LinearLayout(ctx);
         left.setOrientation(LinearLayout.VERTICAL);
-        left.addView(UiFactory.singleLine(UiFactory.title(ctx, "Áp suất lốp", rm.sp(16f), pal.textPrimary, true)));
+        left.addView(UiFactory.singleLine(UiFactory.title(ctx, "Áp suất lốp", rm.sp(20.5f), pal.textPrimary, false)));
         left.addView(UiFactory.vSpacer(ctx, 3));
-        left.addView(UiFactory.singleLine(UiFactory.body(ctx, tpms.statusLabel, rm.sp(12.5f), pal.textMuted)));
+        left.addView(UiFactory.singleLine(UiFactory.body(ctx, tpms.statusLabel, rm.sp(15.5f), pal.textMuted)));
         card.addView(left, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
 
         if (!rm.compactHeight) {
+            int wheelColor = pal.dark ? 0xFFE6ECEB : pal.textSecondary;
             LinearLayout leftLabels = new LinearLayout(ctx);
             leftLabels.setOrientation(LinearLayout.VERTICAL);
             leftLabels.setGravity(Gravity.END);
-            leftLabels.addView(UiFactory.singleLine(UiFactory.body(ctx, "Trước trái: " + tpms.frontLeft, rm.sp(12f), pal.textSecondary)),
+            leftLabels.addView(UiFactory.singleLine(UiFactory.title(ctx, "Trước trái: " + tpms.frontLeft, rm.sp(14.5f), wheelColor, false)),
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            leftLabels.addView(UiFactory.vSpacer(ctx, 6));
-            leftLabels.addView(UiFactory.singleLine(UiFactory.body(ctx, "Sau trái: " + tpms.rearLeft, rm.sp(12f), pal.textSecondary)),
+            leftLabels.addView(UiFactory.vSpacer(ctx, 8));
+            leftLabels.addView(UiFactory.singleLine(UiFactory.title(ctx, "Sau trái: " + tpms.rearLeft, rm.sp(14.5f), wheelColor, false)),
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             card.addView(leftLabels, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            card.addView(UiFactory.hSpacer(ctx, 10));
+            card.addView(UiFactory.hSpacer(ctx, 14));
 
+            int carW = UiFactory.dp(ctx, rm.heightDp >= 680 ? 64 : 52);
+            int carH = UiFactory.dp(ctx, rm.heightDp >= 680 ? 90 : 72);
             FrameLayout carBox = new FrameLayout(ctx);
-            carBox.setBackground(UiFactory.roundRect(ctx, pal.carMatteBg, pal.cardStroke, 1f, 12f));
+            carBox.setBackground(UiFactory.roundRect(ctx, pal.carMatteBg, 0, 0f, 16f));
             carBox.setClipToOutline(true);
             ImageView carIv = new ImageView(ctx);
-            carIv.setImageBitmap(WallpaperLoader.decodeSampled(ctx, R.drawable.car_top_silhouette, 140));
+            carIv.setImageBitmap(WallpaperLoader.decodeSampled(ctx, R.drawable.car_top_silhouette, 180));
             carIv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            carIv.setPadding(UiFactory.dp(ctx, 2), UiFactory.dp(ctx, 2), UiFactory.dp(ctx, 2), UiFactory.dp(ctx, 2));
+            carIv.setPadding(UiFactory.dp(ctx, 3), UiFactory.dp(ctx, 3), UiFactory.dp(ctx, 3), UiFactory.dp(ctx, 3));
             carBox.addView(carIv, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            card.addView(carBox, new LinearLayout.LayoutParams(UiFactory.dp(ctx, 48), UiFactory.dp(ctx, 64)));
-            card.addView(UiFactory.hSpacer(ctx, 10));
+            card.addView(carBox, new LinearLayout.LayoutParams(carW, carH));
+            card.addView(UiFactory.hSpacer(ctx, 14));
 
             LinearLayout rightLabels = new LinearLayout(ctx);
             rightLabels.setOrientation(LinearLayout.VERTICAL);
-            rightLabels.addView(UiFactory.singleLine(UiFactory.body(ctx, "Trước phải: " + tpms.frontRight, rm.sp(12f), pal.textSecondary)),
+            rightLabels.addView(UiFactory.singleLine(UiFactory.title(ctx, "Trước phải: " + tpms.frontRight, rm.sp(14.5f), wheelColor, false)),
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            rightLabels.addView(UiFactory.vSpacer(ctx, 6));
-            rightLabels.addView(UiFactory.singleLine(UiFactory.body(ctx, "Sau phải: " + tpms.rearRight, rm.sp(12f), pal.textSecondary)),
+            rightLabels.addView(UiFactory.vSpacer(ctx, 8));
+            rightLabels.addView(UiFactory.singleLine(UiFactory.title(ctx, "Sau phải: " + tpms.rearRight, rm.sp(14.5f), wheelColor, false)),
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             card.addView(rightLabels, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));

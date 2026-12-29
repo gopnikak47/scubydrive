@@ -127,7 +127,7 @@ OUT_APK="$BUILD_DIR/ScubyDrive-v0.8.0-bench.apk"
 # 9. Hard verification assertions
 grep -F "package: name='com.scubydrive.launcher'" "$BUILD_DIR/badging.txt"
 grep -F "versionName='0.8.0-bench'" "$BUILD_DIR/badging.txt"
-grep -F "sdkVersion:'$PLAN_MIN_SDK'" "$BUILD_DIR/badging.txt"
+grep -Eq "^(minS|s)dkVersion:'$PLAN_MIN_SDK'$" "$BUILD_DIR/badging.txt"
 grep -F "targetSdkVersion:'$PLAN_TARGET_SDK'" "$BUILD_DIR/badging.txt"
 for font in GoogleSans-Regular.ttf GoogleSans-Medium.ttf GoogleSans-Bold.ttf; do
   unzip -l "$OUT_APK" | grep -q "assets/fonts/$font" || { echo "ERROR: Missing $font inside APK!" >&2; exit 1; }
