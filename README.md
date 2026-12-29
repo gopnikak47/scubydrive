@@ -12,6 +12,10 @@ Thay vì giả định mọi đầu Android đều có cùng khả năng, ScubyD
 
 > **V6 – bản đang phát triển.** Mục tiêu thiết kế ban đầu là Zestech ZX10+, Android 10, màn hình ngang 2000 × 1200 (5:3). Các hình bên dưới là bản thiết kế mô phỏng, không phải giao diện đã kiểm chứng trên xe thật.
 
+## V7 Bench – tích hợp Android thử nghiệm
+
+Mã nguồn Android hiện dùng package riêng `com.scubydrive.bench` (0.7.0-bench, API 29). [Thông tin bản Bench](launcher/BENCH-V7.md) · [GitHub Actions build](https://github.com/gopnikak47/scubydrive/actions/workflows/build-v7-bench.yml). Bản này chỉ dành cho trình giả lập hoặc thiết bị Android đã cô lập khỏi xe. Mở Google Maps, Spotify, YouTube Music đã cài và giao diện gọi/Bluetooth chuẩn Android thông qua thao tác người dùng; lưu thiết lập giao diện riêng. DiPlay chỉ kiểm tra sự hiện diện package sau khi đồng ý; TPMS, hands-free OEM, PiP thật, projection và camera chưa tích hợp/kiểm chứng. Không dùng trên AHU đang kết nối xe.
+
 ## V7 – Boot Diagnostics và launcher (đang phát triển)
 
 - [Hồ sơ thiết bị dự kiến](profiles/honda-city-2018-zx10plus.json): Honda City 2018, Zestech ZX10+ camera 360, Android 10; khởi động lại Android khi bật xe là hiện tượng do chủ dự án báo cáo, chưa đo thực tế.

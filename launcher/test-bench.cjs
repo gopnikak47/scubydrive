@@ -1,0 +1,28 @@
+/* Offline bench screen/intent link regression; no Android device or installed apps required. */
+'use strict';
+const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
+const nodes=Object.fromEntries(['header','main','dock','clock'].map(id=>[id,{innerHTML:'',textContent:'',scrollTop:0}]));
+let click;const frames=[];
+const window={location:{pathname:'/android_asset/bench.html',search:''},requestAnimationFrame(f){frames.push(f)}};
+const document={getElementById:id=>nodes[id],body:{dataset:{},addEventListener(n,f){if(n==='click')click=f}},documentElement:{classList:{toggle(){}}}};
+const context=vm.createContext({window,document,Date,setInterval(){}});
+for(const name of ['bench.js','demo.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'src/main/assets',name),'utf8'),context);
+const match=(part,re)=>assert.match(nodes[part].innerHTML,re);
+const no=(part,re)=>assert.doesNotMatch(nodes[part].innerHTML,re);
+const nav=screen=>click({target:{closest(){return {dataset:{nav:screen}}}}});
+assert.equal(window.scubyDriveReady,true);assert.equal(window.scubyBench,true);
+match('header',/Chưa xác nhận thiết bị độc lập/);match('header',/scubydrive:\/\/bench\/enable/);
+no('main',/href="scubydrive:\/\/bench\/(maps|spotify|youtube-music|dialer)"/);
+no('main',/Entropy|Beach Bunny|Đã ghép đôi/);
+assert.equal(document.body.dataset.enhanced,undefined);frames.shift()();frames.shift()();assert.equal(document.body.dataset.enhanced,'true');
+window.scubyNativeState(true,true,false,true,true,'night','media',true);
+assert.equal(document.body.dataset.theme,'night');match('header',/Bản thử độc lập/);match('main',/href="scubydrive:\/\/bench\/youtube-music"/);no('main',/href="scubydrive:\/\/bench\/spotify"/);
+nav('apps');match('main',/href="scubydrive:\/\/bench\/maps"/);match('main',/Chưa cài hoặc không mở được/);
+nav('phone');match('main',/href="scubydrive:\/\/bench\/dialer"/);nav('bluetooth');match('main',/href="scubydrive:\/\/bench\/bluetooth"/);
+nav('projection');match('main',/Có package DiPlay/);no('main',/href="scubydrive:\/\/bench\/diplay"/);
+nav('tpms');match('main',/— bar/);nav('settings');match('main',/scubydrive:\/\/bench\/theme-night/);match('main',/scubydrive:\/\/bench\/preset-minimal/);
+nav('boot');match('main',/Không can thiệp/);
+assert.equal(window.scubyBackHandled(),true);match('main',/Cá nhân hóa/);
+window.scubyNativeState(false,true,true,true,true,'coast','navigation',false);
+nav('apps');no('main',/href="scubydrive:\/\/bench\/(maps|spotify|youtube-music|dialer)"/);match('main',/Chưa kiểm tra/);
+console.log('PASS: bench-only gate, real public-entry links, missing apps, no fake media/TPMS, settings, no DiPlay launch.');

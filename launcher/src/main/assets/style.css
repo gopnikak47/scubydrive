@@ -13,3 +13,20 @@
 .grid .tile{overflow:hidden;min-width:0;padding:.8em;gap:.5em}
 .grid .tile h2{font-size:1.12em;overflow-wrap:break-word}
 @media(max-width:750px){#dock button{font-size:.82em;min-height:44px}#dock button .icon{width:1.15em;height:1.15em}.grid .tile{padding:.6em}.grid .tile h2{font-size:1em}.grid .tile .fine{font-size:.76em}}
+
+/* V7 Bench: actual Android entry points use explicit, user-clicked local links. */
+.native-link{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:48px;border:1px solid var(--line);border-radius:clamp(10px,1.2vw,24px);background:#1b3038df;color:var(--ink);padding:.65em .9em;display:flex;align-items:center;justify-content:center;gap:.55em;font-weight:600;line-height:1.15;text-decoration:none;text-align:center}
+.native-link.primary{background:var(--mint);color:#102b2b;border:1px solid #bef2d6;font-weight:700}
+.native-link:focus-visible{outline:3px solid #abffdc;outline-offset:3px}
+.bench-indicator{display:flex;align-items:center;gap:.5em;min-width:0}.bench-indicator .native-link{font-size:.85em;min-height:44px}
+.bench-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.bench-card{display:flex;flex-direction:column;justify-content:space-between;gap:.8em;min-height:0;min-width:0;overflow:auto}
+.bench-card>div:first-child>.icon{color:var(--mint);width:2em;height:2em;margin-bottom:.4em}
+.bench-card h2{font-size:1.25em;margin-bottom:.35em}
+.bench-options{display:flex;flex-wrap:wrap;gap:.4em;justify-content:flex-end}
+.bench-options .native-link{min-height:40px;font-size:.85em}
+.bench-grid .tile{min-height:0;min-width:0;overflow:hidden}
+.bench-indicator .tag{white-space:normal}
+.bench-map .map-top{max-width:95%}.bench-map .tag{white-space:normal}
+.mini-controls .native-link{flex:1;min-width:0;font-size:.84em}
+@media(max-width:800px){.bench-indicator .tag{font-size:.7em}.bench-indicator .native-link{font-size:.72em}.bench-card h2{font-size:1.08em}.bench-card .native-link{font-size:.8em;min-height:44px}.bench-options .native-link{padding:.45em;min-height:40px}}

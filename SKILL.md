@@ -19,6 +19,11 @@ Collect reproducible evidence about the Android layer of an aftermarket head uni
 - A pre-existing user authorization permits inspection only, not installation. No live AHU installation, uninstall, update, or setting change without separate explicit approval and a documented safety gate. For a vehicle-connected AHU, use only a manufacturer/installer-confirmed supported procedure handled under their supervision; do not execute device writes yourself. A disconnected, isolated test unit is necessary for agent-assisted app-install experiments. See the DiPlay reference.
 - Minimize data. Do not read logs, screenshots, files, contacts, location, networks, Bluetooth identifiers, VINs, authentication material, or app data. Ask separately before listing third-party package names. Redact identifiers in any shared report. Keep outputs local unless user explicitly authorizes sharing.
 
+## V7 Bench Android application
+- [Bench guide](launcher/BENCH-V7.md): independent app package com.scubydrive.bench (API 29 target), test artifact built via CI, if successful. It runs only on an emulator/isolated test device; an on-screen acknowledgment is not physical-isolation proof. No installation or system modification follows from skill loading.
+- Explicit test consent allows app-local checking of the fixed ordinary app entry points for Google Maps, Spotify and YouTube Music and exact DiPlay presence, without package enumeration. The normal user click opens the installed ordinary app, dialer or Bluetooth settings; no actual call, pairing or settings operation is performed by ScubyDrive. No OEM hands-free, video-driving integration, TPMS, DiPlay launch, system PiP, camera or projection capability is claimed. App appearance settings use private preferences.
+- Respect all authorization/installer and isolation requirements in hard boundaries. Never use this on the vehicle-connected AHU, and never instruct bypassing installation/signature restrictions.
+
 ## Unified skill and launcher package
 
 - Loading the skill makes the bundled offline launcher component discoverable in [launcher/](launcher/README.md). Skill installation alone never writes to an Android device, changes a home app, starts a vehicle service, or installs an APK.

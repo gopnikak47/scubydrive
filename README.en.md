@@ -12,6 +12,10 @@ Rather than assuming every head unit offers the same capabilities, ScubyDrive ai
 
 > **V6 – development preview.** The first design target is the Zestech ZX10+, Android 10, and a 2000 × 1200 landscape display (5:3). The following images are design mockups, not screenshots verified on a real vehicle.
 
+## V7 Bench – Android integration preview
+
+Current Android source uses separate package `com.scubydrive.bench` (0.7.0-bench, API 29). [Bench guide](launcher/BENCH-V7.md) · [GitHub Actions build](https://github.com/gopnikak47/scubydrive/actions/workflows/build-v7-bench.yml). Isolated emulator/device use only: open installed Google Maps, Spotify and YouTube Music and existing dialer/Bluetooth UI through direct user actions; persist app appearance settings. DiPlay presence only with explicit consent; actual OEM hands-free, TPMS, PiP, projection and camera integration remain unverified and unimplemented. Not for a vehicle-connected head unit.
+
 ## V7 – Boot Diagnostics and launcher (development)
 
 - [Proposed target profile](profiles/honda-city-2018-zx10plus.json): Honda City 2018, Zestech ZX10+ camera 360, Android 10; full restart on ignition is owner-reported, not measured.

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.scubydrive.demo"
-    android:versionCode="2"
-    android:versionName="0.7.0-dev">
+    package="com.scubydrive.bench"
+    android:versionCode="3"
+    android:versionName="0.7.0-bench">
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="29"/>
     <application android:label="@string/app_name" android:icon="@drawable/ic_launcher"
         android:theme="@style/AppTheme" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:debuggable="false">
-        <activity android:name=".MainActivity" android:exported="true"
+        <activity android:name="com.scubydrive.demo.MainActivity" android:exported="true"
             android:screenOrientation="landscape" android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

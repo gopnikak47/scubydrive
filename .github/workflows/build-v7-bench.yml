@@ -1,0 +1,62 @@
+name: Build ScubyDrive V7 Bench (Android 10)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'launcher/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/build-v7-bench.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline code tests
+        run: |
+          python3 -m unittest discover -s tests -v
+          node launcher/test-state.cjs
+          node launcher/test-bench.cjs
+          mkdir -p /tmp/bench-route-test
+          javac -d /tmp/bench-route-test launcher/src/main/java/com/scubydrive/demo/BenchRoute.java launcher/tests/BenchRouteTest.java
+          java -cp /tmp/bench-route-test com.scubydrive.demo.BenchRouteTest
+      - name: Install exact Android SDK and compiler
+        shell: bash
+        run: |
+          sdkmanager --install 'platforms;android-29' 'build-tools;35.0.0'
+          curl --fail --location --retry 2 --output "${RUNNER_TEMP}/ecj.jar" https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.39.0/ecj-3.39.0.jar
+          printf '%s  %s\n' 'da787c5669578ffd5324bf29c18b361904a5a1bb' "${RUNNER_TEMP}/ecj.jar" | sha1sum -c -
+      - name: Build and statically verify bench APK
+        shell: bash
+        run: |
+          ANDROID_JAR="${ANDROID_HOME}/platforms/android-29/android.jar" \
+          ANDROID_BUILD_TOOLS="${ANDROID_HOME}/build-tools/35.0.0" \
+          ECJ_JAR="${RUNNER_TEMP}/ecj.jar" bash launcher/build.sh
+          grep -F "package: name='com.scubydrive.bench'" launcher/build/badging.txt
+          grep -F "targetSdkVersion:'29'" launcher/build/badging.txt
+          grep -F "versionName='0.7.0-bench'" launcher/build/badging.txt
+          if grep -Eq 'uses-permission:' launcher/build/permissions.txt; then
+            echo "Unexpected requested permission"; exit 1
+          fi
+          if grep -Eq 'android.intent.category.HOME|BOOT_COMPLETED|E: receiver|E: service' launcher/build/manifest.txt; then
+            echo "Unexpected home/background component"; exit 1
+          fi
+      - name: Upload test APK and verification (no signing key)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScubyDrive-V7-Android10-Bench
+          path: |
+            launcher/build/ScubyDrive-v0.7.0-bench.apk
+            launcher/build/badging.txt
+            launcher/build/permissions.txt
+            launcher/build/manifest.txt
+            launcher/build/signature.txt
+            launcher/build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

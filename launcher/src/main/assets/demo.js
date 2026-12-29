@@ -1,5 +1,6 @@
 (function () {
 "use strict";
+if(window.scubyBench)return;
 const S={mode:'parked',screen:'home',preset:'navigation',theme:'coast',playing:false,seconds:83,source:'Bluetooth',connected:false,pip:false,sort:'Mặc định',history:[],font:false};
 const trackSeconds=221;
 let playbackTimer=null;
