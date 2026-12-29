@@ -8,11 +8,11 @@ ScubyDrive kết hợp skill Scooby-Doo cho Codex, Claude Code và các agent t�
 
 ## ScubyDrive V8 Native Bench (`0.8.0-bench`) — Mới nhất
 
-Launcher thế hệ mới được dựng lại **100% bằng native Android Views thuần Java** (không dùng `WebView`, không tái sử dụng giao diện V7 Bench), lấy cảm hứng bố cục, màu sắc Material 3, kiểu chữ và hình nền từ bộ thiết kế ScubyDrive V6 do chủ dự án cung cấp (`ScubyDrive-V6-Full-HD-31jtku.zip`).
+Launcher thế hệ mới được dựng lại **100% bằng native Android Views thuần Java** (không dùng `WebView`, không tái sử dụng giao diện V7 Bench), lấy cảm hứng bố cục, màu sắc Material 3, kiểu chữ và hình nền từ bộ thiết kế ScubyDrive V6 do chủ dự án cung cấp (`ScubyDrive-V6-Full-HD-31jtku.zip`). Đã nâng cấp toàn bộ **30 icon & logo/adaptive icon sang Material 3 (`Material Symbols Rounded`, Apache-2.0)** và nhúng font **Google Sans (SIL OFL 1.1: Regular/Medium/Bold, đủ tiếng Việt)**.
 
 - **Package:** `com.scubydrive.launcher` · **Phiên bản:** `0.8.0-bench` (`versionCode 1`)
-- **APK đã ký & xác minh:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`412,217 bytes` / ~403 KB)
-- **SHA-256:** `e2cdcdc16e530d3a2f66442ace75d393b6f0b9e996bb36176e04061606f20a87`
+- **APK đã ký & xác minh:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`527,850 bytes` / ~515 KB)
+- **SHA-256:** `0bc7008d0e6bc392ed2b63664ee3293be2690af273587e4ce185c71b28305576`
 - **Báo cáo xác minh chi tiết:** [launcher-v8/verification/BUILD.md](launcher-v8/verification/BUILD.md) · [signature.txt](launcher-v8/verification/signature.txt) · [permissions.txt](launcher-v8/verification/permissions.txt) · [manifest.txt](launcher-v8/verification/manifest.txt)
 - **Cấu hình động từ `launcher-plan.json`:** `scripts/configure_launcher_v8.py` sinh `PlanConfig.java` và `AndroidManifest.xml` (không hard-code Android 10 hay dòng xe). Fixture mặc định là **synthetic** (`launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json`), không phải dữ liệu quét AHU thật.
 - **Tương thích Android & ABI:** `minSdk 21` (Android 5.0), `targetSdk` cấu hình theo plan (`29` ở bản bench fixture), `compileSdk 34` (Android 14). Không chứa thư viện native `.so` → tương thích universal (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
@@ -20,25 +20,9 @@ Launcher thế hệ mới được dựng lại **100% bằng native Android Vie
 
 ### Ảnh chụp thật từ Android 10 Emulator (APK `0.8.0-bench`)
 
-Tất cả ảnh dưới đây được chụp trực tiếp bằng `adb exec-out screencap -p` từ APK thật trên emulator Android 10 (API 29, `x86_64`, không phải mockup):
+Theo yêu cầu xuất đúng **1 ảnh chụp màn hình duy nhất**, chụp trực tiếp bằng `adb exec-out screencap -p` trên Android 10 (API 29, `2000×1200 @ 240 dpi`, không phải mockup):
 
-| Trang chủ (Dẫn đường · Tối) | Trang chủ (Nghe nhạc) | Trang chủ (Sáng) |
-| --- | --- | --- |
-| ![Home Navigation Dark](docs/screenshots/v8-emulator/01-home-nav.png) | ![Home Media Dark](docs/screenshots/v8-emulator/02-home-media.png) | ![Home Navigation Light](docs/screenshots/v8-emulator/15-home-light.png) |
-
-| Lưới ứng dụng (4×2) | Trình phát nhạc | Chọn hình nền |
-| --- | --- | --- |
-| ![App Drawer](docs/screenshots/v8-emulator/04-app-drawer.png) | ![Audio Player](docs/screenshots/v8-emulator/06-audio-player.png) | ![Wallpaper Picker](docs/screenshots/v8-emulator/13-wallpaper-picker.png) |
-
-| Kết nối điện thoại | Áp suất lốp (Chỉ đọc) | Cài đặt |
-| --- | --- | --- |
-| ![Phone Connection](docs/screenshots/v8-emulator/09-phone-connection.png) | ![TPMS Read-only](docs/screenshots/v8-emulator/11-tpms.png) | ![Settings](docs/screenshots/v8-emulator/12-settings.png) |
-
-| Responsive `1280×720 @ 160 dpi` | Responsive `1024×600 @ 160 dpi` |
-| --- | --- |
-| ![Responsive 1280x720](docs/screenshots/v8-emulator/17-responsive-1280x720.png) | ![Responsive 1024x600](docs/screenshots/v8-emulator/18-responsive-1024x600.png) |
-
-Xem toàn bộ 18 ảnh (gồm Tối giản, Dẫn đường, Nguồn nhạc, Điện thoại, Bluetooth, Trình sửa bố cục và kiểm tra chạm thực tế `16-touch-tap-apps.png`) tại [docs/screenshots/v8-emulator/](docs/screenshots/v8-emulator/).
+![ScubyDrive V8 Native Bench — Home (Material 3 + Google Sans)](docs/screenshots/v8-emulator/01-home-nav.png)
 
 ### Build & Kiểm thử offline
 
@@ -62,7 +46,7 @@ java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
 ### Số đo khởi động app trên Emulator (tách biệt khỏi OS boot)
 
 - Môi trường: Android Emulator `37.3.10.0`, API 29 (`x86_64`), **giả lập CPU bằng phần mềm TCG (`-accel off`, VM không có `/dev/kvm`)**, SwiftShader GLES, 2048 MB RAM.
-- Cold app startup (`am start -S -W`): `first_frame_ms=4921 ms`, `TotalTime=11218 ms`, `Displayed=+14s893ms`, **0 crash**.
+- Cold app startup (`am start -S -W`): `first_frame_ms=7359 ms`, `TotalTime=14519 ms`, `Displayed=+19s770ms`, **0 crash**.
 - Số đo trên là thời gian mở ứng dụng trong giả lập phần mềm chậm — **không phải** tốc độ trên đầu xe AHU thật và **không phải** thời gian cold boot Android/OEM camera.
 
 ### Tính năng thật & Giới hạn đã biết

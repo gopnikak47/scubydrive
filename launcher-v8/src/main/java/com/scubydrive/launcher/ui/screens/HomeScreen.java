@@ -490,14 +490,17 @@ public final class HomeScreen {
                 });
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UiFactory.dp(ctx, 16), UiFactory.dp(ctx, 8), UiFactory.dp(ctx, 16), UiFactory.dp(ctx, 8));
+        card.setPadding(UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 8), UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 8));
+
+        card.addView(UiFactory.iconCircle(ctx, R.drawable.ic_tpms, 36, 19, pal.btCircleBg, pal.btIconTint));
+        card.addView(UiFactory.hSpacer(ctx, 12));
 
         LinearLayout left = new LinearLayout(ctx);
         left.setOrientation(LinearLayout.VERTICAL);
         left.addView(UiFactory.singleLine(UiFactory.title(ctx, "Áp suất lốp", rm.sp(16f), pal.textPrimary, true)));
         left.addView(UiFactory.vSpacer(ctx, 3));
         left.addView(UiFactory.singleLine(UiFactory.body(ctx, tpms.statusLabel, rm.sp(12.5f), pal.textMuted)));
-        card.addView(left, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.1f));
+        card.addView(left, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
 
         if (!rm.compactHeight) {
             LinearLayout leftLabels = new LinearLayout(ctx);

@@ -90,6 +90,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         caps = new DeviceCapabilities(this);
+        UiFactory.initFonts(this);
         loadPrefs();
         applyScreenIntent(getIntent());
 
@@ -301,6 +302,14 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             backBtn.addView(UiFactory.icon(this, R.drawable.ic_back, 20, pal.textPrimary));
             hdr.addView(backBtn);
             hdr.addView(UiFactory.hSpacer(this, 10));
+        } else {
+            ImageView logoIv = new ImageView(this);
+            logoIv.setImageResource(R.drawable.ic_brand_logo);
+            logoIv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logoIv.setContentDescription("ScubyDrive logo");
+            hdr.addView(logoIv, new LinearLayout.LayoutParams(
+                    UiFactory.dp(this, 34), UiFactory.dp(this, 34)));
+            hdr.addView(UiFactory.hSpacer(this, 12));
         }
 
         headerClockView = UiFactory.title(this, clockText, rm.sp(31f), pal.textPrimary, true);
@@ -348,7 +357,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         dock.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(this, rm.dockHeightDp)));
 
-        dock.addView(dockTab(host, "Trang chủ", R.drawable.ic_home, activeTab == 0,
+        dock.addView(dockTab(host, "Trang chủ",
+                activeTab == 0 ? R.drawable.ic_home : R.drawable.ic_home_outline, activeTab == 0,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { navigate(LauncherState.Screen.HOME); }
                 }), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
@@ -358,7 +368,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                     @Override public void onClick(View v) { navigate(LauncherState.Screen.APPS); }
                 }), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
         dock.addView(UiFactory.hSpacer(this, 8));
-        dock.addView(dockTab(host, "Cài đặt", R.drawable.ic_settings, activeTab == 2,
+        dock.addView(dockTab(host, "Cài đặt",
+                activeTab == 2 ? R.drawable.ic_settings : R.drawable.ic_settings_outline, activeTab == 2,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { navigate(LauncherState.Screen.SETTINGS); }
                 }), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));

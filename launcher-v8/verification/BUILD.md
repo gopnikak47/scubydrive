@@ -2,8 +2,9 @@
 
 - **Deliverable:** [ScubyDrive-v0.8.0-bench.apk](../apk/ScubyDrive-v0.8.0-bench.apk)
 - **Package:** `com.scubydrive.launcher`, `versionCode 1`, `versionName 0.8.0-bench`
-- **Size:** `412,217 bytes` (~403 KB)
-- **SHA-256:** `e2cdcdc16e530d3a2f66442ace75d393b6f0b9e996bb36176e04061606f20a87`
+- **Size:** `527,850 bytes` (~515 KB)
+- **SHA-256:** `0bc7008d0e6bc392ed2b63664ee3293be2690af273587e4ce185c71b28305576`
+- **Typography & icons:** Bundled **Google Sans** static subset (`Regular`, `Medium`, `Bold`; ~72 KB each, 512 glyphs, full Vietnamese coverage, SIL OFL 1.1) + **Material Symbols Rounded** (`launcher-v8/src/main/res/drawable/`, 30 icons + M3 brand logo & adaptive icon, Apache-2.0)
 - **Plan fixture:** `launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json` (**synthetic test fixture only** — not a real vehicle or AHU scan)
 - **SDK compatibility:** `minSdkVersion 21` (Android 5.0), `targetSdkVersion 29` (from plan fixture), `compileSdkVersion 34` (Android 14)
 - **ABIs:** Universal pure Java — zero `.so` native libraries (`native-code:` absent from `badging.txt`)
@@ -15,7 +16,7 @@
 - JDK `21` (`javac --release 8 -encoding UTF-8 -Xlint:deprecation`)
 - Android SDK Build Tools `35.0.0` (`aapt2`, `d8 --min-api 21`, `zipalign -f -p 4`, `apksigner`)
 - Android SDK Platform `34` (`compileSdk=34 >= max(targetSdk, 30)`)
-- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `d65127a4ace99fd4c815c84fe5428270b4db64b4fc10fb69174c691804b7df9f`). Verified v1, v2, and v3 schemes (`signature.txt`). **Not a production release key; private keystore is never committed.**
+- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `e6e89422521c1ba7ef079e9dca0180dd022c60ab4f9803532a20bfbe9bd8ae9c`). Verified v1, v2, and v3 schemes (`signature.txt`). **Not a production release key; private keystore is never committed.**
 
 ## Verification Artifacts
 
@@ -27,7 +28,7 @@
 
 ## Offline Tests (All Passed)
 
-- `python3 -m unittest discover -s tests -v`: **43 tests OK** (includes new `tests/test_v8_plan_config.py`)
+- `python3 -m unittest discover -s tests -v`: **43 tests OK** (includes `tests/test_v8_plan_config.py`)
 - `node launcher/test-state.cjs`: **PASS** (historical V6/V7 regression)
 - `node launcher/test-bench.cjs`: **PASS** (historical V7 regression)
 - `com.scubydrive.demo.BenchRouteTest`: **PASS** (historical V7 route test)
@@ -36,20 +37,13 @@
 ## Android 10 (API 29) Emulator Verification
 
 - **Emulator:** Android Emulator `37.3.10.0`, AVD `scuby_api29_x64` (`system-images;android-29;default;x86_64`), **software CPU emulation (TCG, `-accel off`, no `/dev/kvm`)**, SwiftShader GLES, 2048 MB RAM.
-- **Resolutions tested:** `2000×1200 @ 240 dpi` (primary), `1280×720 @ 160 dpi`, `1024×600 @ 160 dpi`.
 - **Install & stability:** `adb install -r` succeeded; **zero crashes** (`NO CRASHES FOUND` in `adb logcat -d *:E` for `com.scubydrive|AndroidRuntime|FATAL EXCEPTION`).
-- **Touch interaction:** Real tap at dock center `(1000, 1110)` transitioned Home → App Drawer (`docs/screenshots/v8-emulator/16-touch-tap-apps.png`).
 - **App startup timing (TCG software emulation only — NOT AHU hardware speed, NOT OS boot):**
   - `LaunchState: COLD`, `Status: ok`
-  - `ScubyDriveStartup: first_frame_ms=4921` (`screen=HOME`, `api=29`, `plan_tier=balanced`)
-  - `ActivityTaskManager: Fully drawn +11s218ms`, `Displayed +14s893ms`, `TotalTime: 11218 ms`
-- **Truthful capability checks observed on API 29 emulator:**
-  - Bluetooth hardware absent on AVD → displayed `BT · Không khả dụng`.
-  - Maps / YouTube Music / Spotify / Android Auto not installed on AVD → displayed truthful `Chưa cài đặt`.
-  - TPMS → displayed `—` / `Chưa có dữ liệu`.
-  - Apple CarPlay → displayed `Chưa hỗ trợ · Cần OEM`.
-  - System PiP → emulator reports `FEATURE_PICTURE_IN_PICTURE` on API 29 → `Hỗ trợ PiP hệ thống`.
-- **Screenshots:** 18 genuine PNG captures saved in [docs/screenshots/v8-emulator/](../../docs/screenshots/v8-emulator/).
+  - `ScubyDriveStartup: first_frame_ms=7359` (`screen=HOME`, `api=29`, `plan_tier=balanced`)
+  - `ActivityTaskManager: Fully drawn +14s519ms`, `Displayed +19s770ms`, `TotalTime: 14519 ms`
+- **Exported screenshot:** Per owner request, exactly **1 single screenshot** exported in [docs/screenshots/v8-emulator/01-home-nav.png](../../docs/screenshots/v8-emulator/01-home-nav.png) (`2000×1200 @ 240 dpi`, dark Navigation Home showing Google Sans typography, Material 3 brand logo, and Material Symbols Rounded icons including `tire_repair` TPMS, `home`/`apps`/`settings` dock, `navigation`, `headphones`, `call`, `bluetooth`, `cast`).
+- Previous multi-screen capture (prior to the Google Sans + Material 3 icon upgrade) remains in Git history at commit `399e0c5`.
 
 ## Limitations
 

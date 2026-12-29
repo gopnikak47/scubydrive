@@ -18,11 +18,26 @@ import com.scubydrive.launcher.model.ResponsiveMetrics;
 
 /** Factory helpers for native Material 3 automotive widgets (zero third-party dependencies). */
 public final class UiFactory {
-    private static final Typeface SANS_MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-    private static final Typeface SANS_REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
-    private static final Typeface SANS_BOLD = Typeface.create("sans-serif", Typeface.BOLD);
+    private static Typeface sansMedium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private static Typeface sansRegular = Typeface.create("sans-serif", Typeface.NORMAL);
+    private static Typeface sansBold = Typeface.create("sans-serif", Typeface.BOLD);
+    private static boolean fontsInitialized = false;
 
     private UiFactory() {}
+
+    public static void initFonts(Context ctx) {
+        if (fontsInitialized || ctx == null) return;
+        fontsInitialized = true;
+        try {
+            sansRegular = Typeface.createFromAsset(ctx.getAssets(), "fonts/GoogleSans-Regular.ttf");
+        } catch (RuntimeException ignored) { /* fallback to system sans-serif */ }
+        try {
+            sansMedium = Typeface.createFromAsset(ctx.getAssets(), "fonts/GoogleSans-Medium.ttf");
+        } catch (RuntimeException ignored) { /* fallback to system sans-serif-medium */ }
+        try {
+            sansBold = Typeface.createFromAsset(ctx.getAssets(), "fonts/GoogleSans-Bold.ttf");
+        } catch (RuntimeException ignored) { /* fallback to system sans-serif bold */ }
+    }
 
     public static int dp(Context ctx, float value) {
         return Math.round(TypedValue.applyDimension(
@@ -76,7 +91,7 @@ public final class UiFactory {
         tv.setText(text);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         tv.setTextColor(color);
-        tv.setTypeface(bold ? SANS_BOLD : SANS_MEDIUM);
+        tv.setTypeface(bold ? sansBold : sansMedium);
         tv.setIncludeFontPadding(false);
         return tv;
     }
@@ -86,7 +101,7 @@ public final class UiFactory {
         tv.setText(text);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         tv.setTextColor(color);
-        tv.setTypeface(SANS_REGULAR);
+        tv.setTypeface(sansRegular);
         tv.setIncludeFontPadding(false);
         return tv;
     }

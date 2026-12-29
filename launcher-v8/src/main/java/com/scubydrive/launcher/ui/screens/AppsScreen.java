@@ -100,7 +100,7 @@ public final class AppsScreen {
             case "maps":
                 title = "Maps";
                 sub = host.caps.isPackageAvailableForSlot("maps") ? "Mở bản đồ" : "Chưa cài đặt";
-                iconRes = R.drawable.ic_nav;
+                iconRes = R.drawable.ic_map;
                 circleBg = pal.primary;
                 iconTint = pal.onPrimary;
                 onClick = new View.OnClickListener() {
@@ -110,7 +110,7 @@ public final class AppsScreen {
             case "youtube_music":
                 title = "YouTube Music";
                 sub = host.caps.youtubeMusicInstalled ? "Nghe nhạc · Đã cài" : "Chọn nguồn âm thanh";
-                iconRes = R.drawable.ic_headphones;
+                iconRes = R.drawable.ic_play_circle;
                 circleBg = pal.audioCircleBg;
                 iconTint = pal.audioIconTint;
                 onClick = new View.OnClickListener() {

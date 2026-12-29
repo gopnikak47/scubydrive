@@ -136,7 +136,7 @@ public final class AudioScreen {
         row1.setOrientation(rm.twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         View spotify = sourceCard(host, "Spotify",
                 host.caps.spotifyInstalled ? "Đã cài đặt · Ứng dụng nghe nhạc" : "Chưa cài đặt trên thiết bị",
-                "Mở Spotify", R.drawable.ic_music, pal.dark ? 0xFF1DB954 : 0xFF14853C,
+                "Mở Spotify", R.drawable.ic_graphic_eq, pal.dark ? 0xFF1DB954 : 0xFF14853C,
                 "spotify".equals(host.state.preferredAudioId),
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
@@ -147,7 +147,7 @@ public final class AudioScreen {
                 });
         View ytMusic = sourceCard(host, "YouTube Music",
                 host.caps.youtubeMusicInstalled ? "Đã cài · Đường âm thanh chính thức" : "Chưa cài đặt trên thiết bị",
-                "Mở YouTube Music", R.drawable.ic_headphones, 0xFFE53935,
+                "Mở YouTube Music", R.drawable.ic_play_circle, 0xFFE53935,
                 "youtube_music".equals(host.state.preferredAudioId),
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {

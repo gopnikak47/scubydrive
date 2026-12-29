@@ -133,7 +133,7 @@ public final class SettingsScreen {
                     @Override public void onClick(View v) { host.actions.applyFont(LauncherState.FontPreset.LARGE); }
                 }));
         panel.addView(settingsRow(host, "Cỡ chữ bảng điều khiển",
-                "Font hệ thống · Dễ nhìn khi lái xe", fontActions));
+                "Google Sans · Dễ nhìn khi lái xe", fontActions));
         panel.addView(UiFactory.vSpacer(ctx, 10));
 
         // Row 3: Home Layout
