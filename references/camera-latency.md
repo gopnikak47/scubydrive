@@ -1,0 +1,15 @@
+# Camera 360 latency — observational protocol
+
+Safety gate: authorized vehicle, parked in a controlled setting, no movement or distraction, ordinary manufacturer-supported operation only, user or qualified installer handling physical controls. Do not ask the driver to manipulate ADB while operating a vehicle. Never use ADB to trigger an indicator, reverse gear, camera activity, or anything vehicle-related. Do not disassemble, disconnect, calibrate, or inspect camera/car interfaces.
+
+Purpose: determine the observable delay between normal indicator activation and display of a usable camera image, distinguish UI transition and image readiness, and compare only controlled, unchanged conditions. No instrumentation of CAN, MCU, vendor service, camera package, Android activity scheduler, or private log.
+
+1. Establish a baseline without changes to the AHU. Record firmware/model and ordinary context (existing app visible, whether normal media/navigation is active, and screen state), excluding identifiers or personal information.
+2. If safe and approved by the installer/manufacturer, observe the usual stationary indicator/camera behavior externally. Use a phone/external recorder if the user chooses. A single clip should capture a visible indicator event and the screen, not the surroundings/identifiers. If the two events cannot be captured together, label the result unmeasured or approximate. Avoid recordings containing personal imagery or GPS information.
+3. Mark t0 = first visible indicator evidence, t1 = first visible camera UI, t2 = first usable live camera image (clear, updating, unobstructed). Latency estimates: t1-t0 and t2-t0. These are user-perceived timings, not CAN arrival time or proof of app startup latency. Frame-based timing uncertainty is at least around one frame per endpoint and depends on recording quality.
+4. Record repeated trials only if manufacturer-approved and safely practical; stop when anything abnormal happens. Report counts, individual observations, median and worst observed, and missing/failure trials. Use comparable conditions; cold/warm state can differ but do not force-stop, clear cache, reboot or change camera settings to simulate it.
+5. Report baseline and any separately authorized, manufacturer-supervised after-state. Never install/change software solely to create an after-state on a vehicle-connected system. Compare whether the camera becomes visible, readable, and unobstructed, not just timing.
+6. Conservative recommendation: minimize unnecessary ordinary third-party user-app workload without changing safety applications, overlays, launch behavior, permissions, or system settings. Do not imply that this necessarily reduces latency.
+7. Any delayed/missed activation, black/frozen or obscured image or unexpected shift in camera priority: stop and refer to the manufacturer/qualified installer. Do not tune the safety function with ADB. Do not use observations as assurance of safe driving.
+
+Output table: run/context | existing screen state | visible UI delay | usable image delay | result/uncertainty. Separate clock measurement from assumptions about cause.

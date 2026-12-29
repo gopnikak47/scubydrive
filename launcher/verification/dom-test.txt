@@ -1,0 +1,1 @@
+PASS (LinkeDOM): parsed HTML and real synthetic DOM click event path for home, music, simulated Spotify / YouTube Music, mode gating, settings, app drawer, Bluetooth pairing/unpairing and TPMS mock. No browser layout or Android device test.

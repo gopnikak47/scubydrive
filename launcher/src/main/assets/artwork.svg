@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="space"><stop stop-color="#263052"/><stop offset="1" stop-color="#0A1222"/></radialGradient>
+    <linearGradient id="gem" x2="1" y2="1"><stop stop-color="#B7FFF0"/><stop offset=".35" stop-color="#4DB9C6"/><stop offset=".68" stop-color="#7D5AB1"/><stop offset="1" stop-color="#FE8DBF"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#space)"/>
+  <g fill="none" stroke="#A4E6D6" opacity=".22"><circle cx="400" cy="400" r="280"/><circle cx="400" cy="400" r="311"/><path d="M76 480Q400 96 734 440M126 286Q400 668 700 298"/></g>
+  <g fill="url(#gem)">
+   <path d="M365 78L519 291 428 373 298 229Z"/>
+   <path opacity=".75" d="M132 238L320 300 410 412 209 431Z"/>
+   <path d="M576 144L604 345 475 412 511 265Z"/>
+   <path opacity=".85" d="M682 391L523 504 439 438 553 358Z"/>
+   <path d="M524 710L395 540 432 441 534 509Z"/>
+   <path d="M270 649L299 470 406 426 380 561Z"/>
+   <path opacity=".63" d="M119 504L264 476 286 565 213 553Z"/>
+  </g>
+  <g stroke="#E7FFF6" stroke-width="1.2" opacity=".7" fill="none"><path d="M365 78L428 373 519 291 298 229 365 78M132 238L410 412 209 431 320 300 132 238M576 144L475 412 604 345 511 265 576 144M682 391L439 438 523 504 553 358 682 391M524 710L432 441 395 540 534 509M270 649L406 426 299 470 380 561"/></g>
+  <g fill="#E3FFF4"><circle cx="121" cy="105" r="2"/><circle cx="655" cy="136" r="3"/><circle cx="712" cy="560" r="2"/><circle cx="179" cy="688" r="2"/><circle cx="381" cy="110" r="2"/><circle cx="74" cy="390" r="2"/></g>
+  <text x="400" y="754" text-anchor="middle" font-family="sans-serif" font-size="13" letter-spacing="4" fill="#D3EDD8">ORIGINAL DEMO ARTWORK</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620">
+  <defs>
+    <pattern id="minor" width="120" height="100" patternUnits="userSpaceOnUse"><path d="M0 50H120M60 0v100" stroke="#2C4958" stroke-width="4"/><path d="M0 0L120 100" stroke="#29424F" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="960" height="620" fill="#152C39"/><rect width="960" height="620" fill="url(#minor)" transform="rotate(-8 480 310)"/>
+  <path fill="#144A4C" stroke="#205E62" stroke-width="2" d="M604 302C725 278 840 320 896 420L836 573l-240 -22zM67 58l176 -22 91 127-128 54-124 -82z"/>
+  <path fill="#194363" d="M827 0q-160 201 -40 284t119 336H960V0Z"/>
+  <g fill="none" stroke-linecap="round"><path stroke="#102334" stroke-width="22" d="M0 290L250 265 425 298 650 286 960 130M370 0L380 155 469 307 480 620M0 485Q340 489 560 450T960 350"/><path stroke="#708792" stroke-width="9" d="M0 290L250 265 425 298 650 286 960 130M370 0L380 155 469 307 480 620M0 485Q340 489 560 450T960 350"/><path stroke="#425E66" stroke-width="5" d="M154 0V260M70 185L329 180M250 268v216M660 0L650 286 723 447M530 0L540 242M518 449L587 620M0 360H422"/></g>
+  <g fill="#87DFCA" opacity=".9"><circle cx="426" cy="298" r="10"/><circle cx="250" cy="265" r="7"/><circle cx="650" cy="286" r="7"/></g>
+  <g fill="#B7D2DA" font-family="sans-serif" font-size="13"><text x="273" y="247">Đường trung tâm</text><text x="620" y="380">Công viên</text><text x="84" y="160">Khu đô thị</text><text x="504" y="517">Đường ven sông</text></g>
+  <text x="20" y="600" fill="#B3CCD4" font-family="sans-serif" font-size="14">Sơ đồ minh họa · Không phải dữ liệu bản đồ thật</text>
+</svg>

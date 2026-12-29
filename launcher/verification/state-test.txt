@@ -1,0 +1,1 @@
+PASS: rendered navigation, exact track and demo device labels, play/pause, Spotify/YouTube Music simulated sources, all 7 parked-only screen locks, simulated pairing/unpairing, preset/wallpaper settings, TPMS empty state, projection simulation, reset and demo back callback.
