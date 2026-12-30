@@ -3,7 +3,7 @@
 - **Deliverable:** [ScubyDrive-v0.8.0-bench.apk](../apk/ScubyDrive-v0.8.0-bench.apk)
 - **Package:** `com.scubydrive.launcher`, `versionCode 1`, `versionName 0.8.0-bench`
 - **Size:** `749,211 bytes` (~732 KB)
-- **SHA-256:** `ccee1ebcf57ed19241fcf9ee349b40edc8a82ebe151557d87cd91f4634e36ab8`
+- **SHA-256:** `7d9576f7d0014b12e048228382279f1c3480693d0e23bd085d171794b118321f`
 - **Typography, icons & map preview:** Bundled **Google Sans** static subset (`Regular`, `Medium`, `Bold`; ~72 KB each, 512 glyphs, full Vietnamese coverage, SIL OFL 1.1) with Stitch-matched negative letter-spacing/tight line-height + **Material Symbols Rounded** (`launcher-v8/src/main/res/drawable/`, 30 icons + M3 brand logo & adaptive icon, Apache-2.0) + original generated flat 2D urban navigation map illustrations (`map_preview_dark.jpg`, `map_preview_light.jpg`) rendered via `MapPreviewView` over the instant `MapSchematicView` fallback (zero copyrighted Google Maps screenshots/tiles).
 - **Plan fixture:** `launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json` (**synthetic test fixture only** — not a real vehicle or AHU scan)
 - **SDK compatibility:** `minSdkVersion 21` (Android 5.0), `targetSdkVersion 29` (from plan fixture), `compileSdkVersion 34` (Android 14)
@@ -16,7 +16,7 @@
 - JDK `21` (`javac --release 8 -encoding UTF-8 -Xlint:deprecation`)
 - Android SDK Build Tools `35.0.0` (`aapt2`, `d8 --min-api 21`, `zipalign -f -p 4`, `apksigner`)
 - Android SDK Platform `34` (`compileSdk=34 >= max(targetSdk, 30)`)
-- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `1cff955e3d7f8bb2197a4c1398c965976e1cf167f4453395032c0a63ab69ddc7`). Verified v1, v2, and v3 schemes (`signature.txt`). **Not a production release key; private keystore is never committed.**
+- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `fac4d00528bdb55167dae204a5ffb1d72d330b103e6f96a08f483b25d52f8a4e`). Verified v1, v2, and v3 schemes (`signature.txt`). **Not a production release key; private keystore is never committed.**
 
 ## Verification Artifacts
 
@@ -28,13 +28,19 @@
 
 ## Offline Tests (All Passed)
 
-- `python3 -m unittest discover -s tests -v`: **43 tests OK** (includes `tests/test_v8_plan_config.py`)
+- `python3 -m unittest discover -s tests -v`: **46 tests OK** (includes `tests/test_v8_plan_config.py`)
 - `node launcher/test-state.cjs`: **PASS** (historical V6/V7 regression)
 - `node launcher/test-bench.cjs`: **PASS** (historical V7 regression)
 - `com.scubydrive.demo.BenchRouteTest`: **PASS** (historical V7 route test)
 - `com.scubydrive.launcher.LauncherCoreTest`: **PASS** (V8 state, allowlist, capability gates, responsive metrics)
 
+## Layout Checks (Robolectric, API 29, not an emulator)
+
+All 14 screens and 3 home presets were rendered at 2000x1200@240, 1280x720, 1024x600, 800x480 and 600x1024 (portrait) without clipped controls; screens too tall for a short display scroll. These checks ran outside this repository and are not part of CI.
+
 ## Android 10 (API 29) Emulator Verification
+
+> The emulator results and screenshot below belong to the earlier build `ccee1ebc…`, before the 30 December 2026 fixes. The current APK has not been re-run on an emulator.
 
 - **Emulator:** Android Emulator `37.3.10.0`, AVD `scuby_api29_x64` (`system-images;android-29;default;x86_64`), **software CPU emulation (TCG, `-accel off`, no `/dev/kvm`)**, SwiftShader GLES, 2048 MB RAM.
 - **Install & stability:** `adb install -r -t` succeeded; **zero crashes** (`NO CRASHES FOUND` in `adb logcat -d *:E` for `com.scubydrive|AndroidRuntime|FATAL EXCEPTION`).
