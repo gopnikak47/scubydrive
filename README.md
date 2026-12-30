@@ -33,9 +33,9 @@ V8 được viết lại bằng Java và Android Views, không dùng WebView hay
 | Bản đồ | Hình minh họa 2D gốc; mở Google Maps đã cài hoặc ứng dụng tương thích qua Android intent. Không có GPS hay bản đồ trực tiếp trong ScubyDrive |
 | Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; gửi phím điều khiển âm thanh của Android và nhận thông báo trạng thái phát. Không tích hợp dịch vụ streaming hay metadata bài hát |
 | Điện thoại và Bluetooth | Mở giao diện quay số và cài đặt Bluetooth của hệ thống. Chưa xác minh gọi rảnh tay HFP |
-| Apple CarPlay / Android Auto | Kiểm tra khả năng mở ứng dụng Android Auto chính thức, không thực hiện projection; CarPlay chưa hỗ trợ |
+| Apple CarPlay / Android Auto | Mở ứng dụng cài riêng nếu có: DiPlay cho CarPlay, Open Headunit cho Android Auto. Mở bên này thì ngắt bên kia; chiều CarPlay → Android Auto cần chủ xe cấp quyền đọc thông báo qua adb. ScubyDrive không chứa mã của hai dự án và không tự thực hiện projection |
 | Picture-in-picture (PiP) | Dùng API PiP của Android nếu thiết bị hỗ trợ, không giả lập bằng overlay |
-| Áp suất lốp (TPMS) | Thẻ trạng thái, hiện chưa có nguồn dữ liệu cảm biến được xác minh |
+| Áp suất lốp (TPMS) | Mở ứng dụng TPMS đã cài (`com.syt.tmps`). Nếu chủ xe cấp `READ_LOGS` qua adb, Trang chủ hiện áp suất 4 bánh đọc từ log của ứng dụng đó |
 
 Giao diện ưu tiên khả năng đọc, thao tác đơn giản và vùng chạm đủ rộng. Các màn hình nhỏ có thể cuộn thay vì cắt mất điều khiển. Không tuyên bố đã xác minh chế độ lái xe hoặc khả năng tương thích phần cứng.
 
@@ -68,7 +68,7 @@ Quét và lập kế hoạch không mặc định hãng xe, hãng AHU hay kích 
 | Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
 | SDK | min 28 (Android 9), target 29, compile 34 |
 | Kích thước | 749.133 byte (~732 KiB) |
-| Quyền khai báo / thư viện native | 0 / 0 |
+| Quyền khai báo / thư viện native | 1 (`READ_LOGS`) / 0 |
 | Ký APK | Chữ ký demo V3, không dùng cho phát hành production |
 
 SHA-256:
@@ -130,7 +130,7 @@ Tiếp theo: kiểm tra giao diện V8 mới trên emulator nhiều kích thư�
 | Kiểm thử | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
 | Thiết kế và ảnh | [docs/](docs/) |
 
-ScubyDrive không truy cập CAN, LIN, MCU, ECU, OBD, firmware, root, camera OEM, API riêng hay dịch vụ xe. Không có quyền overlay, thành phần tự chạy khi khởi động hoặc đăng ký HOME. Không cài APK lên AHU đang kết nối xe bằng agent, không thay đổi launcher/camera gốc và không bỏ qua cơ chế an toàn. Khả năng hỗ trợ Android không đồng nghĩa với an toàn sử dụng trên xe.
+ScubyDrive không truy cập CAN, LIN, MCU, ECU, OBD, firmware, root, camera OEM, API riêng hay dịch vụ xe. Không có quyền overlay hay thành phần tự chạy khi khởi động. App khai báo HOME để chủ xe tự chọn làm màn hình chính, không tự đặt mặc định. Không cài APK lên AHU đang kết nối xe bằng agent, không thay đổi launcher/camera gốc và không bỏ qua cơ chế an toàn. Khả năng hỗ trợ Android không đồng nghĩa với an toàn sử dụng trên xe.
 
 Hoan nghênh báo lỗi và đề xuất tại [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Khi chia sẻ kết quả, dùng fixture giả lập hoặc dữ liệu đã loại bỏ thông tin nhận dạng; không public serial, inventory ứng dụng, khóa ký, hồ sơ AHU thật hay dữ liệu cá nhân.
 

@@ -8,12 +8,25 @@
         android:minSdkVersion="@MIN_SDK@"
         android:targetSdkVersion="@TARGET_SDK@" />
 
+    <!-- Tire values only: stays denied until the owner grants it over adb. -->
+    <uses-permission android:name="android.permission.READ_LOGS" />
+
     <!-- Android 11+ package visibility declarations (zero runtime permissions required). -->
     <queries>
         <package android:name="com.google.android.apps.maps" />
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.spotify.music" />
         <package android:name="com.google.android.projection.gearhead" />
+        <package android:name="com.andrerinas.headunitrevived" />
+        <package android:name="com.shihab.diplay" />
+        <package android:name="com.syt.tmps" />
+        <package android:name="vn.vietmap.live" />
+        <package android:name="com.vanced.android.youtube" />
+        <package android:name="com.google.android.youtube" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.DIAL" />
         </intent>
@@ -44,7 +57,7 @@
             android:name="com.scubydrive.launcher.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|uiMode"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="stateHidden">
@@ -52,6 +65,23 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Lets the owner choose ScubyDrive as the Home app; it never sets itself as default. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
+
+        <!-- CarPlay to Android Auto switching: inactive until the owner grants notification access over adb. -->
+        <service
+            android:name="com.scubydrive.launcher.platform.ProjectionSwitch"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

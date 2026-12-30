@@ -32,7 +32,10 @@ import com.scubydrive.launcher.config.PlanConfig;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
+import com.scubydrive.launcher.model.TpmsReadings;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
+import com.scubydrive.launcher.platform.ProjectionSwitch;
+import com.scubydrive.launcher.platform.TpmsLogReader;
 import com.scubydrive.launcher.ui.ScreenHost;
 import com.scubydrive.launcher.ui.ThemePalette;
 import com.scubydrive.launcher.ui.UiFactory;
@@ -53,13 +56,16 @@ import java.util.Locale;
 
 /**
  * ScubyDrive V8 Native Automotive Launcher (standalone bench preview).
- * Pure native Android Views: zero WebView, zero permissions, zero background services,
- * zero HOME registration, zero vehicle/CAN/OEM camera access.
+ * Pure native Android Views: zero WebView, zero vehicle/CAN/OEM camera access. READ_LOGS and notification access
+ * (ProjectionSwitch) stay off until the owner grants them over adb.
  */
 public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final String TAG = "ScubyDriveStartup";
     private static final String PREFS = "scubydrive_v8_prefs";
     private static final String STATE_SCREEN = "current_screen";
+    private static final long TPMS_CHECK_MS = 5000L;
+    /** Time for the projection app being closed to release Wi-Fi Direct. */
+    private static final long PROJECTION_RELEASE_MS = 1500L;
 
     private final LauncherState state = new LauncherState();
     private final WallpaperLoader wallpaperLoader = new WallpaperLoader();
@@ -92,6 +98,34 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         }
     };
 
+    private final TpmsReadings tpmsReadings = new TpmsReadings();
+    private TpmsLogReader tpmsReader;
+    private CapabilityPolicy.TpmsSnapshot shownTpms;
+
+    /** Drops values that stopped arriving and restarts the reader if logcat ended. */
+    private final Runnable tpmsCheck = new Runnable() {
+        @Override
+        public void run() {
+            tpmsReader.start();
+            refreshTpms();
+            clockHandler.postDelayed(this, TPMS_CHECK_MS);
+        }
+    };
+
+    private final Runnable openCarPlay = new Runnable() {
+        @Override
+        public void run() {
+            caps.launchAllowlistedPackage(CapabilityPolicy.PKG_DIPLAY);
+        }
+    };
+
+    private final Runnable openAndroidAuto = new Runnable() {
+        @Override
+        public void run() {
+            caps.launchAllowlistedPackage(CapabilityPolicy.PKG_OPEN_HEADUNIT);
+        }
+    };
+
     private final Runnable musicCheck = new Runnable() {
         @Override
         public void run() {
@@ -114,6 +148,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         caps = new DeviceCapabilities(this);
+        tpmsReader = new TpmsLogReader(this, clockHandler, new TpmsLogReader.Listener() {
+            @Override public void onTpmsLine(String line) {
+                if (tpmsReadings.accept(line, SystemClock.elapsedRealtime())) refreshTpms();
+            }
+        });
         UiFactory.initFonts(this);
         loadPrefs();
         if (savedInstanceState != null) {
@@ -143,6 +182,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         updateClockViews();
         scheduleNextMinuteTick();
         caps.watchPlayback(playbackCallback, clockHandler);
+        clockHandler.removeCallbacks(tpmsCheck);
+        if (caps.tpmsAppInstalled && tpmsReader.isPermitted()) clockHandler.post(tpmsCheck);
         if (firstResume) {
             // onCreate has just probed capabilities and rendered; do not build the UI twice.
             firstResume = false;
@@ -177,8 +218,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     @Override
     protected void onPause() {
+        cancelPendingProjection();
         resumed = false;
         caps.unwatchPlayback(playbackCallback);
+        clockHandler.removeCallbacks(tpmsCheck);
+        tpmsReader.stop();
         clockHandler.removeCallbacks(musicCheck);
         clockHandler.removeCallbacks(clockTick);
         super.onPause();
@@ -206,7 +250,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         LauncherState.Screen parent = state.parentScreen();
         if (parent != null) {
             navigate(parent);
-        } else {
+        } else if (!caps.isDefaultHome()) {
             super.onBackPressed();
         }
     }
@@ -271,6 +315,28 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         );
     }
 
+    private ScreenHost newHost(ThemePalette pal, ResponsiveMetrics rm) {
+        shownTpms = tpmsReadings.snapshot(SystemClock.elapsedRealtime(), caps.tpmsAppInstalled);
+        return new ScreenHost(this, state, caps, pal, rm, this, lastStartupMs, shownTpms);
+    }
+
+    /** Updates only the tire card on Home, and only when what it shows has changed. */
+    private void refreshTpms() {
+        if (!resumed || inPipMode || contentSlot == null) return;
+        if (tpmsReadings.snapshot(SystemClock.elapsedRealtime(), caps.tpmsAppInstalled).sameAs(shownTpms)) return;
+        if (state.currentScreen == LauncherState.Screen.TPMS) {
+            renderCurrentState();
+            return;
+        }
+        View old = contentSlot.findViewWithTag(HomeScreen.TAG_TPMS_CARD);
+        if (old == null || old.isPressed()) return;
+        ViewGroup parent = (ViewGroup) old.getParent();
+        int index = parent.indexOfChild(old);
+        ViewGroup.LayoutParams lp = old.getLayoutParams();
+        parent.removeViewAt(index);
+        parent.addView(HomeScreen.buildTpmsStripCard(newHost(ThemePalette.of(state.theme), currentMetrics())), index, lp);
+    }
+
     private void renderCurrentState() {
         if (shellColumn == null) return;
         ThemePalette pal = ThemePalette.of(state.theme);
@@ -307,7 +373,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             return;
         }
 
-        ScreenHost host = new ScreenHost(this, state, caps, pal, rm, this, lastStartupMs);
+        ScreenHost host = newHost(pal, rm);
         String clockText = formatClock();
         String dateText = formatDateVi();
 
@@ -590,6 +656,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     private void applyScreenIntent(Intent intent) {
         if (intent == null) return;
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) state.currentScreen = LauncherState.Screen.HOME;
         String extra = intent.getStringExtra("screen");
         if (extra != null) {
             state.currentScreen = LauncherState.parseScreenExtra(extra);
@@ -741,6 +808,15 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     }
 
     @Override public void launchMaps() { caps.launchMaps(); }
+    @Override public void launchVietmap() {
+        caps.launchOrExplain(CapabilityPolicy.PKG_VIETMAP, "Chưa cài đặt Vietmap Live trên thiết bị này.");
+    }
+    @Override public void launchYouTube() {
+        if (!caps.launchAllowlistedPackage(CapabilityPolicy.PKG_YOUTUBE_VANCED)) {
+            caps.launchOrExplain(CapabilityPolicy.PKG_YOUTUBE, "Chưa cài đặt YouTube trên thiết bị này.");
+        }
+    }
+    @Override public void launchStockLauncher() { caps.launchStockLauncher(); }
     @Override public void launchPreferredAudio() { caps.launchPreferredAudioApp(state.preferredAudioId); }
     @Override public void launchSpotify() {
         caps.launchOrExplain(CapabilityPolicy.PKG_SPOTIFY, "Chưa cài đặt Spotify trên thiết bị này.");
@@ -750,7 +826,38 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     }
     @Override public void launchLocalMusic() { caps.launchMusicCategory(); }
     @Override public void launchAndroidAuto() {
-        caps.launchOrExplain(CapabilityPolicy.PKG_ANDROID_AUTO, "Chưa cài đặt Android Auto chính thức.");
+        cancelPendingProjection();
+        if (!caps.openHeadunitInstalled) {
+            caps.launchOrExplain(CapabilityPolicy.PKG_ANDROID_AUTO, "Chưa cài Android Auto trên thiết bị này.");
+        } else if (ProjectionSwitch.stopCarPlay()) {
+            caps.toast("Đang ngắt CarPlay để mở Android Auto…");
+            clockHandler.postDelayed(openAndroidAuto, PROJECTION_RELEASE_MS);
+        } else {
+            if (caps.diplayInstalled && !ProjectionSwitch.canSeeCarPlay()) {
+                caps.toast("Nếu CarPlay đang chạy, hãy ngắt CarPlay trước.");
+            }
+            openAndroidAuto.run();
+        }
+    }
+    @Override public void launchCarPlay() {
+        cancelPendingProjection();
+        if (!caps.diplayInstalled) {
+            caps.toast("Chưa cài CarPlay trên thiết bị này.");
+        } else if (!caps.openHeadunitInstalled || ProjectionSwitch.isCarPlayRunning()) {
+            openCarPlay.run();
+        } else {
+            ProjectionSwitch.stopAndroidAuto(this);
+            caps.toast("Đang mở CarPlay…");
+            clockHandler.postDelayed(openCarPlay, PROJECTION_RELEASE_MS);
+        }
+    }
+
+    private void cancelPendingProjection() {
+        clockHandler.removeCallbacks(openCarPlay);
+        clockHandler.removeCallbacks(openAndroidAuto);
+    }
+    @Override public void openTpms() {
+        if (!caps.launchAllowlistedPackage(CapabilityPolicy.PKG_TPMS)) navigate(LauncherState.Screen.TPMS);
     }
     @Override public void launchDialer() { caps.launchDialer(); }
     @Override public void launchBluetoothSettings() { caps.launchBluetoothSettings(); }

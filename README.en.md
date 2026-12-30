@@ -33,9 +33,9 @@ V8 is rebuilt with Java and native Android Views, without WebView or third-party
 | Maps | Original 2D illustration; opens installed Google Maps or a compatible app through an Android intent. No live GPS or embedded live map |
 | Audio | Opens Spotify, YouTube Music or a compatible music app; dispatches Android media keys and observes playback state. No streaming-service or track-metadata integration |
 | Phone and Bluetooth | Opens the Android dialer and Bluetooth settings. Hands-free HFP is unverified |
-| Apple CarPlay / Android Auto | Checks whether the official Android Auto app can be opened; no projection implementation. CarPlay is not supported |
+| Apple CarPlay / Android Auto | Opens separately installed apps when present: DiPlay for CarPlay, Open Headunit for Android Auto. Opening one ends the other; CarPlay to Android Auto needs notification access granted by the owner over adb. ScubyDrive contains no code from either project and performs no projection itself |
 | Picture-in-picture (PiP) | Calls the Android system PiP API when supported, rather than simulating an overlay |
-| Tire pressure (TPMS) | Status card; no verified sensor-data source yet |
+| Tire pressure (TPMS) | Opens the installed TPMS app (`com.syt.tmps`). If the owner grants `READ_LOGS` over adb, Home shows four wheel pressures read from that app's log |
 
 The interface prioritizes legibility, straightforward actions and generous touch targets. Short displays can scroll instead of clipping controls. Driving-mode enforcement and physical hardware compatibility have not been verified.
 
@@ -68,7 +68,7 @@ Scanning and planning do not assume a vehicle make, head-unit brand or fixed scr
 | Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
 | SDK | min 28 (Android 9), target 29, compile 34 |
 | Size | 749,133 bytes (~732 KiB) |
-| Declared permissions / native libraries | 0 / 0 |
+| Declared permissions / native libraries | 1 (`READ_LOGS`) / 0 |
 | APK signing | V3 development demo signature, not for production |
 
 SHA-256:
@@ -130,7 +130,7 @@ Next: rerun the current V8 UI on several emulator sizes, test on isolated Androi
 | Tests | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
 | Design and screenshots | [docs/](docs/) |
 
-ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras, private APIs or vehicle services. It declares no overlay permissions, boot components or HOME category. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
+ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras, private APIs or vehicle services. It declares no overlay permissions or boot components. It offers a HOME filter so the owner can choose it as the Home app, and never makes itself the default. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
 
 Bug reports and contributions are welcome via [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Share synthetic or de-identified evidence only; keep serials, app inventories, signing keys, real AHU reports and personal data out of public Git.
 

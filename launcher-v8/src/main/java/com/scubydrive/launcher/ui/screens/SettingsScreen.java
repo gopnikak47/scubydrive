@@ -42,14 +42,15 @@ public final class SettingsScreen {
         // Left sidebar matching 06-v6.jpg
         if (rm.twoPane) {
             LinearLayout sidebar = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
-            int pad = UiFactory.dp(ctx, 16);
+            int pad = UiFactory.dp(ctx, rm.compactHeight ? 10 : 16);
+            int itemGap = rm.compactHeight ? 5 : 8;
             sidebar.setPadding(pad, pad, pad, pad);
 
-            sidebar.addView(sideItem(host, "Giao diện & Hình nền", R.drawable.ic_palette, true,
+            sidebar.addView(sideItem(host, rm.compactHeight ? "Giao diện" : "Giao diện & Hình nền", R.drawable.ic_palette, true,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.WALLPAPER_PICKER); }
                     }));
-            sidebar.addView(UiFactory.vSpacer(ctx, 8));
+            sidebar.addView(UiFactory.vSpacer(ctx, itemGap));
             sidebar.addView(sideItem(host, "Cỡ chữ", R.drawable.ic_font, false,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) {
@@ -58,18 +59,18 @@ public final class SettingsScreen {
                             host.actions.applyFont(next);
                         }
                     }));
-            sidebar.addView(UiFactory.vSpacer(ctx, 8));
-            sidebar.addView(sideItem(host, "Bố cục màn hình chính", R.drawable.ic_layout, false,
+            sidebar.addView(UiFactory.vSpacer(ctx, itemGap));
+            sidebar.addView(sideItem(host, rm.compactHeight ? "Bố cục Home" : "Bố cục màn hình chính", R.drawable.ic_layout, false,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.HOME_EDITOR); }
                     }));
-            sidebar.addView(UiFactory.vSpacer(ctx, 8));
-            sidebar.addView(sideItem(host, "Sắp xếp ứng dụng", R.drawable.ic_apps, false,
+            sidebar.addView(UiFactory.vSpacer(ctx, itemGap));
+            sidebar.addView(sideItem(host, rm.compactHeight ? "Xếp ứng dụng" : "Sắp xếp ứng dụng", R.drawable.ic_apps, false,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.APP_ORDER_EDITOR); }
                     }));
-            sidebar.addView(UiFactory.vSpacer(ctx, 8));
-            sidebar.addView(sideItem(host, "Kết nối điện thoại", R.drawable.ic_cast, false,
+            sidebar.addView(UiFactory.vSpacer(ctx, itemGap));
+            sidebar.addView(sideItem(host, rm.compactHeight ? "Điện thoại" : "Kết nối điện thoại", R.drawable.ic_cast, false,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.PHONE_CONNECTION); }
                     }));
@@ -85,7 +86,8 @@ public final class SettingsScreen {
             warn.addView(UiFactory.hSpacer(ctx, 10));
             warn.addView(UiFactory.body(ctx, "Bản thử nghiệm cô lập · Chỉ tùy chỉnh khi đỗ xe an toàn.",
                     rm.sp(12.5f), pal.amberText));
-            sidebar.addView(warn);
+            // Five items fill a short display; squeezing the note in would crush the last one.
+            if (!rm.compactHeight) sidebar.addView(warn);
 
             root.addView(sidebar, UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.72f));
             root.addView(UiFactory.hSpacer(ctx, rm.gapDp));
@@ -154,7 +156,7 @@ public final class SettingsScreen {
 
         // Row 5: Phone Connection
         panel.addView(settingsRow(host, "Kết nối điện thoại",
-                "Bluetooth · Android Auto · Apple CarPlay",
+                "Bluetooth · CarPlay · Android Auto",
                 toggleChip(host, "Mở", false, new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.PHONE_CONNECTION); }
                 })));
@@ -614,8 +616,9 @@ public final class SettingsScreen {
         int fg = active ? pal.onPrimary : pal.textPrimary;
         item.setBackground(UiFactory.rippleRoundRect(ctx, bg, active ? 0 : pal.cardStroke,
                 active ? 0f : 1f, 999f, pal.rippleColor));
-        item.setPadding(UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 12), UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 12));
-        item.setMinimumHeight(UiFactory.dp(ctx, host.rm.minTouchTargetDp));
+        int padV = UiFactory.dp(ctx, host.rm.compactHeight ? 4 : 12);
+        item.setPadding(UiFactory.dp(ctx, 18), padV, UiFactory.dp(ctx, 18), padV);
+        item.setMinimumHeight(UiFactory.dp(ctx, host.rm.compactHeight ? 46 : host.rm.minTouchTargetDp));
         item.setClickable(true);
         item.setFocusable(true);
         item.setOnClickListener(onClick);

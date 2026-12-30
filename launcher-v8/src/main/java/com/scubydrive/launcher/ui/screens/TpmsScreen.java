@@ -26,7 +26,7 @@ public final class TpmsScreen {
         Context ctx = host.context;
         ThemePalette pal = host.pal;
         ResponsiveMetrics rm = host.rm;
-        CapabilityPolicy.TpmsSnapshot tpms = CapabilityPolicy.resolveTpmsState();
+        CapabilityPolicy.TpmsSnapshot tpms = host.tpms;
 
         LinearLayout outer = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
         int pad = UiFactory.dp(ctx, 20);
@@ -90,7 +90,8 @@ public final class TpmsScreen {
         footer.setBackground(UiFactory.roundRect(ctx, pal.cardElevated, pal.cardStroke, 1f, 18f));
         footer.setPadding(UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 12), UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 12));
         footer.addView(UiFactory.body(ctx,
-                "Hiển thị chỉ đọc · Không chỉnh cảm biến · Chưa kết nối API TPMS công khai",
+                tpms.available ? "Hiển thị chỉ đọc · Số liệu lấy từ ứng dụng TPMS"
+                        : "Hiển thị chỉ đọc · Chưa nhận được số liệu từ ứng dụng TPMS",
                 rm.sp(14f), pal.textSecondary),
                 UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         footer.addView(UiFactory.pillButton(ctx, pal, rm, "Quay lại", R.drawable.ic_back, false,

@@ -75,7 +75,7 @@ fi
 echo "Using build-tools=$TOOLS compileSdk=${COMPILE_API:-custom} minSdk=$PLAN_MIN_SDK targetSdk=$PLAN_TARGET_SDK"
 
 # 3. Verify zero WebView / forbidden APIs in V8 source
-if grep -rnE 'android\.webkit\.WebView|SYSTEM_ALERT_WINDOW|BOOT_COMPLETED|category\.HOME|VehicleHal|canbus|obd' "$SCRIPT_DIR/src/main/java" "$GEN_DIR/AndroidManifest.xml"; then
+if grep -rnE 'android\.webkit\.WebView|SYSTEM_ALERT_WINDOW|BOOT_COMPLETED|VehicleHal|canbus|obd' "$SCRIPT_DIR/src/main/java" "$GEN_DIR/AndroidManifest.xml"; then
   echo "ERROR: Forbidden component or WebView reference detected in V8 launcher!" >&2
   exit 1
 fi
@@ -135,11 +135,17 @@ done
 if grep -Eq 'native-code:' "$BUILD_DIR/badging.txt"; then
   echo "ERROR: Unexpected native .so library in pure Java APK!" >&2; exit 1
 fi
-if grep -Eq 'uses-permission:' "$BUILD_DIR/permissions.txt"; then
+# READ_LOGS (tire values, adb grant only) is the single permission this app may request.
+if grep -E 'uses-permission' "$BUILD_DIR/permissions.txt" | grep -Fvq "name='android.permission.READ_LOGS'"; then
   echo "ERROR: Unexpected requested permission!" >&2; cat "$BUILD_DIR/permissions.txt" >&2; exit 1
 fi
-if grep -Eq 'android\.intent\.category\.HOME|BOOT_COMPLETED|E: receiver|E: service|E: provider|SYSTEM_ALERT_WINDOW' "$BUILD_DIR/manifest.txt"; then
-  echo "ERROR: Forbidden HOME/background component found in manifest!" >&2; exit 1
+if grep -Eq 'BOOT_COMPLETED|E: receiver|E: provider|SYSTEM_ALERT_WINDOW' "$BUILD_DIR/manifest.txt"; then
+  echo "ERROR: Forbidden background component found in manifest!" >&2; exit 1
+fi
+# The notification listener that switches CarPlay/Android Auto is the single service allowed.
+if [[ "$(grep -c 'E: service' "$BUILD_DIR/manifest.txt")" != 1 ]] \
+  || ! grep -q 'android.permission.BIND_NOTIFICATION_LISTENER_SERVICE' "$BUILD_DIR/manifest.txt"; then
+  echo "ERROR: Unexpected service in manifest!" >&2; exit 1
 fi
 
 echo "SUCCESS: Built and statically verified ScubyDrive V8 Native Bench APK:"

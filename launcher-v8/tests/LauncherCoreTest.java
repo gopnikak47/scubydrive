@@ -3,6 +3,7 @@ package com.scubydrive.launcher;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
+import com.scubydrive.launcher.model.TpmsReadings;
 
 import java.util.List;
 
@@ -19,10 +20,18 @@ public final class LauncherCoreTest {
     }
 
     public static void main(String[] args) {
+        // 0. Only DiPlay's own connection notification may be used to end CarPlay
+        assertTrue(CapabilityPolicy.isCarPlaySession("com.shihab.diplay", "diplay_connection", 1), "DiPlay session");
+        assertTrue(!CapabilityPolicy.isCarPlaySession("com.other.app", "diplay_connection", 1), "other app ignored");
+        assertTrue(!CapabilityPolicy.isCarPlaySession("com.shihab.diplay", "updates", 1), "other channel ignored");
+        assertTrue(!CapabilityPolicy.isCarPlaySession("com.shihab.diplay", null, 1), "missing channel ignored");
+        assertTrue(!CapabilityPolicy.isCarPlaySession("com.shihab.diplay", "diplay_connection", 0), "no button");
+        assertTrue(!CapabilityPolicy.isCarPlaySession("com.shihab.diplay", "diplay_connection", 2), "unknown buttons");
+
         // 1. State defaults, app reordering, CSV validation, reset
         LauncherState st = new LauncherState();
         assertEq(LauncherState.Screen.HOME, st.currentScreen, "default screen");
-        assertEq(8, st.getAppOrder().size(), "default 8 app slots");
+        assertEq(11, st.getAppOrder().size(), "default 11 app slots");
         assertTrue(st.moveApp(0, 2), "moveApp valid");
         assertEq("maps", st.getAppOrder().get(2), "maps moved to index 2");
         assertTrue(!st.moveApp(-1, 0), "moveApp rejects negative index");
@@ -31,7 +40,7 @@ public final class LauncherCoreTest {
         List<String> sanitized = st.getAppOrder();
         assertEq("settings", sanitized.get(0), "valid first item");
         assertEq("maps", sanitized.get(1), "deduped valid second item");
-        assertEq(8, sanitized.size(), "missing defaults restored, invalid dropped");
+        assertEq(11, sanitized.size(), "missing defaults restored, invalid dropped");
         st.setPreferredAudioId("com.unknown.video");
         assertEq("youtube_music", st.preferredAudioId, "rejects arbitrary audio id");
         st.setPreferredAudioId("spotify");
@@ -61,19 +70,56 @@ public final class LauncherCoreTest {
         assertTrue(CapabilityPolicy.isAllowlistedPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC), "yt music allowed");
         assertTrue(CapabilityPolicy.isAllowlistedPackage(CapabilityPolicy.PKG_SPOTIFY), "spotify allowed");
         assertTrue(CapabilityPolicy.isAllowlistedPackage(CapabilityPolicy.PKG_ANDROID_AUTO), "android auto allowed");
-        assertTrue(!CapabilityPolicy.isAllowlistedPackage("com.google.android.youtube"), "full video youtube not allowlisted");
+        assertTrue(CapabilityPolicy.isAllowlistedPackage("com.google.android.youtube"), "youtube allowed at the owner's request");
         assertTrue(!CapabilityPolicy.isAllowlistedPackage("com.example.oem.camera"), "oem camera rejected");
         assertTrue(!CapabilityPolicy.isSystemPipSupported(25, true), "PiP false below API 26");
         assertTrue(!CapabilityPolicy.isSystemPipSupported(29, false), "PiP false without feature");
         assertTrue(CapabilityPolicy.isSystemPipSupported(29, true), "PiP true API 29 + feature");
         assertEq("Không khả dụng", CapabilityPolicy.bluetoothStatusShort(false, false), "BT unavailable truthful");
         assertEq("Mở cài đặt", CapabilityPolicy.bluetoothStatusShort(true, true), "BT never fabricates connected");
-        assertEq("Chưa cài đặt", CapabilityPolicy.androidAutoStatus(false), "AA uninstalled truthful");
-        assertEq("Chưa hỗ trợ · Cần OEM", CapabilityPolicy.carPlayStatus(), "CarPlay truthful");
-        CapabilityPolicy.TpmsSnapshot tpms = CapabilityPolicy.resolveTpmsState();
+        assertTrue(CapabilityPolicy.isAllowlistedPackage("com.andrerinas.headunitrevived"), "open headunit allowed");
+        assertTrue(CapabilityPolicy.isAllowlistedPackage("com.shihab.diplay"), "diplay allowed");
+        assertTrue(!CapabilityPolicy.isAllowlistedPackage("com.shihab.diplay.example"), "diplay lookalike rejected");
+        assertEq("Chưa cài đặt", CapabilityPolicy.projectionStatus(false), "missing projection app truthful");
+        assertEq("Đã cài đặt", CapabilityPolicy.projectionStatus(true), "projection never claims connected");
+        assertTrue(CapabilityPolicy.isAllowlistedPackage("com.syt.tmps"), "tpms app allowed");
+        assertEq("Mở app TPMS", CapabilityPolicy.tpmsStatusShort(true), "TPMS opens app, no readings claimed");
+        assertEq("Chưa có dữ liệu", CapabilityPolicy.tpmsStatusShort(false), "TPMS missing truthful");
+        assertTrue(CapabilityPolicy.isAllowlistedPackage("vn.vietmap.live"), "vietmap allowed");
+        assertTrue(CapabilityPolicy.isAllowlistedPackage("com.vanced.android.youtube"), "youtube allowed");
+        TpmsReadings readings = new TpmsReadings();
+        CapabilityPolicy.TpmsSnapshot tpms = readings.snapshot(0L, true);
         assertTrue(!tpms.available, "TPMS truthfully unavailable");
         assertEq("—", tpms.frontLeft, "no fake FL pressure");
         assertEq("—", tpms.rearRight, "no fake RR pressure");
+        assertEq("Mở app TPMS", tpms.statusLabel, "no reading: offers the app");
+        // Frames captured from the car, with the values the TPMS app showed for them.
+        String log = " 1798626849.671  4655  4752 E TpmsDataSrcUsb: 0x00000000 ";
+        assertTrue(readings.accept(log + "55 AA 08 00 42 5F 00 EA     U...B_..", 1000L), "FL frame");
+        assertTrue(readings.accept(log + "55 AA 08 01 3B 4A 00 87", 1000L), "FR frame");
+        assertTrue(readings.accept(log + "55 AA 08 10 41 52 00 F4", 1000L), "RL frame");
+        assertTrue(readings.accept(log + "55 AA 08 11 52 59 00 ED", 9000L), "RR frame");
+        assertTrue(!readings.accept(log + "55 AA 08 05 46 46 00 F2", 1000L), "spare ignored");
+        assertTrue(!readings.accept(log + "55 AA 08 00 43 5F 00 EA", 1000L), "bad checksum rejected");
+        assertTrue(!readings.accept(log + "55 AA 08 00 42", 1000L), "short frame rejected");
+        assertTrue(!readings.accept(null, 1000L), "null line rejected");
+        tpms = readings.snapshot(2000L, true);
+        assertTrue(tpms.available && !tpms.hasAlert(), "live, no alert");
+        assertEq("2,27", tpms.frontLeft, "FL matches TPMS app");
+        assertEq("2,02", tpms.frontRight, "FR matches TPMS app");
+        assertEq("2,23", tpms.rearLeft, "RL matches TPMS app");
+        assertEq("2,82", tpms.rearRight, "RR matches TPMS app");
+        assertEq("bar", tpms.statusLabel, "unit shown");
+        tpms = readings.snapshot(17000L, true);
+        assertEq("—", tpms.frontLeft, "stale value dropped");
+        assertEq("2,82", tpms.rearRight, "fresh value kept");
+        assertTrue(!readings.snapshot(60000L, true).available, "all stale: unavailable");
+        readings.accept("55 AA 08 00 42 5F 08 E2", 70000L);
+        readings.accept("55 AA 08 01 3B 4A 20 A7", 70000L);
+        tpms = readings.snapshot(70000L, true);
+        assertEq("Trước trái: xì hơi", tpms.statusLabel, "leak outranks lost signal");
+        assertEq("—", tpms.frontRight, "no value without signal");
+        assertTrue(tpms.hasAlert(), "alert flagged");
 
         // 4. ResponsiveMetrics & RAM tier wallpaper sampling
         ResponsiveMetrics m2000 = ResponsiveMetrics.compute(1333, 800, 48, "balanced", false);

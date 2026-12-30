@@ -2,6 +2,7 @@ package com.scubydrive.launcher.ui;
 
 import android.content.Context;
 
+import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
@@ -24,6 +25,12 @@ public final class ScreenHost {
         void launchYouTubeMusic();
         void launchLocalMusic();
         void launchAndroidAuto();
+        void launchCarPlay();
+        /** Opens the installed TPMS app, or the empty tire screen when there is none. */
+        void openTpms();
+        void launchVietmap();
+        void launchYouTube();
+        void launchStockLauncher();
         void launchDialer();
         void launchBluetoothSettings();
         void sendMediaKey(int keyCode);
@@ -36,9 +43,11 @@ public final class ScreenHost {
     public final ResponsiveMetrics rm;
     public final Actions actions;
     public final long lastStartupMs;
+    public final CapabilityPolicy.TpmsSnapshot tpms;
 
     public ScreenHost(Context context, LauncherState state, DeviceCapabilities caps,
-                      ThemePalette pal, ResponsiveMetrics rm, Actions actions, long lastStartupMs) {
+                      ThemePalette pal, ResponsiveMetrics rm, Actions actions, long lastStartupMs,
+                      CapabilityPolicy.TpmsSnapshot tpms) {
         this.context = context;
         this.state = state;
         this.caps = caps;
@@ -46,5 +55,6 @@ public final class ScreenHost {
         this.rm = rm;
         this.actions = actions;
         this.lastStartupMs = lastStartupMs;
+        this.tpms = tpms;
     }
 }

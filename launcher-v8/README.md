@@ -1,6 +1,6 @@
 # ScubyDrive V8 Native Bench (`0.8.0-bench`)
 
-Pure native Android Views automotive launcher rebuild inspired by the owner-supplied ScubyDrive V6 visual reference (`docs/screens/`). Zero `WebView`, zero third-party runtime dependencies, zero declared permissions, zero `.so` native libraries.
+Pure native Android Views automotive launcher rebuild inspired by the owner-supplied ScubyDrive V6 visual reference (`docs/screens/`). Zero `WebView`, zero third-party runtime dependencies, one declared permission (`READ_LOGS`, granted only over adb), zero `.so` native libraries.
 
 **Standalone isolated bench APK — NOT a default vehicle launcher.** Do not install on a vehicle-connected AHU without manufacturer/installer approval. See [SKILL.md](../SKILL.md) and [docs/ANTIGRAVITY-HANDOFF.md](../docs/ANTIGRAVITY-HANDOFF.md).
 
@@ -19,7 +19,7 @@ V8 requires Android 9 (API 28) or newer; `configure_launcher_v8.py` raises the p
 ### Key Modules
 
 - `model/LauncherState.java` — pure Java screen routing, presets, theme, font scale, wallpaper, and app ordering state.
-- `model/CapabilityPolicy.java` — strict official package allowlist (`Maps`, `YouTube Music`, `Spotify`, `Android Auto`) and truthful unavailable states for PiP, Bluetooth HFP, CarPlay, and TPMS.
+- `model/CapabilityPolicy.java` — strict official package allowlist (`Maps`, `Vietmap Live`, `YouTube Music`, `YouTube` for use while parked, `Spotify`, `Android Auto`, Open Headunit, DiPlay, TPMS) and truthful unavailable states for PiP, Bluetooth HFP, CarPlay, and TPMS.
 - `model/ResponsiveMetrics.java` — dp-based multi-resolution grid, typography, touch-target (`>= 48dp`), and RAM-tier wallpaper downsampling (`lite` ≤ 800px, `balanced` ≤ 1280px, `standard` ≤ 1600px).
 - `platform/DeviceCapabilities.java` — read-only public Android API probes (`PackageManager`, `AudioManager` media keys, `ACTION_DIAL`, `ACTION_BLUETOOTH_SETTINGS`, `CATEGORY_APP_MUSIC`).
 - `ui/` — Material 3 automotive palette (`ThemePalette`), reusable widgets (`UiFactory`), original `Canvas` schematic map (`MapSchematicView`) and audio art (`AudioArtView`), async RGB_565 wallpaper loader (`WallpaperLoader`).
@@ -52,10 +52,11 @@ java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
 
 ## Safety & Limitations
 
-- Zero `uses-permission` declarations; zero `HOME` category, `BOOT_COMPLETED`, `receiver`, `service`, `provider`, or overlay windows.
+- One `uses-permission`: `READ_LOGS`, denied until the owner runs `adb shell pm grant com.scubydrive.launcher android.permission.READ_LOGS`. It is used only to follow the TPMS app's `TpmsDataSrcUsb` tag while the launcher is on screen. Offers a `HOME` filter so the owner can choose it as the Home app; it never sets itself as default. Zero `BOOT_COMPLETED`, `receiver`, `provider`, or overlay windows.
+- One `service`: `ProjectionSwitch`, a notification listener that stays off until the owner runs `adb shell cmd notification allow_listener com.scubydrive.launcher/com.scubydrive.launcher.platform.ProjectionSwitch`. It reads notifications only when the user switches from CarPlay to Android Auto, and only presses the disconnect button on DiPlay's own notification. The other direction uses Open Headunit's public `ACTION_EXIT` and needs no access.
 - No CAN/LIN/MCU/ECU/OBD/Vehicle HAL/OEM camera/private API access.
-- TPMS shows `—` / `Chưa có dữ liệu` (no public verified source).
-- Apple CarPlay shows `Chưa hỗ trợ · Cần OEM`.
+- TPMS shows values only from fresh, checksum-valid frames logged by `com.syt.tmps`; otherwise `—`, `Mở app TPMS` or `Chưa có dữ liệu`.
+- CarPlay and Android Auto run in DiPlay and Open Headunit, one at a time; opening one from ScubyDrive ends the other first.
 - Bluetooth HFP background reliability is unverified; launcher links to system Bluetooth settings and `ACTION_DIAL`.
 - System PiP invokes `enterPictureInPictureMode()` only on API 26+ with `FEATURE_PICTURE_IN_PICTURE`; otherwise displays an unavailable state (never simulates PiP with an overlay).
 - No fabricated paired devices, songs, album art, or Google Maps imagery.

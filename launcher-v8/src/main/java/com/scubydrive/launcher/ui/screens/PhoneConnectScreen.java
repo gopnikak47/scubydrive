@@ -5,6 +5,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Space;
 
 import com.scubydrive.launcher.R;
 import com.scubydrive.launcher.model.CapabilityPolicy;
@@ -202,56 +203,25 @@ public final class PhoneConnectScreen {
         LinearLayout topRow = new LinearLayout(ctx);
         topRow.setOrientation(rm.twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
 
-        // Android Auto card
-        LinearLayout aa = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
-        int pad = UiFactory.dp(ctx, 24);
-        aa.setPadding(pad, pad, pad, pad);
-        LinearLayout aaHdr = new LinearLayout(ctx);
-        aaHdr.setOrientation(LinearLayout.HORIZONTAL);
-        aaHdr.setGravity(Gravity.CENTER_VERTICAL);
-        aaHdr.addView(UiFactory.iconCircle(ctx, R.drawable.ic_car_front, 52, 26,
-                pal.phoneCircleBg, pal.phoneIconTint));
-        aaHdr.addView(UiFactory.hSpacer(ctx, 14));
-        LinearLayout aaCol = new LinearLayout(ctx);
-        aaCol.setOrientation(LinearLayout.VERTICAL);
-        aaCol.addView(UiFactory.title(ctx, "Android Auto", rm.sp(24f), pal.textPrimary, true));
-        aaCol.addView(UiFactory.body(ctx, CapabilityPolicy.androidAutoStatus(host.caps.androidAutoInstalled),
-                rm.sp(14f), host.caps.androidAutoInstalled ? pal.primary : pal.textMuted));
-        aaHdr.addView(aaCol);
-        aa.addView(aaHdr);
-        aa.addView(UiFactory.vSpacer(ctx, 16));
-        aa.addView(infoBox(host,
-                "Chỉ mở gói Android Auto chính thức khi đã cài đặt. Phản chiếu màn hình phụ thuộc phần cứng & cáp USB/Wi-Fi."), fillHeight());
-        aa.addView(UiFactory.vSpacer(ctx, 16));
-        aa.addView(UiFactory.pillButton(ctx, pal, rm,
-                host.caps.androidAutoInstalled ? "Mở Android Auto" : "Chưa cài Android Auto",
-                0, host.caps.androidAutoInstalled,
+        // Android Auto card: opens the separately installed Open Headunit receiver, unnamed in the UI
+        final boolean aaInstalled = host.caps.canOpenAndroidAuto();
+        LinearLayout aa = projectionCard(host, "Android Auto", R.drawable.ic_car_front,
+                CapabilityPolicy.projectionStatus(host.caps.canOpenAndroidAuto()),
+                aaInstalled,
+                "Dành cho điện thoại Android. Kết nối bằng cáp USB hoặc Wi-Fi.",
+                aaInstalled ? "Mở Android Auto" : "Chưa cài đặt",
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.launchAndroidAuto(); }
-                }), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(ctx, 56)));
+                });
 
-        // Apple CarPlay card
-        LinearLayout cp = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
-        cp.setPadding(pad, pad, pad, pad);
-        LinearLayout cpHdr = new LinearLayout(ctx);
-        cpHdr.setOrientation(LinearLayout.HORIZONTAL);
-        cpHdr.setGravity(Gravity.CENTER_VERTICAL);
-        cpHdr.addView(UiFactory.iconCircle(ctx, R.drawable.ic_cast, 52, 26,
-                pal.cardElevated, pal.textSecondary));
-        cpHdr.addView(UiFactory.hSpacer(ctx, 14));
-        LinearLayout cpCol = new LinearLayout(ctx);
-        cpCol.setOrientation(LinearLayout.VERTICAL);
-        cpCol.addView(UiFactory.title(ctx, "Apple CarPlay", rm.sp(24f), pal.textPrimary, true));
-        cpCol.addView(UiFactory.body(ctx, CapabilityPolicy.carPlayStatus(),
-                rm.sp(14f), pal.amberText));
-        cpHdr.addView(cpCol);
-        cp.addView(cpHdr);
-        cp.addView(UiFactory.vSpacer(ctx, 16));
-        cp.addView(infoBox(host,
-                "CarPlay không có API công khai cho launcher Android độc lập. Sử dụng ứng dụng/adapter OEM được nhà sản xuất hỗ trợ."), fillHeight());
-        cp.addView(UiFactory.vSpacer(ctx, 16));
-        cp.addView(UiFactory.statusPill(ctx, "Cần ứng dụng / phần cứng OEM", 0,
-                pal.amberBg, pal.amberStroke, pal.amberText, pal.amberText, rm.sp(13.5f), null));
+        // Apple CarPlay card: opens the separately installed DiPlay receiver
+        LinearLayout cp = projectionCard(host, "CarPlay", R.drawable.ic_cast,
+                CapabilityPolicy.projectionStatus(host.caps.diplayInstalled), host.caps.diplayInstalled,
+                "Dành cho iPhone. Ứng dụng nhận là bản thử nghiệm, không do Apple chứng nhận.",
+                host.caps.diplayInstalled ? "Mở CarPlay" : "Chưa cài đặt",
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) { host.actions.launchCarPlay(); }
+                });
 
         if (rm.twoPane) {
             topRow.addView(aa, UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
@@ -300,6 +270,42 @@ public final class PhoneConnectScreen {
         return root;
     }
 
+    private static LinearLayout projectionCard(ScreenHost host, String title, int iconRes, String status,
+                                               boolean installed, String info, String cta,
+                                               View.OnClickListener onClick) {
+        Context ctx = host.context;
+        ThemePalette pal = host.pal;
+        ResponsiveMetrics rm = host.rm;
+        LinearLayout card = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
+        int pad = UiFactory.dp(ctx, rm.compactHeight ? 16 : 24);
+        card.setPadding(pad, pad, pad, pad);
+
+        LinearLayout hdr = new LinearLayout(ctx);
+        hdr.setOrientation(LinearLayout.HORIZONTAL);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        hdr.addView(UiFactory.iconCircle(ctx, iconRes, 52, 26, pal.phoneCircleBg, pal.phoneIconTint));
+        hdr.addView(UiFactory.hSpacer(ctx, 14));
+        LinearLayout col = new LinearLayout(ctx);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(UiFactory.singleLine(UiFactory.title(ctx, title, rm.sp(24f), pal.textPrimary, true)));
+        col.addView(UiFactory.singleLine(UiFactory.body(ctx, status, rm.sp(14f),
+                installed ? pal.primary : pal.amberText)));
+        hdr.addView(col, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(hdr);
+        card.addView(UiFactory.vSpacer(ctx, rm.compactHeight ? 8 : 16));
+        // Short displays keep the open button on screen; the same guidance lives in Trợ giúp.
+        if (rm.compactHeight) {
+            card.addView(new Space(ctx), fillHeight());
+        } else {
+            card.addView(infoBox(host, info), fillHeight());
+            card.addView(UiFactory.vSpacer(ctx, 16));
+        }
+        card.addView(UiFactory.pillButton(ctx, pal, rm, cta, 0, installed, onClick),
+                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                        UiFactory.dp(ctx, rm.compactHeight ? 50 : 56)));
+        return card;
+    }
+
     public static View buildHelp(final ScreenHost host) {
         Context ctx = host.context;
         ResponsiveMetrics rm = host.rm;
@@ -308,16 +314,16 @@ public final class PhoneConnectScreen {
         row.setOrientation(rm.twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
 
         View c1 = helpCol(host, "Android Auto", R.drawable.ic_car_front,
-                host.caps.androidAutoInstalled ? "Đã cài đặt · Chưa xác minh" : "Chưa cài đặt",
+                CapabilityPolicy.projectionStatus(host.caps.canOpenAndroidAuto()),
                 "• Kiểm tra cáp USB truyền dữ liệu hoặc Wi-Fi tương thích trên điện thoại.",
                 "• Chỉ kiểm tra kết nối khi xe đang đỗ an toàn.",
                 "Mở Kết nối", new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.PHONE_CONNECTION); }
                 });
-        View c2 = helpCol(host, "Apple CarPlay", R.drawable.ic_cast,
-                "Cần phần cứng OEM",
-                "• CarPlay không chạy trực tiếp qua launcher Android độc lập.",
-                "• Liên hệ nhà cung cấp đầu xe để kiểm tra ứng dụng OEM hỗ trợ.",
+        View c2 = helpCol(host, "CarPlay", R.drawable.ic_cast,
+                CapabilityPolicy.projectionStatus(host.caps.diplayInstalled),
+                "• Dành cho iPhone. Ứng dụng nhận là bản thử nghiệm, không do Apple chứng nhận.",
+                "• Lần đầu dùng cáp USB truyền dữ liệu và chỉ thử khi xe đang đỗ.",
                 "Quay lại", new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.goBack(); }
                 });
@@ -371,9 +377,9 @@ public final class PhoneConnectScreen {
         card.addView(hdr);
 
         card.addView(UiFactory.vSpacer(ctx, 16));
-        card.addView(infoBox(host, tip1), fillHeight());
+        card.addView(infoBox(host, tip1), tipHeight(rm));
         card.addView(UiFactory.vSpacer(ctx, 10));
-        card.addView(infoBox(host, tip2), fillHeight());
+        card.addView(infoBox(host, tip2), tipHeight(rm));
         card.addView(UiFactory.vSpacer(ctx, 14));
         card.addView(UiFactory.pillButton(ctx, pal, rm, cta, 0, true, onClick),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(ctx, 50)));
@@ -383,6 +389,12 @@ public final class PhoneConnectScreen {
     /** Boxes share the card's free height, so tall displays show larger text instead of a gap. */
     private static LinearLayout.LayoutParams fillHeight() {
         return new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+    }
+
+    /** Short displays scroll, so tips keep their natural height instead of an equal share that clips the longer one. */
+    private static LinearLayout.LayoutParams tipHeight(ResponsiveMetrics rm) {
+        return new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                rm.compactHeight ? LinearLayout.LayoutParams.WRAP_CONTENT : 0, 1f);
     }
 
     private static View infoBox(ScreenHost host, String text) {
