@@ -466,7 +466,7 @@ public final class SettingsScreen {
                 "Bluetooth" + (host.state.showProjectionCard ? " · Projection" : "")
                         + (host.state.showTpmsCard ? " · TPMS" : ""),
                 host.state.showStatusStrip),
-                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(ctx, 64)));
+                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(ctx, 72)));
 
         root.addView(right, rm.twoPane
                 ? UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.4f)
