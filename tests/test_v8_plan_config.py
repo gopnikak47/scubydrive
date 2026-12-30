@@ -28,7 +28,7 @@ class TestV8PlanConfig(unittest.TestCase):
         for target, expected in ((29, False), (32, False), (33, True), (36, True)):
             xml = cfg_v8.render_manifest(self.template, dict(cfg, target_sdk=target))
             self.assertEqual('enableOnBackInvokedCallback="false"' in xml, expected)
-            self.assertNotIn("@", xml.replace("@string", "").replace("@style", "").replace("@drawable", ""))
+            self.assertNotIn("@", xml.replace("@string", "").replace("@style", "").replace("@drawable", "").replace("@xml", ""))
 
     def test_all_synthetic_fixtures_generate_valid_config(self):
         expected = {
@@ -51,10 +51,16 @@ class TestV8PlanConfig(unittest.TestCase):
             manifest = cfg_v8.render_manifest(self.template, extracted)
             self.assertIn(f'android:minSdkVersion="{min_sdk}"', manifest)
             self.assertIn(f'android:targetSdkVersion="{tgt}"', manifest)
-            self.assertNotIn("uses-permission", manifest)
-            self.assertNotIn("category.HOME", manifest)
+            self.assertEqual(manifest.count("uses-permission"), 7)
+            self.assertIn('uses-permission android:name="android.permission.READ_LOGS"', manifest)
+            for name in ("BLUETOOTH", "BLUETOOTH_ADMIN", "ACCESS_FINE_LOCATION", "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "ANSWER_PHONE_CALLS"):
+                self.assertIn(f'uses-permission android:name="android.permission.{name}"', manifest)
+            self.assertNotIn("permission.INTERNET", manifest)
+            self.assertEqual(manifest.count('<category android:name="android.intent.category.HOME" />'), 2)  # query + Home filter
             self.assertNotIn("BOOT_COMPLETED", manifest)
-            self.assertNotIn("<service", manifest)
+            self.assertEqual(manifest.count("<service"), 2)  # CarPlay/Android Auto switch, call box
+            self.assertIn('android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"', manifest)
+            self.assertIn('android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"', manifest)
             self.assertNotIn("<receiver", manifest)
 
             java_src = cfg_v8.render_plan_config_java(extracted, is_synthetic=True)

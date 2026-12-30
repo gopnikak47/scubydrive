@@ -14,12 +14,14 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import com.scubydrive.launcher.model.CapabilityPolicy;
 
 /**
- * Read-only public Android API wrapper. Zero permissions, zero private/vehicle APIs.
+ * Reads what the device offers through Android APIs and opens allowed apps; uses no vehicle APIs.
  */
 public final class DeviceCapabilities {
     private final Context context;
@@ -30,6 +32,11 @@ public final class DeviceCapabilities {
     public boolean youtubeMusicInstalled;
     public boolean spotifyInstalled;
     public boolean androidAutoInstalled;
+    public boolean openHeadunitInstalled;
+    public boolean diplayInstalled;
+    public boolean tpmsAppInstalled;
+    public boolean vietmapInstalled;
+    public boolean youtubeInstalled;
     public boolean hasGeoIntent;
     public boolean hasMusicCategoryIntent;
     public boolean hasDialerIntent;
@@ -37,6 +44,8 @@ public final class DeviceCapabilities {
     public boolean hasBluetoothSettingsIntent;
     public boolean hasPipFeature;
     public boolean isSystemPipSupported;
+    /** Null while the state cannot be read. */
+    private List<BluetoothPhones.Phone> phones;
 
     public DeviceCapabilities(Context context) {
         this.context = context.getApplicationContext();
@@ -52,6 +61,12 @@ public final class DeviceCapabilities {
         youtubeMusicInstalled = canLaunchPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC);
         spotifyInstalled = canLaunchPackage(CapabilityPolicy.PKG_SPOTIFY);
         androidAutoInstalled = canLaunchPackage(CapabilityPolicy.PKG_ANDROID_AUTO);
+        openHeadunitInstalled = canLaunchPackage(CapabilityPolicy.PKG_OPEN_HEADUNIT);
+        diplayInstalled = canLaunchPackage(CapabilityPolicy.PKG_DIPLAY);
+        tpmsAppInstalled = canLaunchPackage(CapabilityPolicy.PKG_TPMS);
+        vietmapInstalled = canLaunchPackage(CapabilityPolicy.PKG_VIETMAP);
+        youtubeInstalled = canLaunchPackage(CapabilityPolicy.PKG_YOUTUBE_VANCED)
+                || canLaunchPackage(CapabilityPolicy.PKG_YOUTUBE);
         hasGeoIntent = canResolve(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
         hasMusicCategoryIntent = canResolve(makeMusicAppIntent());
         hasDialerIntent = canResolve(new Intent(Intent.ACTION_DIAL));
@@ -59,13 +74,58 @@ public final class DeviceCapabilities {
         hasBluetoothSettingsIntent = canResolve(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         hasPipFeature = pm.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
         isSystemPipSupported = CapabilityPolicy.isSystemPipSupported(Build.VERSION.SDK_INT, hasPipFeature);
-        return !Arrays.equals(before, snapshot());
+        return refreshPhones() | !Arrays.equals(before, snapshot());
+    }
+
+    /** Returns true when a different set of phones is connected. */
+    public boolean refreshPhones() {
+        List<BluetoothPhones.Phone> now = hasBluetoothFeature ? BluetoothPhones.connected() : null;
+        boolean changed = now == null ? phones != null : !now.equals(phones);
+        phones = now;
+        return changed;
+    }
+
+    public String bluetoothStatus() {
+        if (phones == null) {
+            return CapabilityPolicy.bluetoothStatusShort(hasBluetoothFeature, hasBluetoothSettingsIntent);
+        }
+        List<String> names = new ArrayList<>();
+        for (BluetoothPhones.Phone phone : phones) names.add(phone.name);
+        return CapabilityPolicy.connectedPhonesLabel(names);
+    }
+
+    public String versionName() {
+        try {
+            return pm.getPackageInfo(context.getPackageName(), 0).versionName.split("-")[0];
+        } catch (PackageManager.NameNotFoundException ex) {
+            return "";
+        }
+    }
+
+    /** Empty unless exactly one phone is connected. */
+    public String onlyPhoneName() {
+        return phones != null && phones.size() == 1 ? phones.get(0).name : "";
+    }
+
+    /** Connected phones that can run Android Auto. */
+    public List<BluetoothPhones.Phone> androidPhones() {
+        List<BluetoothPhones.Phone> result = new ArrayList<>();
+        if (phones != null) {
+            for (BluetoothPhones.Phone phone : phones) if (!phone.iphone) result.add(phone);
+        }
+        return result;
     }
 
     private boolean[] snapshot() {
         return new boolean[]{mapsInstalled, youtubeMusicInstalled, spotifyInstalled, androidAutoInstalled,
+                openHeadunitInstalled, diplayInstalled, tpmsAppInstalled, vietmapInstalled, youtubeInstalled,
                 hasGeoIntent, hasMusicCategoryIntent, hasDialerIntent, hasBluetoothFeature,
                 hasBluetoothSettingsIntent, hasPipFeature, isSystemPipSupported};
+    }
+
+    /** Open Headunit receives Android Auto; the official app is only a fallback. */
+    public boolean canOpenAndroidAuto() {
+        return openHeadunitInstalled || androidAutoInstalled;
     }
 
     public boolean isPackageAvailableForSlot(String slotId) {
@@ -77,7 +137,7 @@ public final class DeviceCapabilities {
             case "spotify":
                 return spotifyInstalled;
             case "android_auto":
-                return androidAutoInstalled;
+                return canOpenAndroidAuto();
             case "phone":
                 return hasDialerIntent;
             case "bluetooth":
@@ -101,7 +161,7 @@ public final class DeviceCapabilities {
 
     public void sendMediaKey(int keyCode) {
         if (audioManager == null) {
-            toast("Hệ thống không hỗ trợ điều khiển âm thanh.");
+            toast("Xe này chưa điều khiển nhạc được.");
             return;
         }
         long now = SystemClock.uptimeMillis();
@@ -109,7 +169,7 @@ public final class DeviceCapabilities {
             audioManager.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
             audioManager.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
         } catch (RuntimeException ex) {
-            toast("Không thể gửi phím điều khiển tới ứng dụng nhạc.");
+            toast("Chưa điều khiển được nhạc. Hãy mở ứng dụng nghe nhạc.");
         }
     }
 
@@ -118,7 +178,7 @@ public final class DeviceCapabilities {
             return true;
         }
         return launchSafe(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")),
-                "Chưa cài ứng dụng bản đồ hỗ trợ.");
+                "Chưa cài ứng dụng bản đồ.");
     }
 
     public boolean launchAllowlistedPackage(String pkg) {
@@ -147,11 +207,11 @@ public final class DeviceCapabilities {
         } else if ("youtube_music".equals(audioId)) {
             if (launchAllowlistedPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC)) return true;
         }
-        return launchSafe(makeMusicAppIntent(), "Chưa cài ứng dụng nghe nhạc hỗ trợ.");
+        return launchSafe(makeMusicAppIntent(), "Chưa cài ứng dụng nghe nhạc.");
     }
 
     public boolean launchMusicCategory() {
-        return launchSafe(makeMusicAppIntent(), "Không tìm thấy trình phát nhạc cục bộ.");
+        return launchSafe(makeMusicAppIntent(), "Chưa có ứng dụng nghe nhạc trong máy.");
     }
 
     public boolean launchDialer() {
@@ -160,7 +220,48 @@ public final class DeviceCapabilities {
 
     public boolean launchBluetoothSettings() {
         return launchSafe(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
-                "Không tìm thấy cài đặt Bluetooth hệ thống.");
+                "Không mở được cài đặt Bluetooth.");
+    }
+
+    /** False when this is not a head unit with that screen. */
+    public boolean openCarBluetoothMusic() {
+        try {
+            context.startActivity(new Intent(Intent.ACTION_MAIN)
+                    .setClassName(CapabilityPolicy.PKG_CAR_APP, CapabilityPolicy.CAR_BLUETOOTH_MUSIC)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException ex) {
+            return false;
+        }
+    }
+
+    public boolean isPhoneConnected() {
+        return phones != null && !phones.isEmpty();
+    }
+
+    public boolean launchWifiSettings() {
+        return launchSafe(new Intent(Settings.ACTION_WIFI_SETTINGS), "Không mở được cài đặt Wi-Fi.");
+    }
+
+    private static Intent homeIntent() {
+        return new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+    }
+
+    public boolean isDefaultHome() {
+        ResolveInfo home = pm.resolveActivity(homeIntent(), PackageManager.MATCH_DEFAULT_ONLY);
+        return home != null && context.getPackageName().equals(home.activityInfo.packageName);
+    }
+
+    /** Opens the head unit's own launcher, which still lists every installed app. */
+    public boolean launchStockLauncher() {
+        for (ResolveInfo info : pm.queryIntentActivities(homeIntent(), PackageManager.MATCH_DEFAULT_ONLY)) {
+            String pkg = info.activityInfo.packageName;
+            if (context.getPackageName().equals(pkg) || "com.android.settings".equals(pkg)) continue;
+            Intent intent = homeIntent().setClassName(pkg, info.activityInfo.name);
+            return launchSafe(intent, "Không thể mở màn hình gốc.");
+        }
+        toast("Không tìm thấy màn hình gốc của máy.");
+        return false;
     }
 
     private Intent makeMusicAppIntent() {

@@ -48,13 +48,16 @@ public final class LauncherState {
 
     public static final List<String> DEFAULT_APP_ORDER = Collections.unmodifiableList(Arrays.asList(
             "maps",
+            "vietmap",
             "youtube_music",
+            "youtube",
             "phone",
             "bluetooth",
             "android_auto",
             "apple_carplay",
             "tpms",
-            "settings"
+            "settings",
+            "stock_launcher"
     ));
 
     public static final List<String> AUDIO_SOURCE_IDS = Collections.unmodifiableList(Arrays.asList(

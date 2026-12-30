@@ -9,7 +9,7 @@
 
 ![ScubyDrive V8 home screen on Android 10](docs/screenshots/v8-emulator/01-home-nav.png)
 
-*Actual Android 10 emulator capture, 2000 × 1200 px, from the V8 build before the 30 December 2026 fixes. The newer APK has not been rerun on an emulator. The map is an illustration, not live navigation.*
+*Actual Android 10 emulator capture, 2000 × 1200 px, from an older V8 build. The current source **has been tested in a real car**, see [Tested in a real car](#tested-in-a-real-car). The map is an illustration, not live navigation.*
 
 ## What is ScubyDrive?
 
@@ -31,13 +31,13 @@ V8 is rebuilt with Java and native Android Views, without WebView or third-party
 | Home | Three presets focused on navigation, audio or a minimal layout |
 | Apps and personalization | Reorderable app grid, light/dark themes, three wallpapers, font size and home layout editing |
 | Maps | Original 2D illustration; opens installed Google Maps or a compatible app through an Android intent. No live GPS or embedded live map |
-| Audio | Opens Spotify, YouTube Music or a compatible music app; dispatches Android media keys and observes playback state. No streaming-service or track-metadata integration |
-| Phone and Bluetooth | Opens the Android dialer and Bluetooth settings. Hands-free HFP is unverified |
-| Apple CarPlay / Android Auto | Checks whether the official Android Auto app can be opened; no projection implementation. CarPlay is not supported |
+| Audio | Opens Spotify, YouTube Music or a compatible music app; shows the cover, title and artist supplied by the running player (needs notification access). When Bluetooth music starts, ScubyDrive briefly opens the car's own Bluetooth music screen so the car does not pause it. No streaming-service integration |
+| Phone and Bluetooth | Bluetooth device list: search, add, connect, remove; shows the connected phone. Calls show an Answer / Decline bar inside ScubyDrive (needs `ANSWER_PHONE_CALLS`). If the owner turns on accessibility access, ScubyDrive's call bar appears over any app in place of the car's own, except over the camera. Hands-free HFP is unverified |
+| Apple CarPlay / Android Auto | Opens separately installed apps when present: DiPlay for CarPlay, Open Headunit for Android Auto. Opening one ends the other; CarPlay to Android Auto needs notification access granted by the owner over adb. With two or more Android phones connected, ScubyDrive asks which one to use. ScubyDrive contains no code from either project and performs no projection itself |
 | Picture-in-picture (PiP) | Calls the Android system PiP API when supported, rather than simulating an overlay |
-| Tire pressure (TPMS) | Status card; no verified sensor-data source yet |
+| Tire pressure (TPMS) | Opens the installed TPMS app (`com.syt.tmps`). If the owner grants `READ_LOGS` over adb, Home shows four wheel pressures read from that app's log. If no value arrives after the car starts, ScubyDrive opens that app for just over a second and returns |
 
-The interface prioritizes legibility, straightforward actions and generous touch targets. Short displays can scroll instead of clipping controls. Driving-mode enforcement and physical hardware compatibility have not been verified.
+The interface prioritizes legibility, straightforward actions and generous touch targets. Short displays can scroll instead of clipping controls. Tested on one in-car head unit; driving-mode enforcement and compatibility with other hardware have not been verified.
 
 ## From device to APK
 
@@ -74,7 +74,7 @@ Scanning and planning do not assume a vehicle make, head-unit brand or fixed scr
 SHA-256:
 
 ```text
-d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5
+1f03efa79b41c38160d57db11efd1730f2f70854d62043725998be96ed9ba130
 ```
 
 Use a fresh Android 9+ emulator or an isolated bench environment. This app does not replace the default launcher. Earlier V8 builds may have different signing keys, preventing an in-place update; prefer a clean emulator instead of uninstalling an existing app.
@@ -90,6 +90,15 @@ Prepare Python 3.9+, Android SDK Platform Tools for scanning, JDK 17/21, SDK Bui
 bash launcher-v8/build.sh
 ```
 
+**CarPlay and Android Auto logos (optional).** They are Apple and Google trademarks, so they are not in this repository. To use them, add your own transparent PNGs, about 500 × 500 px, before building:
+
+```text
+launcher-v8/src/main/assets/brand/carplay.png
+launcher-v8/src/main/assets/brand/android_auto.png
+```
+
+Possible sources on Wikimedia Commons: [CarPlay](https://commons.wikimedia.org/wiki/File:Apple_CarPlay_Logo.svg), [Android Auto](https://commons.wikimedia.org/wiki/File:Android_Auto_icon_(2026_update).png). Git ignores both files, and neutral icons are used without them. Check the trademark rules before distributing an APK that contains the logos.
+
 For a device-specific build, scan only after confirming authorization and safe conditions. Keep device reports in a private folder outside the public repository:
 
 ```bash
@@ -104,13 +113,35 @@ The APK and verification reports are written to `launcher-v8/build/`. See the [V
 
 ## Verification and development status
 
+### Tested in a real car
+
+On 30 December 2026, a build from this source was installed and run on the project owner's Android head unit: Android 9, 1024 × 600.
+
+| Item | Result in the car |
+| --- | --- |
+| Install, launch, selection as the Home app | Passed, no crash recorded |
+| Home, Apps and Settings at 1024 × 600 | Displayed correctly |
+| Four tire pressures on Home | Matched the TPMS app |
+| Wireless CarPlay with an iPhone (through DiPlay) | Connected, with occasional stutter |
+| Switching CarPlay ↔ Android Auto | Passed both ways: one ends, then the other opens |
+
+Tested only on a 1024 × 600 emulator: the CarPlay and Android Auto buttons that open directly from Home and Apps, the phone chooser, Bluetooth list, automatic tire-app opening and Bluetooth music fix (with stand-in apps and data); cover art, the built-in status bar and the call bar.
+
+Seen in the car on 2026-12-30: the connected phone's name, Android Auto projecting from a real phone, and the call bar with number and End button.
+
+Not tested in the car yet: the Bluetooth music fix, the Bluetooth list, automatic tire-app opening, the call bar over other apps, powering off and booting back into ScubyDrive, reverse camera and turn signals during projection, hands-free calls, and use while driving.
+
+The APK committed here is an older build without these features. To use the tested version, build it from source.
+
+### Automated checks
+
 - The 30 December 2026 update raises the baseline to Android 9, addresses clipping on short displays, improves UI lifecycle behavior and follows audio playback state.
 - The [verification report](launcher-v8/verification/BUILD.md) records 47 passing Python tests, two Node suites and two Java suites, plus Robolectric layout checks on API 28, 29 and 36, including 800 × 480 and 1024 × 600.
 - [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52659058326) succeeded for the V8 merge, running tests and building synthetic API 28 and 29 profiles.
 - The committed APK's SHA-256 and byte size match the report. Signing and manifest evidence lives in [verification/](launcher-v8/verification/).
-- The screenshot above is from an earlier V8 build; the current APK **has not been rerun on an emulator or tested on a physical AHU**. Older software-emulator app-start timings are not vehicle Android boot times.
+- Older software-emulator app-start timings are not vehicle Android boot times.
 
-Next: rerun the current V8 UI on several emulator sizes, test on isolated Android hardware and collect compatibility evidence before considering a real vehicle deployment.
+Next: finish the remaining in-car checks while parked, test more screen sizes and refresh the committed APK.
 
 ## Previous versions
 
@@ -130,7 +161,7 @@ Next: rerun the current V8 UI on several emulator sizes, test on isolated Androi
 | Tests | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
 | Design and screenshots | [docs/](docs/) |
 
-ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras, private APIs or vehicle services. It declares no overlay permissions, boot components or HOME category. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
+ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras or vehicle services. To know which phone is connected and to connect or remove devices in the Bluetooth list, it calls a few hidden Android Bluetooth methods. Location permission is used only to find nearby Bluetooth devices; the car's position is never read. It declares no overlay permissions or boot components. It offers a HOME filter so the owner can choose it as the Home app, and never makes itself the default. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
 
 Bug reports and contributions are welcome via [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Share synthetic or de-identified evidence only; keep serials, app inventories, signing keys, real AHU reports and personal data out of public Git.
 

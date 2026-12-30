@@ -2,6 +2,9 @@ package com.scubydrive.launcher.ui;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -10,9 +13,13 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 
@@ -112,7 +119,9 @@ public final class UiFactory {
     public static TextView body(Context ctx, String text, float sp, int color) {
         TextView tv = new TextView(ctx);
         tv.setText(text);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        // Secondary text must stay readable at arm's length on a head unit.
+        float readable = sp < 18f ? Math.max(13f, sp * 1.12f) : sp;
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, readable);
         tv.setTextColor(color);
         tv.setTypeface(sansRegular);
         tv.setIncludeFontPadding(false);
@@ -134,6 +143,40 @@ public final class UiFactory {
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(ctx, sizeDp), dp(ctx, sizeDp));
         iv.setLayoutParams(lp);
+        return iv;
+    }
+
+    /** Optional logo the builder placed in assets/brand; null keeps the neutral icon. */
+    public static ImageView brandLogo(Context ctx, String name, int sizeDp) {
+        int px = dp(ctx, sizeDp);
+        Bitmap logo;
+        try (InputStream in = ctx.getAssets().open("brand/" + name + ".png")) {
+            logo = BitmapFactory.decodeStream(in);
+        } catch (IOException ex) {
+            return null;
+        }
+        if (logo == null) return null;
+        int longest = Math.max(logo.getWidth(), logo.getHeight());
+        ImageView iv = new ImageView(ctx);
+        iv.setImageBitmap(Bitmap.createScaledBitmap(logo, Math.max(1, logo.getWidth() * px / longest),
+                Math.max(1, logo.getHeight() * px / longest), true));
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(px, px));
+        return iv;
+    }
+
+    /** Album cover, cropped to its box with rounded corners. */
+    public static ImageView coverImage(Context ctx, Bitmap cover, float radiusDp) {
+        final int radius = dp(ctx, radiusDp);
+        ImageView iv = new ImageView(ctx);
+        iv.setImageBitmap(cover);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        iv.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+            }
+        });
+        iv.setClipToOutline(true);
         return iv;
     }
 

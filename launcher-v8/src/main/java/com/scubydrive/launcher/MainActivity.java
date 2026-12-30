@@ -1,11 +1,20 @@
 package com.scubydrive.launcher;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.media.AudioPlaybackConfiguration;
@@ -18,6 +27,7 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.Rational;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -32,12 +42,23 @@ import com.scubydrive.launcher.config.PlanConfig;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
+import com.scubydrive.launcher.model.TpmsReadings;
+import com.scubydrive.launcher.platform.BluetoothDevices;
+import com.scubydrive.launcher.platform.BluetoothPhones;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
+import com.scubydrive.launcher.platform.NetworkStatus;
+import com.scubydrive.launcher.platform.NowPlaying;
+import com.scubydrive.launcher.platform.PhoneCalls;
+import com.scubydrive.launcher.platform.ProjectionSwitch;
+import com.scubydrive.launcher.platform.TpmsLogReader;
+import com.scubydrive.launcher.ui.CallPill;
 import com.scubydrive.launcher.ui.ScreenHost;
+import com.scubydrive.launcher.ui.SignalView;
 import com.scubydrive.launcher.ui.ThemePalette;
 import com.scubydrive.launcher.ui.UiFactory;
 import com.scubydrive.launcher.ui.WallpaperLoader;
 import com.scubydrive.launcher.ui.screens.AppsScreen;
+import com.scubydrive.launcher.ui.screens.BluetoothScreen;
 import com.scubydrive.launcher.ui.screens.AudioScreen;
 import com.scubydrive.launcher.ui.screens.HomeScreen;
 import com.scubydrive.launcher.ui.screens.NavigationScreen;
@@ -53,13 +74,27 @@ import java.util.Locale;
 
 /**
  * ScubyDrive V8 Native Automotive Launcher (standalone bench preview).
- * Pure native Android Views: zero WebView, zero permissions, zero background services,
- * zero HOME registration, zero vehicle/CAN/OEM camera access.
+ * Pure native Android Views: zero WebView, zero vehicle/CAN/OEM camera access. READ_LOGS and notification access
+ * (ProjectionSwitch) stay off until the owner grants them over adb.
  */
 public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final String TAG = "ScubyDriveStartup";
-    private static final String PREFS = "scubydrive_v8_prefs";
     private static final String STATE_SCREEN = "current_screen";
+    private static final long TPMS_CHECK_MS = 5000L;
+    /** Time for the projection app being closed to release Wi-Fi Direct. */
+    private static final long PROJECTION_RELEASE_MS = 1500L;
+    /** Bluetooth reports a phone slightly before its state can be read back. */
+    private static final long PHONE_SETTLE_MS = 700L;
+    /** How long a visited app stays on screen before ScubyDrive returns. */
+    private static final long VISIT_MS = 1200L;
+    /** Return even when the visited app never covered the whole screen. */
+    private static final long VISIT_LIMIT_MS = 6000L;
+    private static final long MUSIC_CUT_MS = 5000L;
+    private static final long MUSIC_RETRY_MS = 30000L;
+    /** Tire values arrive about every 4 s while the tire app is working. */
+    private static final long TPMS_SILENCE_MS = 9000L;
+    private static final int MAX_TPMS_VISITS = 2;
+    private static final int REQUEST_SEARCH = 1;
 
     private final LauncherState state = new LauncherState();
     private final WallpaperLoader wallpaperLoader = new WallpaperLoader();
@@ -92,6 +127,80 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         }
     };
 
+    private final TpmsReadings tpmsReadings = new TpmsReadings();
+    private TpmsLogReader tpmsReader;
+    private CapabilityPolicy.TpmsSnapshot shownTpms;
+
+    /** Drops values that stopped arriving and restarts the reader if logcat ended. */
+    private final Runnable tpmsCheck = new Runnable() {
+        @Override
+        public void run() {
+            tpmsReader.start();
+            refreshTpms();
+            wakeTpmsIfSilent();
+            clockHandler.postDelayed(this, TPMS_CHECK_MS);
+        }
+    };
+
+    private final Runnable openCarPlay = new Runnable() {
+        @Override
+        public void run() {
+            caps.launchAllowlistedPackage(CapabilityPolicy.PKG_DIPLAY);
+        }
+    };
+
+    /** Phone picked for Android Auto; null lets Open Headunit use the last one. */
+    private String androidAutoPhone;
+    private AlertDialog phoneChooser;
+
+    private final Runnable openAndroidAuto = new Runnable() {
+        @Override
+        public void run() {
+            caps.launchAllowlistedPackage(CapabilityPolicy.PKG_OPEN_HEADUNIT);
+            if (androidAutoPhone != null) {
+                ProjectionSwitch.connectAndroidAuto(MainActivity.this, androidAutoPhone);
+            }
+        }
+    };
+
+    private final Runnable phoneCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (caps.refreshPhones() && resumed && !inPipMode) renderCurrentState();
+        }
+    };
+
+    private final BroadcastReceiver phoneReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            clockHandler.removeCallbacks(phoneCheck);
+            clockHandler.postDelayed(phoneCheck, PHONE_SETTLE_MS);
+        }
+    };
+
+    private NowPlaying nowPlaying;
+    private NetworkStatus network;
+    private PhoneCalls calls;
+    private View networkButton;
+    private String shownCall = "";
+    private BluetoothDevices devices;
+    private boolean searchOnResume;
+    private boolean visiting;
+    private long resumedAt;
+    private int tpmsVisits;
+    private boolean carMusicMode;
+    private long carMusicSince = -MUSIC_RETRY_MS;
+    private boolean phoneWasPlaying;
+    private long phonePlayingSince;
+    private boolean pausedHere;
+
+    private final Runnable endVisit = new Runnable() {
+        @Override public void run() {
+            startActivity(new Intent(MainActivity.this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        }
+    };
+
     private final Runnable musicCheck = new Runnable() {
         @Override
         public void run() {
@@ -112,8 +221,33 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         createStartMs = SystemClock.elapsedRealtime();
         super.onCreate(savedInstanceState);
 
-        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        prefs = getSharedPreferences(CapabilityPolicy.PREFS, MODE_PRIVATE);
         caps = new DeviceCapabilities(this);
+        tpmsReader = new TpmsLogReader(this, clockHandler, new TpmsLogReader.Listener() {
+            @Override public void onTpmsLine(String line) {
+                if (tpmsReadings.accept(line, SystemClock.elapsedRealtime())) refreshTpms();
+            }
+        });
+        nowPlaying = new NowPlaying(this, clockHandler, new NowPlaying.Listener() {
+            @Override public void onTrackChanged() {
+                keepBluetoothMusicPlaying();
+                if (showsMusic()) renderCurrentState();
+            }
+        });
+        network = new NetworkStatus(this, clockHandler, new NetworkStatus.Listener() {
+            @Override public void onNetworkChanged() { refreshNetwork(); }
+        });
+        calls = new PhoneCalls(this, new PhoneCalls.Listener() {
+            @Override public void onCallChanged() {
+                if (!callKey().equals(shownCall)) renderCurrentState();
+            }
+        });
+        devices = new BluetoothDevices(this, clockHandler, new BluetoothDevices.Listener() {
+            @Override public void onDevicesChanged() {
+                caps.refreshPhones();
+                if (state.currentScreen == LauncherState.Screen.BLUETOOTH) renderCurrentState();
+            }
+        });
         UiFactory.initFonts(this);
         loadPrefs();
         if (savedInstanceState != null) {
@@ -125,7 +259,15 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
         setupRootShell();
         renderCurrentState();
+        // Kept until onDestroy, so a call that starts behind another app is known on return.
+        calls.start();
         reportReadyOnce();
+    }
+
+    @Override
+    protected void onDestroy() {
+        calls.stop();
+        super.onDestroy();
     }
 
     @Override
@@ -140,16 +282,32 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        resumedAt = SystemClock.elapsedRealtime();
+        visiting = false;
+        clockHandler.removeCallbacks(endVisit);
         updateClockViews();
         scheduleNextMinuteTick();
         caps.watchPlayback(playbackCallback, clockHandler);
+        IntentFilter phoneEvents = new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
+        phoneEvents.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
+        phoneEvents.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
+        registerReceiver(phoneReceiver, phoneEvents);
+        network.start();
+        nowPlaying.start();
+        clockHandler.removeCallbacks(tpmsCheck);
+        if (caps.tpmsAppInstalled && tpmsReader.isPermitted()) clockHandler.post(tpmsCheck);
         if (firstResume) {
             // onCreate has just probed capabilities and rendered; do not build the UI twice.
             firstResume = false;
             return;
         }
         boolean capsChanged = caps.refresh();
-        if (!inPipMode && (capsChanged || renderedMusicActive != caps.isMusicActive())) {
+        if (searchOnResume) {
+            searchOnResume = false;
+            syncBluetooth();
+            searchDevices();
+        }
+        if (!inPipMode && (capsChanged || state.currentScreen == LauncherState.Screen.BLUETOOTH || renderedMusicActive != isPlaying())) {
             renderCurrentState();
         }
     }
@@ -171,14 +329,24 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     @Override
     protected void onStop() {
+        if (visiting) returnAfter(VISIT_MS);
         clockHandler.removeCallbacks(clockTick);
         super.onStop();
     }
 
     @Override
     protected void onPause() {
+        cancelPendingProjection();
         resumed = false;
+        if (visiting) returnAfter(VISIT_LIMIT_MS);
         caps.unwatchPlayback(playbackCallback);
+        unregisterReceiver(phoneReceiver);
+        devices.stop();
+        network.stop();
+        nowPlaying.stop();
+        clockHandler.removeCallbacks(phoneCheck);
+        clockHandler.removeCallbacks(tpmsCheck);
+        tpmsReader.stop();
         clockHandler.removeCallbacks(musicCheck);
         clockHandler.removeCallbacks(clockTick);
         super.onPause();
@@ -206,7 +374,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         LauncherState.Screen parent = state.parentScreen();
         if (parent != null) {
             navigate(parent);
-        } else {
+        } else if (!caps.isDefaultHome()) {
             super.onBackPressed();
         }
     }
@@ -271,6 +439,28 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         );
     }
 
+    private ScreenHost newHost(ThemePalette pal, ResponsiveMetrics rm) {
+        shownTpms = tpmsReadings.snapshot(SystemClock.elapsedRealtime(), caps.tpmsAppInstalled);
+        return new ScreenHost(this, state, caps, pal, rm, this, lastStartupMs, shownTpms, nowPlaying.track());
+    }
+
+    /** Updates only the tire card on Home, and only when what it shows has changed. */
+    private void refreshTpms() {
+        if (!resumed || inPipMode || contentSlot == null) return;
+        if (tpmsReadings.snapshot(SystemClock.elapsedRealtime(), caps.tpmsAppInstalled).sameAs(shownTpms)) return;
+        if (state.currentScreen == LauncherState.Screen.TPMS) {
+            renderCurrentState();
+            return;
+        }
+        View old = contentSlot.findViewWithTag(HomeScreen.TAG_TPMS_CARD);
+        if (old == null || old.isPressed()) return;
+        ViewGroup parent = (ViewGroup) old.getParent();
+        int index = parent.indexOfChild(old);
+        ViewGroup.LayoutParams lp = old.getLayoutParams();
+        parent.removeViewAt(index);
+        parent.addView(HomeScreen.buildTpmsStripCard(newHost(ThemePalette.of(state.theme), currentMetrics())), index, lp);
+    }
+
     private void renderCurrentState() {
         if (shellColumn == null) return;
         ThemePalette pal = ThemePalette.of(state.theme);
@@ -284,10 +474,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         scrimView.setBackground(scrim);
         wallpaperLoader.loadInto(this, wallpaperView, state.wallpaperId, rm.wallpaperMaxPx);
 
-        // Update system bar appearance (edge-to-edge wallpaper with safe insets)
-        int vis = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        // The header takes over from Android's status bar; swiping down from the top still shows it for a moment.
+        int vis = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
         if (!pal.dark) {
-            vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            vis |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         }
         rootFrame.setSystemUiVisibility(vis);
         getWindow().setNavigationBarColor(pal.dark ? 0xFF0C1011 : 0xFFE3EAE8);
@@ -296,10 +487,12 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         ScrollView oldScroll = renderedScreen == state.currentScreen ? findScroll(contentSlot) : null;
         final int restoreY = oldScroll != null ? oldScroll.getScrollY() : 0;
         renderedScreen = state.currentScreen;
-        renderedMusicActive = caps.isMusicActive();
+        syncBluetooth();
+        renderedMusicActive = isPlaying();
 
         shellColumn.removeAllViews();
         contentSlot = null;
+        networkButton = null;
         applyShellPadding();
 
         if (inPipMode) {
@@ -307,7 +500,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             return;
         }
 
-        ScreenHost host = new ScreenHost(this, state, caps, pal, rm, this, lastStartupMs);
+        ScreenHost host = newHost(pal, rm);
         String clockText = formatClock();
         String dateText = formatDateVi();
 
@@ -322,6 +515,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         shellColumn.addView(contentSlot, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        addCallPill(rm, pal);
 
         // 3. Bottom 3-pill Material 3 automotive dock (Trang chủ | Ứng dụng | Cài đặt)
         shellColumn.addView(UiFactory.vSpacer(this, rm.compactHeight ? 8 : 12));
@@ -393,7 +588,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         headerClockView = UiFactory.title(this, formatClock(), 18f, pal.textPrimary, true);
         headerSubtitleView = null;
         pip.addView(headerClockView);
-        pip.addView(UiFactory.body(this, "ScubyDrive PiP", 11f, pal.textSecondary));
+        pip.addView(UiFactory.body(this, "ScubyDrive", 11f, pal.textSecondary));
         shellColumn.addView(pip, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
     }
@@ -438,22 +633,10 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                 UiFactory.title(this, sub, rm.sp(20f), pal.dark ? 0xFFE6ECEB : pal.textSecondary, false));
         hdr.addView(headerSubtitleView, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        // Compact honest status pills on right (matching calm dark glass pills in 01-v6.jpg)
-        String benchTag = PlanConfig.IS_SYNTHETIC ? "Bench · Synthetic" : "Bench · Độc lập";
-        LinearLayout benchPill = UiFactory.dotStatusPill(this, benchTag, pal.primary,
-                pal.pillNeutralBg, pal.pillNeutralStroke, pal.textPrimary, rm.sp(15f),
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { navigate(LauncherState.Screen.SETTINGS); }
-                });
-        benchPill.setMinimumHeight(UiFactory.dp(this, 42));
-        hdr.addView(benchPill);
-
+        // Build/bench details live in Settings; the header only shows what helps the driver.
         if (rm.widthDp >= 640) {
-            hdr.addView(UiFactory.hSpacer(this, 10));
-            String btText = (rm.widthDp >= 960 ? "Bluetooth · " : "BT · ")
-                    + CapabilityPolicy.bluetoothStatusShort(
-                    caps.hasBluetoothFeature, caps.hasBluetoothSettingsIntent);
-            LinearLayout btPill = UiFactory.statusPill(this, btText, R.drawable.ic_bluetooth,
+            hdr.addView(UiFactory.hSpacer(this, 12));
+            LinearLayout btPill = UiFactory.statusPill(this, caps.bluetoothStatus(), R.drawable.ic_bluetooth,
                     pal.pillNeutralBg, pal.pillNeutralStroke, pal.textPrimary,
                     pal.primary, rm.sp(15f),
                     new View.OnClickListener() {
@@ -462,6 +645,22 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             btPill.setMinimumHeight(UiFactory.dp(this, 42));
             hdr.addView(btPill);
         }
+
+        LinearLayout wifi = new LinearLayout(this);
+        wifi.setGravity(Gravity.CENTER);
+        wifi.setBackground(UiFactory.rippleRoundRect(this, pal.pillNeutralBg, pal.pillNeutralStroke,
+                1f, 999f, pal.rippleColor));
+        wifi.setClickable(true);
+        wifi.setFocusable(true);
+        wifi.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { caps.launchWifiSettings(); }
+        });
+        wifi.addView(new SignalView(this, network, pal),
+                new LinearLayout.LayoutParams(UiFactory.dp(this, 24), UiFactory.dp(this, 24)));
+        hdr.addView(UiFactory.hSpacer(this, 10));
+        hdr.addView(wifi, new LinearLayout.LayoutParams(UiFactory.dp(this, 44), UiFactory.dp(this, 42)));
+        networkButton = wifi;
+        refreshNetwork();
         return hdr;
     }
 
@@ -535,7 +734,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             case PHONE:
                 return PhoneConnectScreen.buildPhone(host);
             case BLUETOOTH:
-                return PhoneConnectScreen.buildBluetooth(host);
+                return BluetoothScreen.build(host, devices, bluetoothActions);
             case PHONE_CONNECTION:
                 return PhoneConnectScreen.buildPhoneConnection(host);
             case CONNECTION_HELP:
@@ -561,15 +760,15 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             case APPS: return dateText;
             case SETTINGS: return "Cài đặt";
             case NAVIGATION: return "Dẫn đường";
-            case AUDIO_PLAYER: return "Trình phát nhạc";
-            case AUDIO_SOURCES: return "Thư viện & Nguồn nhạc";
-            case PHONE: return "Điện thoại Rảnh tay";
+            case AUDIO_PLAYER: return "Nghe nhạc";
+            case AUDIO_SOURCES: return "Chọn nơi nghe nhạc";
+            case PHONE: return "Điện thoại";
             case BLUETOOTH: return "Bluetooth";
             case PHONE_CONNECTION: return "Kết nối điện thoại";
             case CONNECTION_HELP: return "Trợ giúp kết nối";
-            case TPMS: return "Áp suất lốp · Chỉ đọc";
+            case TPMS: return "Áp suất lốp";
             case WALLPAPER_PICKER: return "Chọn hình nền";
-            case HOME_EDITOR: return "Chỉnh sửa màn hình chính";
+            case HOME_EDITOR: return "Sắp xếp Trang chủ";
             case APP_ORDER_EDITOR: return "Sắp xếp ứng dụng";
             default: return dateText;
         }
@@ -600,6 +799,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     private void applyScreenIntent(Intent intent) {
         if (intent == null) return;
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) state.currentScreen = LauncherState.Screen.HOME;
         String extra = intent.getStringExtra("screen");
         if (extra != null) {
             state.currentScreen = LauncherState.parseScreenExtra(extra);
@@ -737,7 +937,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     @Override public void requestPip() {
         if (!caps.isSystemPipSupported) {
-            caps.toast("PiP hệ thống không khả dụng trên thiết bị này.");
+            caps.toast("Xe này không thu nhỏ màn hình được.");
             return;
         }
         try {
@@ -746,36 +946,275 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                     .build();
             enterPictureInPictureMode(params);
         } catch (IllegalStateException | SecurityException ex) {
-            caps.toast("Hệ thống từ chối chế độ PiP.");
+            caps.toast("Chưa thu nhỏ được. Hãy thử lại.");
         }
     }
 
     @Override public void launchMaps() { caps.launchMaps(); }
-    @Override public void launchPreferredAudio() { caps.launchPreferredAudioApp(state.preferredAudioId); }
+    @Override public void launchVietmap() {
+        caps.launchOrExplain(CapabilityPolicy.PKG_VIETMAP, "Chưa cài đặt Vietmap Live.");
+    }
+    @Override public void launchYouTube() {
+        if (!caps.launchAllowlistedPackage(CapabilityPolicy.PKG_YOUTUBE_VANCED)) {
+            caps.launchOrExplain(CapabilityPolicy.PKG_YOUTUBE, "Chưa cài đặt YouTube.");
+        }
+    }
+    @Override public void launchStockLauncher() { caps.launchStockLauncher(); }
+    @Override public void launchPreferredAudio() {
+        if (!nowPlaying.open()) caps.launchPreferredAudioApp(state.preferredAudioId);
+    }
     @Override public void launchSpotify() {
-        caps.launchOrExplain(CapabilityPolicy.PKG_SPOTIFY, "Chưa cài đặt Spotify trên thiết bị này.");
+        caps.launchOrExplain(CapabilityPolicy.PKG_SPOTIFY, "Chưa cài đặt Spotify.");
     }
     @Override public void launchYouTubeMusic() {
-        caps.launchOrExplain(CapabilityPolicy.PKG_YOUTUBE_MUSIC, "Chưa cài đặt YouTube Music trên thiết bị này.");
+        caps.launchOrExplain(CapabilityPolicy.PKG_YOUTUBE_MUSIC, "Chưa cài đặt YouTube Music.");
     }
     @Override public void launchLocalMusic() { caps.launchMusicCategory(); }
     @Override public void launchAndroidAuto() {
-        caps.launchOrExplain(CapabilityPolicy.PKG_ANDROID_AUTO, "Chưa cài đặt Android Auto chính thức.");
+        cancelPendingProjection();
+        if (!caps.openHeadunitInstalled) {
+            caps.launchOrExplain(CapabilityPolicy.PKG_ANDROID_AUTO, "Chưa cài Android Auto.");
+            return;
+        }
+        caps.refreshPhones();
+        List<BluetoothPhones.Phone> phones = caps.androidPhones();
+        if (phones.size() > 1) {
+            chooseAndroidPhone(phones);
+        } else {
+            // A running session keeps its phone; only a fresh start needs to be told which one.
+            boolean fresh = phones.size() == 1 && !ProjectionSwitch.mayAndroidAutoBeRunning();
+            startAndroidAuto(fresh ? phones.get(0).address : null);
+        }
+    }
+
+    private void chooseAndroidPhone(List<BluetoothPhones.Phone> phones) {
+        ThemePalette pal = ThemePalette.of(state.theme);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        int pad = UiFactory.dp(this, 16);
+        list.setPadding(pad, pad, pad, pad);
+        list.setBackground(UiFactory.roundRect(this, pal.cardElevated, pal.cardStroke, 1f, 24f));
+        list.addView(UiFactory.title(this, "Chọn điện thoại", 22f, pal.textPrimary, true));
+        for (final BluetoothPhones.Phone phone : phones) {
+            list.addView(UiFactory.vSpacer(this, 10));
+            list.addView(UiFactory.pillButton(this, pal, currentMetrics(), phone.name, 0, true, 18f,
+                    new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            closePhoneChooser();
+                            startAndroidAuto(phone.address);
+                        }
+                    }));
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(list);
+        phoneChooser = new AlertDialog.Builder(this).setView(scroll).create();
+        if (phoneChooser.getWindow() != null) {
+            phoneChooser.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        phoneChooser.show();
+    }
+
+    private void closePhoneChooser() {
+        if (phoneChooser != null) phoneChooser.dismiss();
+        phoneChooser = null;
+    }
+
+    private void startAndroidAuto(String address) {
+        androidAutoPhone = address;
+        if (ProjectionSwitch.stopCarPlay()) {
+            caps.toast("Đang chuyển sang Android Auto…");
+            clockHandler.postDelayed(openAndroidAuto, PROJECTION_RELEASE_MS);
+        } else {
+            if (caps.diplayInstalled && !ProjectionSwitch.canSeeCarPlay()) {
+                caps.toast("Nếu CarPlay đang chạy, hãy ngắt CarPlay trước.");
+            }
+            openAndroidAuto.run();
+        }
+    }
+    @Override public void launchCarPlay() {
+        cancelPendingProjection();
+        if (!caps.diplayInstalled) {
+            caps.toast("Chưa cài CarPlay.");
+        } else if (ProjectionSwitch.showCarPlay()) {
+            return;
+        } else if (!caps.openHeadunitInstalled || !ProjectionSwitch.mayAndroidAutoBeRunning()) {
+            openCarPlay.run();
+        } else {
+            ProjectionSwitch.stopAndroidAuto(this);
+            caps.toast("Đang mở CarPlay…");
+            clockHandler.postDelayed(openCarPlay, PROJECTION_RELEASE_MS);
+        }
+    }
+
+    private void cancelPendingProjection() {
+        closePhoneChooser();
+        clockHandler.removeCallbacks(openCarPlay);
+        clockHandler.removeCallbacks(openAndroidAuto);
+    }
+    @Override public void openTpms() {
+        if (!caps.launchAllowlistedPackage(CapabilityPolicy.PKG_TPMS)) navigate(LauncherState.Screen.TPMS);
     }
     @Override public void launchDialer() { caps.launchDialer(); }
     @Override public void launchBluetoothSettings() { caps.launchBluetoothSettings(); }
     @Override public void sendMediaKey(int keyCode) {
-        caps.sendMediaKey(keyCode);
+        boolean play = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !isPlaying();
+        pausedHere = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !play;
+        // The car's Bluetooth music screen starts the phone's music by itself.
+        boolean phoneMusic = nowPlaying.track() != null ? nowPlaying.isBluetooth() : caps.isPhoneConnected();
+        if (play && phoneMusic && enterCarMusicMode()) return;
+        if (!nowPlaying.sendKey(keyCode)) caps.sendMediaKey(keyCode);
         // Playback changes arrive through playbackCallback; this only covers players that report late.
         clockHandler.removeCallbacks(musicCheck);
         clockHandler.postDelayed(musicCheck, 1000L);
     }
 
     private void refreshMusicState() {
-        if (resumed && !inPipMode && renderedMusicActive != caps.isMusicActive()
-                && (state.currentScreen == LauncherState.Screen.HOME
-                || state.currentScreen == LauncherState.Screen.AUDIO_PLAYER)) {
-            renderCurrentState();
+        if (showsMusic() && renderedMusicActive != isPlaying()) renderCurrentState();
+    }
+
+    private boolean showsMusic() {
+        return resumed && !inPipMode && (state.currentScreen == LauncherState.Screen.HOME
+                || state.currentScreen == LauncherState.Screen.AUDIO_PLAYER);
+    }
+
+    private boolean isPlaying() {
+        NowPlaying.Track track = nowPlaying.track();
+        return track != null ? track.playing : caps.isMusicActive();
+    }
+
+    private void refreshNetwork() {
+        if (networkButton == null) return;
+        networkButton.setContentDescription(network.label());
+        ((ViewGroup) networkButton).getChildAt(0).invalidate();
+    }
+
+    /** A row above the dock; the screen above it shrinks and scrolls, so nothing is covered. */
+    private void addCallPill(ResponsiveMetrics rm, ThemePalette pal) {
+        shownCall = callKey();
+        if (calls.state() == PhoneCalls.State.IDLE) return;
+        shellColumn.addView(UiFactory.vSpacer(this, 8));
+        shellColumn.addView(CallPill.build(this, pal, rm, calls, caps.onlyPhoneName(),
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) { calls.answer(); }
+                },
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        if (!calls.hangUp()) caps.toast("Chưa tắt được. Hãy bấm trên điện thoại.");
+                    }
+                }), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+
+    private String callKey() {
+        return calls.state() + calls.number;
+    }
+
+    /** Shows another app just long enough for it to start its work, then returns here. */
+    private void visit(boolean opened) {
+        visiting = opened;
+    }
+
+    private void returnAfter(long delayMs) {
+        clockHandler.removeCallbacks(endVisit);
+        clockHandler.postDelayed(endVisit, delayMs);
+    }
+
+    /**
+     * The head unit checks every 3 s and pauses phone music unless it is in Bluetooth mode, which only its own
+     * music screen turns on. Another player ends that mode, and an early cut shows that it was lost.
+     */
+    private void keepBluetoothMusicPlaying() {
+        NowPlaying.Track track = nowPlaying.track();
+        boolean playing = track != null && track.playing;
+        boolean phonePlaying = playing && nowPlaying.isBluetooth();
+        long now = SystemClock.elapsedRealtime();
+        if (playing && !phonePlaying) carMusicMode = false;
+        if (resumed && phonePlaying && !phoneWasPlaying) {
+            phonePlayingSince = now;
+            if (!carMusicMode) enterCarMusicMode();
+        } else if (resumed && !phonePlaying && phoneWasPlaying && !pausedHere
+                && now - phonePlayingSince < MUSIC_CUT_MS && now - carMusicSince > MUSIC_RETRY_MS) {
+            enterCarMusicMode();
+        }
+        if (phonePlaying) pausedHere = false;
+        phoneWasPlaying = phonePlaying;
+    }
+
+    private boolean enterCarMusicMode() {
+        if (!caps.openCarBluetoothMusic()) return false;
+        carMusicMode = true;
+        carMusicSince = SystemClock.elapsedRealtime();
+        visit(true);
+        return true;
+    }
+
+    /** The tire app reports only after its screen was opened once, so open it when no value arrives. */
+    private void wakeTpmsIfSilent() {
+        long now = SystemClock.elapsedRealtime();
+        if (tpmsReadings.snapshot(now, true).available) {
+            tpmsVisits = 0;
+            return;
+        }
+        if (visiting || tpmsVisits >= MAX_TPMS_VISITS || now - resumedAt < TPMS_SILENCE_MS
+                || state.currentScreen != LauncherState.Screen.HOME
+                || (phoneChooser != null && phoneChooser.isShowing())
+                || calls.state() != PhoneCalls.State.IDLE) return;
+        tpmsVisits++;
+        visit(caps.launchAllowlistedPackage(CapabilityPolicy.PKG_TPMS));
+    }
+
+    private void syncBluetooth() {
+        if (resumed && !inPipMode && state.currentScreen == LauncherState.Screen.BLUETOOTH) devices.start();
+        else devices.stop();
+    }
+
+    private void searchDevices() {
+        if (devices.isSearching()) {
+            devices.stopSearch();
+        } else if (!devices.maySearch()) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_SEARCH);
+        } else if (!devices.search()) {
+            caps.toast("Chưa tìm được. Hãy tắt Bluetooth rồi bật lại.");
         }
     }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode != REQUEST_SEARCH) return;
+        if (devices.maySearch()) searchOnResume = true;
+        else caps.toast("Cần bấm Cho phép để tìm thiết bị ở gần.");
+    }
+
+    private void confirmForget(final BluetoothDevices.Item item) {
+        new AlertDialog.Builder(this)
+                .setTitle("Xóa " + item.name + "?")
+                .setMessage("Muốn dùng lại, bạn cần thêm thiết bị này từ đầu.")
+                .setNegativeButton("Giữ lại", null)
+                .setPositiveButton("Xóa", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface dialog, int which) {
+                        if (!devices.forget(item.address)) {
+                            caps.toast("Chưa xóa được. Hãy thử trong Cài đặt Bluetooth của xe.");
+                        }
+                    }
+                }).show();
+    }
+
+    private final BluetoothScreen.Actions bluetoothActions = new BluetoothScreen.Actions() {
+        @Override public void turnOn() {
+            if (!devices.turnOn()) caps.launchBluetoothSettings();
+        }
+
+        @Override public void search() { searchDevices(); }
+
+        @Override public void add(BluetoothDevices.Item item) {
+            if (!devices.pair(item.address)) caps.toast("Chưa thêm được. Hãy chọn tên xe trên điện thoại.");
+        }
+
+        @Override public void connect(BluetoothDevices.Item item) {
+            caps.toast(devices.connect(item.address) ? "Đang kết nối " + item.name + "…"
+                    : "Hãy mở Bluetooth trên " + item.name + " và chọn tên xe.");
+        }
+
+        @Override public void forget(BluetoothDevices.Item item) { confirmForget(item); }
+    };
 }

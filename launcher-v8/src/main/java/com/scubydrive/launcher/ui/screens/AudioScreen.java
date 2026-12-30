@@ -4,7 +4,9 @@ import android.content.Context;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.text.TextUtils;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.ScrollView;
 
 import com.scubydrive.launcher.R;
@@ -35,7 +37,8 @@ public final class AudioScreen {
         int artPad = UiFactory.dp(ctx, 22);
         artCard.setPadding(artPad, artPad, artPad, artPad);
         artCard.setGravity(Gravity.CENTER);
-        AudioArtView artView = new AudioArtView(ctx, pal.dark, 22f);
+        View artView = host.track != null && host.track.cover != null
+                ? UiFactory.coverImage(ctx, host.track.cover, 22f) : new AudioArtView(ctx, pal.dark, 22f);
         artCard.addView(artView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 rm.twoPane ? LinearLayout.LayoutParams.MATCH_PARENT : UiFactory.dp(ctx, 180)));
@@ -57,8 +60,8 @@ public final class AudioScreen {
         LinearLayout topRow = new LinearLayout(ctx);
         topRow.setOrientation(LinearLayout.HORIZONTAL);
         topRow.setGravity(Gravity.CENTER_VERTICAL);
-        boolean active = host.caps.isMusicActive();
-        topRow.addView(UiFactory.title(ctx, active ? "Âm thanh đang phát" : "Chưa có phiên phát",
+        boolean active = host.isPlaying();
+        topRow.addView(UiFactory.title(ctx, active ? "Đang phát" : "Chưa phát nhạc",
                 rm.sp(15.5f), active ? pal.primary : pal.textSecondary, true));
         topRow.addView(UiFactory.hSpacer(ctx, 10));
         // The large title below repeats the source, so narrow displays drop the pill.
@@ -75,12 +78,15 @@ public final class AudioScreen {
         View topFlex = new View(ctx);
         right.addView(topFlex, new LinearLayout.LayoutParams(1, 0, 0.8f));
 
-        right.addView(UiFactory.title(ctx, HomeScreen.audioSourceLabel(host.state.preferredAudioId),
-                rm.sp(38f), pal.textPrimary, true));
+        TextView song = UiFactory.title(ctx, host.track != null ? host.track.title
+                : HomeScreen.audioSourceLabel(host.state.preferredAudioId), rm.sp(host.track != null ? 30f : 38f), pal.textPrimary, true);
+        song.setMaxLines(2);
+        song.setEllipsize(TextUtils.TruncateAt.END);
+        right.addView(song);
         right.addView(UiFactory.vSpacer(ctx, 8));
         right.addView(UiFactory.body(ctx,
-                active ? "Đang gửi tín hiệu âm thanh qua hệ thống Android."
-                       : "Không hiển thị bài hát giả. Mở ứng dụng nhạc chính thức để bắt đầu phát.",
+                host.track != null ? host.track.artist
+                        : active ? "Đang có nhạc" : "Bấm Mở ứng dụng để chọn bài hát.",
                 rm.sp(16f), pal.textSecondary));
 
         right.addView(UiFactory.vSpacer(ctx, rm.compactHeight ? 10 : 26));
@@ -97,6 +103,7 @@ public final class AudioScreen {
         transport.addView(circleTransportBtn(host, R.drawable.ic_next, 68, false, KeyEvent.KEYCODE_MEDIA_NEXT, "Bài tiếp"));
         right.addView(transport);
 
+        right.addView(UiFactory.vSpacer(ctx, 12));
         View botFlex = new View(ctx);
         right.addView(botFlex, new LinearLayout.LayoutParams(1, 0, 1f));
 
@@ -109,7 +116,7 @@ public final class AudioScreen {
         footer.addView(UiFactory.icon(ctx, R.drawable.ic_headphones, 20, pal.primary));
         footer.addView(UiFactory.hSpacer(ctx, 12));
         footer.addView(UiFactory.body(ctx,
-                "Ưu tiên âm thanh · Bảo toàn giới hạn chặn video khi lái xe",
+                "Muốn chọn bài khác?",
                 rm.sp(13.5f), pal.textSecondary),
                 UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         footer.addView(UiFactory.pillButton(ctx, pal, rm, "Mở ứng dụng", R.drawable.ic_external, false,
@@ -136,7 +143,7 @@ public final class AudioScreen {
         LinearLayout row1 = new LinearLayout(ctx);
         row1.setOrientation(rm.twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         View spotify = sourceCard(host, "Spotify",
-                host.caps.spotifyInstalled ? "Đã cài đặt · Ứng dụng nghe nhạc" : "Chưa cài đặt trên thiết bị",
+                host.caps.spotifyInstalled ? "Nghe nhạc" : "Chưa cài đặt",
                 "Mở Spotify", R.drawable.ic_graphic_eq, pal.dark ? 0xFF1DB954 : 0xFF14853C,
                 "spotify".equals(host.state.preferredAudioId),
                 new View.OnClickListener() {
@@ -147,7 +154,7 @@ public final class AudioScreen {
                     }
                 });
         View ytMusic = sourceCard(host, "YouTube Music",
-                host.caps.youtubeMusicInstalled ? "Đã cài · Đường âm thanh chính thức" : "Chưa cài đặt trên thiết bị",
+                host.caps.youtubeMusicInstalled ? "Nghe nhạc" : "Chưa cài đặt",
                 "Mở YouTube Music", R.drawable.ic_play_circle, 0xFFE53935,
                 "youtube_music".equals(host.state.preferredAudioId),
                 new View.OnClickListener() {
@@ -162,14 +169,14 @@ public final class AudioScreen {
         LinearLayout row2 = new LinearLayout(ctx);
         row2.setOrientation(rm.twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         View bt = sourceCard(host, "Bluetooth",
-                host.caps.hasBluetoothFeature ? "Mở cài đặt Bluetooth hệ thống" : "Thiết bị không có Bluetooth",
+                host.caps.hasBluetoothFeature ? "Nghe nhạc từ điện thoại" : "Xe không có Bluetooth",
                 "Mở Bluetooth", R.drawable.ic_bluetooth, pal.primary, false,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.BLUETOOTH); }
                 });
-        View local = sourceCard(host, "Nhạc cục bộ",
-                host.caps.hasMusicCategoryIntent ? "Mở trình phát nhạc trên máy / USB" : "Chưa có trình phát nhạc cục bộ",
-                "Mở nhạc cục bộ", R.drawable.ic_usb, pal.audioIconTint,
+        View local = sourceCard(host, "Nhạc trong máy",
+                host.caps.hasMusicCategoryIntent ? "Nhạc trong máy hoặc USB" : "Chưa có ứng dụng nghe nhạc",
+                "Mở nhạc trong máy", R.drawable.ic_usb, pal.audioIconTint,
                 "local_audio".equals(host.state.preferredAudioId),
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
@@ -209,10 +216,10 @@ public final class AudioScreen {
         bottomBar.addView(UiFactory.hSpacer(ctx, 14));
         LinearLayout info = new LinearLayout(ctx);
         info.setOrientation(LinearLayout.VERTICAL);
-        info.addView(UiFactory.title(ctx, "Điều khiển phát nhạc chuẩn Android", rm.sp(17f), pal.textPrimary, true));
-        info.addView(UiFactory.body(ctx, "Không vượt giới hạn tài khoản hoặc bật video khi đang lái xe.", rm.sp(13f), pal.textSecondary));
+        info.addView(UiFactory.title(ctx, "Đang nghe gì?", rm.sp(17f), pal.textPrimary, true));
+        info.addView(UiFactory.body(ctx, "Xem bài đang phát, chuyển bài hoặc tạm dừng.", rm.sp(13f), pal.textSecondary));
         bottomBar.addView(info, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        bottomBar.addView(UiFactory.pillButton(ctx, pal, rm, "Mở Trình phát nhạc", 0, false,
+        bottomBar.addView(UiFactory.pillButton(ctx, pal, rm, "Xem bài đang phát", 0, false,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.AUDIO_PLAYER); }
                 }));

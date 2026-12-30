@@ -45,11 +45,11 @@ public final class NavigationScreen {
         int inset = UiFactory.dp(ctx, 20);
         LinearLayout topBadges = new LinearLayout(ctx);
         topBadges.setOrientation(LinearLayout.VERTICAL);
-        topBadges.addView(UiFactory.statusPill(ctx, "Ưu tiên camera gốc OEM", R.drawable.ic_info,
+        topBadges.addView(UiFactory.statusPill(ctx, "Camera lùi vẫn hoạt động", R.drawable.ic_info,
                 pal.dark ? 0xD91A2224 : 0xEBFFFFFF, pal.cardStroke,
                 pal.textPrimary, pal.primary, rm.sp(13f), null), wrapContent());
         topBadges.addView(UiFactory.vSpacer(ctx, 8));
-        topBadges.addView(UiFactory.statusPill(ctx, "Sơ đồ minh họa · Không phải GPS thật", 0,
+        topBadges.addView(UiFactory.statusPill(ctx, "Hình minh họa", 0,
                 pal.dark ? 0xCC161B1D : 0xE6FFFFFF, pal.cardStroke,
                 pal.textSecondary, pal.textSecondary, rm.sp(12.5f), null), wrapContent());
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
@@ -66,8 +66,8 @@ public final class NavigationScreen {
         titleCol.addView(UiFactory.title(ctx, "Bản đồ & Dẫn đường", rm.sp(25f), pal.textPrimary, true));
         titleCol.addView(UiFactory.vSpacer(ctx, 4));
         String mapStatus = host.caps.mapsInstalled
-                ? "Đã cài đặt Google Maps chính thức"
-                : (host.caps.hasGeoIntent ? "Có ứng dụng xử lý intent geo:" : "Chưa phát hiện ứng dụng bản đồ");
+                ? "Google Maps"
+                : (host.caps.hasGeoIntent ? "Có ứng dụng bản đồ" : "Chưa cài ứng dụng bản đồ");
         titleCol.addView(UiFactory.body(ctx, mapStatus, rm.sp(14f), pal.textSecondary));
         botRow.addView(titleCol, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         botRow.addView(UiFactory.pillButton(ctx, pal, rm, "Mở bản đồ", R.drawable.ic_nav, true,
@@ -103,7 +103,7 @@ public final class NavigationScreen {
         pipHdr.addView(UiFactory.hSpacer(ctx, 12));
         LinearLayout pipCol = new LinearLayout(ctx);
         pipCol.setOrientation(LinearLayout.VERTICAL);
-        pipCol.addView(UiFactory.title(ctx, "PiP hệ thống", rm.sp(19f), pal.textPrimary, true));
+        pipCol.addView(UiFactory.title(ctx, "Thu nhỏ màn hình", rm.sp(19f), pal.textPrimary, true));
         pipCol.addView(UiFactory.vSpacer(ctx, 3));
         String pipLabel = CapabilityPolicy.pipStatusLabel(Build.VERSION.SDK_INT, host.caps.hasPipFeature);
         pipCol.addView(UiFactory.body(ctx, pipLabel, rm.sp(13.5f),
@@ -112,16 +112,16 @@ public final class NavigationScreen {
         pipCard.addView(pipHdr);
         pipCard.addView(UiFactory.vSpacer(ctx, 14));
         pipCard.addView(UiFactory.body(ctx,
-                "Chỉ kích hoạt API PiP công khai của Android khi thiết bị hỗ trợ. Không dùng cửa sổ nổi overlay.",
+                "Thu ScubyDrive thành ô nhỏ ở góc, để vừa xem giờ vừa dùng ứng dụng khác.",
                 rm.sp(13.5f), pal.textSecondary));
         pipCard.addView(UiFactory.vSpacer(ctx, 16));
         if (host.caps.isSystemPipSupported) {
-            pipCard.addView(UiFactory.pillButton(ctx, pal, rm, "Thu nhỏ cửa sổ (PiP)", R.drawable.ic_pip, false,
+            pipCard.addView(UiFactory.pillButton(ctx, pal, rm, "Thu nhỏ", R.drawable.ic_pip, false,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.requestPip(); }
                     }));
         } else {
-            pipCard.addView(UiFactory.statusPill(ctx, "PiP chưa khả dụng trên thiết bị này", 0,
+            pipCard.addView(UiFactory.statusPill(ctx, "Xe này không có tính năng này", 0,
                     pal.amberBg, pal.amberStroke, pal.amberText, pal.amberText, rm.sp(13f), null));
         }
         panel.addView(pipCard);
@@ -130,10 +130,10 @@ public final class NavigationScreen {
 
         LinearLayout safeCard = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
         safeCard.setPadding(pad, pad, pad, pad);
-        safeCard.addView(UiFactory.title(ctx, "Nguyên tắc an toàn", rm.sp(18f), pal.textPrimary, true));
+        safeCard.addView(UiFactory.title(ctx, "Lái xe an toàn", rm.sp(18f), pal.textPrimary, true));
         safeCard.addView(UiFactory.vSpacer(ctx, 8));
         safeCard.addView(UiFactory.body(ctx,
-                "• Không can thiệp camera 360 hoặc màn hình xi-nhan OEM.\n• Không thay thế ứng dụng bản đồ gốc.\n• Chỉ khởi chạy qua intent công khai chuẩn Android.",
+                "• Đặt điểm đến trước khi chạy.\n• Chỉ chạm màn hình khi xe đã đỗ.",
                 rm.sp(13.5f), pal.textSecondary));
         panel.addView(safeCard);
 

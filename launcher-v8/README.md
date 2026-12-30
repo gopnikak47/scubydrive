@@ -1,6 +1,6 @@
 # ScubyDrive V8 Native Bench (`0.8.0-bench`)
 
-Pure native Android Views automotive launcher rebuild inspired by the owner-supplied ScubyDrive V6 visual reference (`docs/screens/`). Zero `WebView`, zero third-party runtime dependencies, zero declared permissions, zero `.so` native libraries.
+Pure native Android Views automotive launcher rebuild inspired by the owner-supplied ScubyDrive V6 visual reference (`docs/screens/`). Zero `WebView`, zero third-party runtime dependencies, seven declared permissions (listed below), zero `.so` native libraries.
 
 **Standalone isolated bench APK — NOT a default vehicle launcher.** Do not install on a vehicle-connected AHU without manufacturer/installer approval. See [SKILL.md](../SKILL.md) and [docs/ANTIGRAVITY-HANDOFF.md](../docs/ANTIGRAVITY-HANDOFF.md).
 
@@ -19,7 +19,7 @@ V8 requires Android 9 (API 28) or newer; `configure_launcher_v8.py` raises the p
 ### Key Modules
 
 - `model/LauncherState.java` — pure Java screen routing, presets, theme, font scale, wallpaper, and app ordering state.
-- `model/CapabilityPolicy.java` — strict official package allowlist (`Maps`, `YouTube Music`, `Spotify`, `Android Auto`) and truthful unavailable states for PiP, Bluetooth HFP, CarPlay, and TPMS.
+- `model/CapabilityPolicy.java` — strict official package allowlist (`Maps`, `Vietmap Live`, `YouTube Music`, `YouTube` for use while parked, `Spotify`, `Android Auto`, Open Headunit, DiPlay, TPMS) and truthful unavailable states for PiP, Bluetooth HFP, CarPlay, and TPMS.
 - `model/ResponsiveMetrics.java` — dp-based multi-resolution grid, typography, touch-target (`>= 48dp`), and RAM-tier wallpaper downsampling (`lite` ≤ 800px, `balanced` ≤ 1280px, `standard` ≤ 1600px).
 - `platform/DeviceCapabilities.java` — read-only public Android API probes (`PackageManager`, `AudioManager` media keys, `ACTION_DIAL`, `ACTION_BLUETOOTH_SETTINGS`, `CATEGORY_APP_MUSIC`).
 - `ui/` — Material 3 automotive palette (`ThemePalette`), reusable widgets (`UiFactory`), original `Canvas` schematic map (`MapSchematicView`) and audio art (`AudioArtView`), async RGB_565 wallpaper loader (`WallpaperLoader`).
@@ -50,13 +50,19 @@ javac -d /tmp/v8-core-test launcher-v8/src/main/java/com/scubydrive/launcher/mod
 java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
 ```
 
+## In-car test
+
+A build from this source ran on a real Android 9, 1024 × 600 head unit on 30 December 2026. Results and remaining gaps: [README.en.md](../README.en.md#tested-in-a-real-car). The APK in `apk/` is older and was not the build tested.
+
 ## Safety & Limitations
 
-- Zero `uses-permission` declarations; zero `HOME` category, `BOOT_COMPLETED`, `receiver`, `service`, `provider`, or overlay windows.
-- No CAN/LIN/MCU/ECU/OBD/Vehicle HAL/OEM camera/private API access.
-- TPMS shows `—` / `Chưa có dữ liệu` (no public verified source).
-- Apple CarPlay shows `Chưa hỗ trợ · Cần OEM`.
+- Seven `uses-permission` entries and no `INTERNET`. `BLUETOOTH`, `BLUETOOTH_ADMIN` and `ACCESS_FINE_LOCATION` serve the Bluetooth device list: Android shows nearby devices only with location permission, and the position itself is never read. `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` draw the signal icon. `ANSWER_PHONE_CALLS` lets the call bar answer and hang up; contacts are never read. `READ_LOGS` is denied until the owner runs `adb shell pm grant com.scubydrive.launcher android.permission.READ_LOGS`. `READ_LOGS` is used only to follow the TPMS app's `TpmsDataSrcUsb` tag while the launcher is on screen. Offers a `HOME` filter so the owner can choose it as the Home app; it never sets itself as default. Zero `BOOT_COMPLETED`, `receiver`, `provider`, or overlay windows.
+- Two `service` entries, both off until the owner allows them. `CallBox`, an accessibility service, receives events only from the head unit's app `com.ts.MainUI` and works only during a call. It taps the caller row, which shrinks the unit's call box to a small button, drags that button to the empty middle of the top edge, and draws ScubyDrive's own views over it. To stay off the camera and out of CarPlay, Android Auto and ScubyDrive it reads the package name and size of open windows, not their content. It never answers or hangs up without a tap. `ProjectionSwitch`, a notification listener, is allowed with `adb shell cmd notification allow_listener com.scubydrive.launcher/com.scubydrive.launcher.platform.ProjectionSwitch`. It reads notifications only when the user opens CarPlay or Android Auto: to press the disconnect button or reopen the picture from DiPlay's own notification, and to see whether Open Headunit is running. Open Headunit is ended and connected through its public `ACTION_EXIT` and `ACTION_CONNECT`.
+- No CAN/LIN/MCU/ECU/OBD/Vehicle HAL/OEM camera access. Hidden Android Bluetooth methods are called by reflection for the device list (`BluetoothDevice.isConnected()` and `removeBond()`, `connect()` and `disconnect()` on the head-unit profiles) and to read the caller number.
+- TPMS shows values only from fresh, checksum-valid frames logged by `com.syt.tmps`; otherwise `—`, an invitation to open it or `Chưa có dữ liệu`.
+- CarPlay and Android Auto run in DiPlay and Open Headunit, one at a time; opening one from ScubyDrive ends the other first.
 - Bluetooth HFP background reliability is unverified; launcher links to system Bluetooth settings and `ACTION_DIAL`.
+- Two apps are opened briefly and left again: the TPMS app when no value arrives, at most twice in a row, and the head unit's `com.ts.bt.BtMusicActivity` when Bluetooth music starts, because that unit pauses Bluetooth music outside its own Bluetooth mode. Neither app is modified. The music fix comes from reading the unit's app and is not yet confirmed in the car.
 - System PiP invokes `enterPictureInPictureMode()` only on API 26+ with `FEATURE_PICTURE_IN_PICTURE`; otherwise displays an unavailable state (never simulates PiP with an overlay).
-- No fabricated paired devices, songs, album art, or Google Maps imagery.
+- No fabricated paired devices, songs, album art (only what the active player reports), or Google Maps imagery.
 - Development demo signing certificate is ephemeral and not for production release.

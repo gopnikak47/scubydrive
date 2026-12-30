@@ -78,6 +78,11 @@ public final class ResponsiveMetrics {
                 pad, gap, radius, dockH, textScale, maxWallPx, compactHeight);
     }
 
+    /** Extra type scale for text-only screens on tall displays, where default sizes leave cards mostly empty. */
+    public float roomyScale() {
+        return twoPane && heightDp >= 680 ? 1.55f : 1f;
+    }
+
     public static int computeSampleSize(int srcW, int srcH, int reqMaxPx) {
         int sample = 1;
         int largest = Math.max(srcW, srcH);

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ScubyDrive Bench</string>
+    <string name="app_name">ScubyDrive</string>
+    <string name="call_box_title">Khung gọi của ScubyDrive</string>
+    <string name="call_box_description">Hiện khung gọi của ScubyDrive thay cho khung gọi của xe. Không tự nghe hay tắt máy.</string>
 </resources>
