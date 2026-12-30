@@ -9,7 +9,7 @@
 
 ![ScubyDrive V8 home screen on Android 10](docs/screenshots/v8-emulator/01-home-nav.png)
 
-*Actual Android 10 emulator capture, 2000 × 1200 px, from the V8 build before the 30 December 2026 fixes. The newer APK has not been rerun on an emulator. The map is an illustration, not live navigation.*
+*Actual Android 10 emulator capture, 2000 × 1200 px, from an older V8 build. The current source **has been tested in a real car**, see [Tested in a real car](#tested-in-a-real-car). The map is an illustration, not live navigation.*
 
 ## What is ScubyDrive?
 
@@ -37,7 +37,7 @@ V8 is rebuilt with Java and native Android Views, without WebView or third-party
 | Picture-in-picture (PiP) | Calls the Android system PiP API when supported, rather than simulating an overlay |
 | Tire pressure (TPMS) | Opens the installed TPMS app (`com.syt.tmps`). If the owner grants `READ_LOGS` over adb, Home shows four wheel pressures read from that app's log |
 
-The interface prioritizes legibility, straightforward actions and generous touch targets. Short displays can scroll instead of clipping controls. Driving-mode enforcement and physical hardware compatibility have not been verified.
+The interface prioritizes legibility, straightforward actions and generous touch targets. Short displays can scroll instead of clipping controls. Tested on one in-car head unit; driving-mode enforcement and compatibility with other hardware have not been verified.
 
 ## From device to APK
 
@@ -68,7 +68,7 @@ Scanning and planning do not assume a vehicle make, head-unit brand or fixed scr
 | Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
 | SDK | min 28 (Android 9), target 29, compile 34 |
 | Size | 749,133 bytes (~732 KiB) |
-| Declared permissions / native libraries | 1 (`READ_LOGS`) / 0 |
+| Declared permissions / native libraries | 0 / 0 |
 | APK signing | V3 development demo signature, not for production |
 
 SHA-256:
@@ -104,13 +104,33 @@ The APK and verification reports are written to `launcher-v8/build/`. See the [V
 
 ## Verification and development status
 
+### Tested in a real car
+
+On 30 December 2026, a build from this source was installed and run on the project owner's Android head unit: Android 9, 1024 × 600.
+
+| Item | Result in the car |
+| --- | --- |
+| Install, launch, selection as the Home app | Passed, no crash recorded |
+| Home, Apps and Settings at 1024 × 600 | Displayed correctly |
+| Four tire pressures on Home | Matched the TPMS app |
+| Wireless CarPlay with an iPhone (through DiPlay) | Connected, with occasional stutter |
+| Switching CarPlay ↔ Android Auto | Passed both ways: one ends, then the other opens |
+
+Tested only on a 1024 × 600 emulator: the CarPlay and Android Auto buttons that open directly from Home and Apps.
+
+Not tested yet: Android Auto with a real phone, powering off and booting back into ScubyDrive, reverse camera and turn signals during projection, hands-free calls, and use while driving.
+
+The APK committed here is an older build without these features. To use the tested version, build it from source.
+
+### Automated checks
+
 - The 30 December 2026 update raises the baseline to Android 9, addresses clipping on short displays, improves UI lifecycle behavior and follows audio playback state.
 - The [verification report](launcher-v8/verification/BUILD.md) records 47 passing Python tests, two Node suites and two Java suites, plus Robolectric layout checks on API 28, 29 and 36, including 800 × 480 and 1024 × 600.
 - [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52659058326) succeeded for the V8 merge, running tests and building synthetic API 28 and 29 profiles.
 - The committed APK's SHA-256 and byte size match the report. Signing and manifest evidence lives in [verification/](launcher-v8/verification/).
-- The screenshot above is from an earlier V8 build; the current APK **has not been rerun on an emulator or tested on a physical AHU**. Older software-emulator app-start timings are not vehicle Android boot times.
+- Older software-emulator app-start timings are not vehicle Android boot times.
 
-Next: rerun the current V8 UI on several emulator sizes, test on isolated Android hardware and collect compatibility evidence before considering a real vehicle deployment.
+Next: finish the remaining in-car checks while parked, test more screen sizes and refresh the committed APK.
 
 ## Previous versions
 

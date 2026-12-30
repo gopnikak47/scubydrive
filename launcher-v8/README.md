@@ -50,6 +50,10 @@ javac -d /tmp/v8-core-test launcher-v8/src/main/java/com/scubydrive/launcher/mod
 java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
 ```
 
+## In-car test
+
+A build from this source ran on a real Android 9, 1024 × 600 head unit on 30 December 2026. Results and remaining gaps: [README.en.md](../README.en.md#tested-in-a-real-car). The APK in `apk/` is older and was not the build tested.
+
 ## Safety & Limitations
 
 - One `uses-permission`: `READ_LOGS`, denied until the owner runs `adb shell pm grant com.scubydrive.launcher android.permission.READ_LOGS`. It is used only to follow the TPMS app's `TpmsDataSrcUsb` tag while the launcher is on screen. Offers a `HOME` filter so the owner can choose it as the Home app; it never sets itself as default. Zero `BOOT_COMPLETED`, `receiver`, `provider`, or overlay windows.

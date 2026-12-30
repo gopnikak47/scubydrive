@@ -9,7 +9,7 @@ Tiếng Việt · [English](README.en.md)
 
 ![ScubyDrive V8, màn hình chính trên Android 10](docs/screenshots/v8-emulator/01-home-nav.png)
 
-*Ảnh chụp trực tiếp từ Android 10 Emulator, 2000 × 1200 px, của bản V8 trước lần sửa lỗi ngày 30/12/2026. Bản APK mới hơn chưa được chạy lại trên emulator. Bản đồ trên ảnh là hình minh họa, không phải dẫn đường trực tiếp.*
+*Ảnh chụp trực tiếp từ Android 10 Emulator, 2000 × 1200 px, của một bản V8 cũ hơn. Mã nguồn hiện tại **đã thử trên xe thật**, xem [Đã thử trên xe thật](#đã-thử-trên-xe-thật). Bản đồ trên ảnh là hình minh họa, không phải dẫn đường trực tiếp.*
 
 ## ScubyDrive là gì?
 
@@ -37,7 +37,7 @@ V8 được viết lại bằng Java và Android Views, không dùng WebView hay
 | Picture-in-picture (PiP) | Dùng API PiP của Android nếu thiết bị hỗ trợ, không giả lập bằng overlay |
 | Áp suất lốp (TPMS) | Mở ứng dụng TPMS đã cài (`com.syt.tmps`). Nếu chủ xe cấp `READ_LOGS` qua adb, Trang chủ hiện áp suất 4 bánh đọc từ log của ứng dụng đó |
 
-Giao diện ưu tiên khả năng đọc, thao tác đơn giản và vùng chạm đủ rộng. Các màn hình nhỏ có thể cuộn thay vì cắt mất điều khiển. Không tuyên bố đã xác minh chế độ lái xe hoặc khả năng tương thích phần cứng.
+Giao diện ưu tiên khả năng đọc, thao tác đơn giản và vùng chạm đủ rộng. Các màn hình nhỏ có thể cuộn thay vì cắt mất điều khiển. Đã thử trên một đầu Android trên xe; chưa xác minh chế độ lái xe hoặc khả năng tương thích với phần cứng khác.
 
 ## Từ thiết bị đến APK
 
@@ -68,7 +68,7 @@ Quét và lập kế hoạch không mặc định hãng xe, hãng AHU hay kích 
 | Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
 | SDK | min 28 (Android 9), target 29, compile 34 |
 | Kích thước | 749.133 byte (~732 KiB) |
-| Quyền khai báo / thư viện native | 1 (`READ_LOGS`) / 0 |
+| Quyền khai báo / thư viện native | 0 / 0 |
 | Ký APK | Chữ ký demo V3, không dùng cho phát hành production |
 
 SHA-256:
@@ -104,13 +104,33 @@ APK và các báo cáo được lưu tại `launcher-v8/build/`. Xem [hướng d
 
 ## Kiểm thử và tiến độ
 
+### Đã thử trên xe thật
+
+Ngày 30/12/2026, bản build từ mã nguồn này được cài và chạy trên đầu Android của chủ dự án: Android 9, 1024 × 600.
+
+| Hạng mục | Kết quả trên xe |
+| --- | --- |
+| Cài đặt, mở app, chọn làm màn hình chính | Đạt, không ghi nhận crash |
+| Trang chủ, Ứng dụng, Cài đặt ở 1024 × 600 | Hiển thị đúng |
+| Áp suất 4 bánh trên Trang chủ | Khớp với ứng dụng TPMS |
+| CarPlay không dây với iPhone (qua DiPlay) | Kết nối được, đôi lúc hơi giật hình |
+| Chuyển CarPlay ↔ Android Auto | Đạt cả hai chiều: ngắt bên này rồi mở bên kia |
+
+Mới thử trên emulator 1024 × 600: hai nút CarPlay và Android Auto mở thẳng từ Trang chủ và Ứng dụng.
+
+Chưa thử: Android Auto với điện thoại thật, tắt máy rồi khởi động lại vào ScubyDrive, camera lùi và xi nhan khi đang chiếu, gọi rảnh tay, sử dụng khi xe đang chạy.
+
+APK đóng sẵn trong repository là bản cũ hơn, chưa có các tính năng trên. Muốn dùng bản đã thử, hãy tự build từ mã nguồn.
+
+### Kiểm thử tự động
+
 - Bản cập nhật ngày 30/12/2026 nâng baseline lên Android 9, tránh cắt nội dung trên màn hình ngắn, cải thiện vòng đời giao diện và trạng thái âm thanh.
 - [Báo cáo xác minh](launcher-v8/verification/BUILD.md) ghi nhận 47 Python tests, 2 bộ Node tests và 2 bộ Java tests đạt; kiểm tra bố cục bằng Robolectric trên API 28, 29 và 36, gồm cả 800 × 480 và 1024 × 600.
 - [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52659058326) tại bản merge V8 đã thành công, chạy test và build các hồ sơ giả lập API 28 và 29.
 - APK trong repository đã được đối chiếu SHA-256 và kích thước với báo cáo; chữ ký và manifest được ghi trong [thư mục xác minh](launcher-v8/verification/).
-- Ảnh V8 ở đầu trang thuộc bản trước sửa lỗi; bản mới **chưa được chạy lại trên emulator, chưa thử trên AHU thật**. Số đo mở app của bản cũ trên giả lập CPU phần mềm không phải tốc độ khởi động Android trên xe.
+- Số đo mở app của bản cũ trên giả lập CPU phần mềm không phải tốc độ khởi động Android trên xe.
 
-Tiếp theo: kiểm tra giao diện V8 mới trên emulator nhiều kích thước, kiểm thử trên đầu Android cô lập và thu thập bằng chứng tương thích trước khi cân nhắc sử dụng trên xe thật.
+Tiếp theo: thử nốt các mục còn thiếu trên xe khi đỗ, kiểm tra thêm nhiều kích thước màn hình và cập nhật APK đóng sẵn.
 
 ## Các phiên bản trước
 
