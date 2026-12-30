@@ -95,5 +95,19 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Off until the owner allows it. Shrinks the head unit's large call box; taps nothing else. -->
+        <service
+            android:name="com.scubydrive.launcher.platform.CallBoxShrinker"
+            android:exported="true"
+            android:label="@string/call_box_title"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/call_box" />
+        </service>
     </application>
 </manifest>

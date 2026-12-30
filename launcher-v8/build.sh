@@ -142,8 +142,9 @@ fi
 if grep -Eq 'BOOT_COMPLETED|E: receiver|E: provider|SYSTEM_ALERT_WINDOW' "$BUILD_DIR/manifest.txt"; then
   echo "ERROR: Forbidden background component found in manifest!" >&2; exit 1
 fi
-# The notification listener that switches CarPlay/Android Auto is the single service allowed.
-if [[ "$(grep -c 'E: service' "$BUILD_DIR/manifest.txt")" != 1 ]] \
+# Two services allowed: the CarPlay/Android Auto notification listener and the call box shrinker.
+if [[ "$(grep -c 'E: service' "$BUILD_DIR/manifest.txt")" != 2 ]] \
+  || ! grep -q 'android.permission.BIND_ACCESSIBILITY_SERVICE' "$BUILD_DIR/manifest.txt" \
   || ! grep -q 'android.permission.BIND_NOTIFICATION_LISTENER_SERVICE' "$BUILD_DIR/manifest.txt"; then
   echo "ERROR: Unexpected service in manifest!" >&2; exit 1
 fi

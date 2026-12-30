@@ -32,7 +32,7 @@ V8 được viết lại bằng Java và Android Views, không dùng WebView hay
 | Ứng dụng và cá nhân hóa | Lưới ứng dụng có thể sắp xếp, giao diện sáng/tối, 3 hình nền, cỡ chữ, chỉnh bố cục trang chủ |
 | Bản đồ | Hình minh họa 2D gốc; mở Google Maps đã cài hoặc ứng dụng tương thích qua Android intent. Không có GPS hay bản đồ trực tiếp trong ScubyDrive |
 | Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; hiện ảnh bìa, tên bài và nghệ sĩ mà trình phát đang chạy cung cấp (cần quyền đọc thông báo). Khi phát nhạc Bluetooth, ScubyDrive mở trong chốc lát màn hình nhạc Bluetooth của xe để xe không tự tạm dừng. Không tích hợp dịch vụ streaming |
-| Điện thoại và Bluetooth | Danh sách thiết bị Bluetooth: tìm, thêm, kết nối, xóa; hiện tên điện thoại đang kết nối. Khi có cuộc gọi, hiện thanh Nghe / Từ chối ngay trong ScubyDrive (cần quyền `ANSWER_PHONE_CALLS`). Chưa xác minh gọi rảnh tay HFP |
+| Điện thoại và Bluetooth | Danh sách thiết bị Bluetooth: tìm, thêm, kết nối, xóa; hiện tên điện thoại đang kết nối. Khi có cuộc gọi, hiện thanh Nghe / Từ chối ngay trong ScubyDrive (cần quyền `ANSWER_PHONE_CALLS`). Nếu chủ xe bật quyền Trợ năng, khung gọi của xe tự thu nhỏ khi đang ở ScubyDrive, CarPlay hoặc Android Auto. Chưa xác minh gọi rảnh tay HFP |
 | Apple CarPlay / Android Auto | Mở ứng dụng cài riêng nếu có: DiPlay cho CarPlay, Open Headunit cho Android Auto. Mở bên này thì ngắt bên kia; chiều CarPlay → Android Auto cần chủ xe cấp quyền đọc thông báo qua adb. Có từ hai điện thoại Android đang kết nối thì ScubyDrive hỏi dùng máy nào. ScubyDrive không chứa mã của hai dự án và không tự thực hiện projection |
 | Picture-in-picture (PiP) | Dùng API PiP của Android nếu thiết bị hỗ trợ, không giả lập bằng overlay |
 | Áp suất lốp (TPMS) | Mở ứng dụng TPMS đã cài (`com.syt.tmps`). Nếu chủ xe cấp `READ_LOGS` qua adb, Trang chủ hiện áp suất 4 bánh đọc từ log của ứng dụng đó. Sau khi bật xe mà chưa có số, ScubyDrive tự mở ứng dụng đó hơn một giây rồi quay lại |
@@ -127,7 +127,9 @@ Ngày 30/12/2026, bản build từ mã nguồn này được cài và chạy tr�
 
 Mới thử trên emulator 1024 × 600: hai nút CarPlay và Android Auto mở thẳng từ Trang chủ và Ứng dụng; bảng chọn điện thoại, danh sách Bluetooth, tự mở ứng dụng áp suất lốp và giữ nhạc Bluetooth (với ứng dụng và dữ liệu giả lập); ảnh bìa, thanh trạng thái riêng, thanh cuộc gọi.
 
-Chưa thử: tên điện thoại đang kết nối trên xe, Android Auto với điện thoại thật, tắt máy rồi khởi động lại vào ScubyDrive, camera lùi và xi nhan khi đang chiếu, gọi rảnh tay, sử dụng khi xe đang chạy.
+Đã thấy trên xe ngày 30/12/2026: tên điện thoại đang kết nối, Android Auto chiếu từ điện thoại thật, thanh cuộc gọi với số máy và nút Kết thúc.
+
+Chưa thử trên xe: giữ nhạc Bluetooth, danh sách Bluetooth, tự mở ứng dụng áp suất lốp, tự thu nhỏ khung gọi của xe, tắt máy rồi khởi động lại vào ScubyDrive, camera lùi và xi nhan khi đang chiếu, gọi rảnh tay, sử dụng khi xe đang chạy.
 
 APK đóng sẵn trong repository là bản cũ hơn, chưa có các tính năng trên. Muốn dùng bản đã thử, hãy tự build từ mã nguồn.
 

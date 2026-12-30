@@ -95,6 +95,11 @@ public final class CapabilityPolicy {
         return names.size() == 1 ? first : first + " +" + (names.size() - 1);
     }
 
+    /** ScubyDrive, CarPlay and Android Auto show calls themselves. */
+    public static boolean hasOwnCallButtons(String pkg) {
+        return "com.scubydrive.launcher".equals(pkg) || PKG_DIPLAY.equals(pkg) || PKG_OPEN_HEADUNIT.equals(pkg);
+    }
+
     /** Owners see only "CarPlay" and "Android Auto", never the names of the receiver apps behind them. */
     public static String projectionStatus(boolean installed) {
         return installed ? "Đã cài đặt" : "Chưa cài đặt";

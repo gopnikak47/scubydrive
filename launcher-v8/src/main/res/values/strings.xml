@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ScubyDrive</string>
+    <string name="call_box_title">Thu nhỏ khung gọi của xe</string>
+    <string name="call_box_description">Tự thu nhỏ khung cuộc gọi của xe để không che màn hình. Không tự nghe hay tắt máy.</string>
 </resources>
