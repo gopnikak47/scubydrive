@@ -1,0 +1,204 @@
+package com.scubydrive.launcher.platform;
+
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.media.AudioManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.view.KeyEvent;
+import android.widget.Toast;
+
+import java.util.Arrays;
+
+import com.scubydrive.launcher.model.CapabilityPolicy;
+
+/**
+ * Read-only public Android API wrapper. Zero permissions, zero private/vehicle APIs.
+ */
+public final class DeviceCapabilities {
+    private final Context context;
+    private final PackageManager pm;
+    private final AudioManager audioManager;
+
+    public boolean mapsInstalled;
+    public boolean youtubeMusicInstalled;
+    public boolean spotifyInstalled;
+    public boolean androidAutoInstalled;
+    public boolean hasGeoIntent;
+    public boolean hasMusicCategoryIntent;
+    public boolean hasDialerIntent;
+    public boolean hasBluetoothFeature;
+    public boolean hasBluetoothSettingsIntent;
+    public boolean hasPipFeature;
+    public boolean isSystemPipSupported;
+
+    public DeviceCapabilities(Context context) {
+        this.context = context.getApplicationContext();
+        this.pm = this.context.getPackageManager();
+        this.audioManager = (AudioManager) this.context.getSystemService(Context.AUDIO_SERVICE);
+        refresh();
+    }
+
+    /** Re-probes public capabilities; returns true when anything shown in the UI changed. */
+    public boolean refresh() {
+        boolean[] before = snapshot();
+        mapsInstalled = canLaunchPackage(CapabilityPolicy.PKG_MAPS);
+        youtubeMusicInstalled = canLaunchPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC);
+        spotifyInstalled = canLaunchPackage(CapabilityPolicy.PKG_SPOTIFY);
+        androidAutoInstalled = canLaunchPackage(CapabilityPolicy.PKG_ANDROID_AUTO);
+        hasGeoIntent = canResolve(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
+        hasMusicCategoryIntent = canResolve(makeMusicAppIntent());
+        hasDialerIntent = canResolve(new Intent(Intent.ACTION_DIAL));
+        hasBluetoothFeature = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH);
+        hasBluetoothSettingsIntent = canResolve(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
+        hasPipFeature = pm.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+        isSystemPipSupported = CapabilityPolicy.isSystemPipSupported(Build.VERSION.SDK_INT, hasPipFeature);
+        return !Arrays.equals(before, snapshot());
+    }
+
+    private boolean[] snapshot() {
+        return new boolean[]{mapsInstalled, youtubeMusicInstalled, spotifyInstalled, androidAutoInstalled,
+                hasGeoIntent, hasMusicCategoryIntent, hasDialerIntent, hasBluetoothFeature,
+                hasBluetoothSettingsIntent, hasPipFeature, isSystemPipSupported};
+    }
+
+    public boolean isPackageAvailableForSlot(String slotId) {
+        switch (slotId) {
+            case "maps":
+                return mapsInstalled || hasGeoIntent;
+            case "youtube_music":
+                return youtubeMusicInstalled;
+            case "spotify":
+                return spotifyInstalled;
+            case "android_auto":
+                return androidAutoInstalled;
+            case "phone":
+                return hasDialerIntent;
+            case "bluetooth":
+                return hasBluetoothSettingsIntent;
+            default:
+                return false;
+        }
+    }
+
+    public boolean isMusicActive() {
+        return audioManager != null && audioManager.isMusicActive();
+    }
+
+    public void watchPlayback(AudioManager.AudioPlaybackCallback callback, Handler handler) {
+        if (audioManager != null) audioManager.registerAudioPlaybackCallback(callback, handler);
+    }
+
+    public void unwatchPlayback(AudioManager.AudioPlaybackCallback callback) {
+        if (audioManager != null) audioManager.unregisterAudioPlaybackCallback(callback);
+    }
+
+    public void sendMediaKey(int keyCode) {
+        if (audioManager == null) {
+            toast("Hệ thống không hỗ trợ điều khiển âm thanh.");
+            return;
+        }
+        long now = SystemClock.uptimeMillis();
+        try {
+            audioManager.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
+            audioManager.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
+        } catch (RuntimeException ex) {
+            toast("Không thể gửi phím điều khiển tới ứng dụng nhạc.");
+        }
+    }
+
+    public boolean launchMaps() {
+        if (launchAllowlistedPackage(CapabilityPolicy.PKG_MAPS)) {
+            return true;
+        }
+        return launchSafe(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")),
+                "Chưa cài ứng dụng bản đồ hỗ trợ.");
+    }
+
+    public boolean launchAllowlistedPackage(String pkg) {
+        if (!CapabilityPolicy.isAllowlistedPackage(pkg)) {
+            return false;
+        }
+        Intent intent = pm.getLaunchIntentForPackage(pkg);
+        if (intent == null) {
+            return false;
+        }
+        return launchSafe(intent, "Không thể mở ứng dụng.");
+    }
+
+    /** Direct app button: always tells the user why nothing opened. */
+    public void launchOrExplain(String pkg, String notInstalledMsg) {
+        if (canLaunchPackage(pkg)) {
+            launchAllowlistedPackage(pkg);
+        } else {
+            toast(notInstalledMsg);
+        }
+    }
+
+    public boolean launchPreferredAudioApp(String audioId) {
+        if ("spotify".equals(audioId)) {
+            if (launchAllowlistedPackage(CapabilityPolicy.PKG_SPOTIFY)) return true;
+        } else if ("youtube_music".equals(audioId)) {
+            if (launchAllowlistedPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC)) return true;
+        }
+        return launchSafe(makeMusicAppIntent(), "Chưa cài ứng dụng nghe nhạc hỗ trợ.");
+    }
+
+    public boolean launchMusicCategory() {
+        return launchSafe(makeMusicAppIntent(), "Không tìm thấy trình phát nhạc cục bộ.");
+    }
+
+    public boolean launchDialer() {
+        return launchSafe(new Intent(Intent.ACTION_DIAL), "Không tìm thấy ứng dụng Điện thoại.");
+    }
+
+    public boolean launchBluetoothSettings() {
+        return launchSafe(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
+                "Không tìm thấy cài đặt Bluetooth hệ thống.");
+    }
+
+    private Intent makeMusicAppIntent() {
+        Intent intent = new Intent(Intent.ACTION_MAIN);
+        intent.addCategory(Intent.CATEGORY_APP_MUSIC);
+        return intent;
+    }
+
+    private boolean canLaunchPackage(String pkg) {
+        if (!CapabilityPolicy.isAllowlistedPackage(pkg)) return false;
+        try {
+            return pm.getLaunchIntentForPackage(pkg) != null;
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private boolean canResolve(Intent intent) {
+        try {
+            ResolveInfo info = pm.resolveActivity(intent, 0);
+            return info != null;
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    private boolean launchSafe(Intent intent, String fallbackMsg) {
+        try {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException ex) {
+            toast(fallbackMsg);
+            return false;
+        }
+    }
+
+    public void toast(String message) {
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+    }
+}

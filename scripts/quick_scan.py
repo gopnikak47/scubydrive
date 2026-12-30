@@ -45,6 +45,14 @@ OPTIONAL = {
 MARKER = re.compile(r"^SDU1\|([a-z_]+)\|(BEGIN|END)$")
 
 
+# Harmless notices printed by "adb devices" when it has to start its local server.
+DAEMON_NOTICE = re.compile(rb"\* daemon (?:not running[;.] starting (?:it )?now\b.*|started successfully.*)")
+
+
+def drop_daemon_notices(raw):
+    return b"\n".join(s for s in raw.splitlines() if not DAEMON_NOTICE.fullmatch(s.strip()))
+
+
 class ScanError(Exception):
     pass
 
@@ -81,9 +89,12 @@ def invoke(adb, argv, deadline, allowed):
         return b"", "adb_unavailable"
     if len(p.stdout) > MAX_BYTES:
         return b"", "unexpected_output"
-    if p.returncode or p.stderr.strip():
-        return p.stdout, "adb_error"
-    return p.stdout, None
+    stdout, stderr = p.stdout, p.stderr
+    if tuple(argv) == ("devices",):
+        stdout, stderr = drop_daemon_notices(stdout), drop_daemon_notices(stderr)
+    if p.returncode or stderr.strip():
+        return stdout, "adb_error"
+    return stdout, None
 
 
 def decode(raw):
@@ -191,7 +202,7 @@ def normalize(name, value):
         rows = value.splitlines()
         if len(rows) != 2:
             raise ValueError()
-        m = re.fullmatch(r"\S+\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)%\s+/data", rows[1].strip())
+        m = re.fullmatch(r"\S+\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)%\s+/data(?:/user/0)?", rows[1].strip())
         if not m:
             raise ValueError()
         total, used, free, percent = map(int, m.groups())

@@ -10,6 +10,7 @@ local.properties
 boot-snapshot*.json
 observations*.json
 launcher/build/
+launcher-v8/build/
 launcher/toolchain/
 launcher/node_modules/
 *.jks

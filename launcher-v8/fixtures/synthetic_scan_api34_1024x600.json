@@ -1,0 +1,28 @@
+{
+  "schema": "scuby.ahu.quick.v1",
+  "status": "complete",
+  "synthetic_fixture": true,
+  "note": "SYNTHETIC emulator test fixture only. Not a real vehicle or AHU scan.",
+  "completed_fields": [
+    "android_api",
+    "android_release",
+    "display_size",
+    "display_density",
+    "memory",
+    "abi_list"
+  ],
+  "evidence": {
+    "android_api": 34,
+    "android_release": "14",
+    "display_size": {
+      "physical": [1024, 600]
+    },
+    "display_density": {
+      "physical": 160
+    },
+    "memory": {
+      "MemTotal": 2048000
+    },
+    "abi_list": "arm64-v8a,x86_64"
+  }
+}

@@ -112,6 +112,24 @@ class Universal(unittest.TestCase):
         with patch("quick_scan.subprocess.run") as run:
             self.assertEqual(q.invoke("fake",("devices",),time.monotonic()-1,{("devices",)}),(b"","deadline"))
             run.assert_not_called()
+    def test_cold_adb_server_notice_is_not_an_error(self):
+        notice=b"* daemon not running; starting now at tcp:5037\n* daemon started successfully\n"
+        listing=f"List of devices attached\n{SERIAL}\tdevice\n".encode()
+        shell=("-s",SERIAL,"shell","x")
+        def go(argv,out,err):
+            with patch("quick_scan.subprocess.run", return_value=subprocess.CompletedProcess([],0,out,err)):
+                return q.invoke("fake",argv,time.monotonic()+1,{("devices",),shell})
+        for out,err in ((listing,notice),(notice+listing,b"")):
+            raw,error=go(("devices",),out,err)
+            self.assertIsNone(error)
+            q.check_target(raw,SERIAL)
+        self.assertEqual(go(("devices",),listing,notice+b"error: other")[1],"adb_error")
+        self.assertEqual(go(shell,b"",notice)[1],"adb_error")
+    def test_storage_user_mount(self):
+        row="Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/x 6000 2000 4000 34% "
+        self.assertEqual(q.normalize("storage",row+"/data/user/0")["total_kib"],6000)
+        with self.assertRaises(ValueError):
+            q.normalize("storage",row+"/data/other")
     def test_no_arbitrary_command(self):
         with patch("quick_scan.subprocess.run") as run:
             with self.assertRaises(q.ScanError):
