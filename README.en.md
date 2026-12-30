@@ -32,7 +32,7 @@ V8 is rebuilt with Java and native Android Views, without WebView or third-party
 | Apps and personalization | Reorderable app grid, light/dark themes, three wallpapers, font size and home layout editing |
 | Maps | Original 2D illustration; opens installed Google Maps or a compatible app through an Android intent. No live GPS or embedded live map |
 | Audio | Opens Spotify, YouTube Music or a compatible music app; shows the cover, title and artist supplied by the running player (needs notification access). When Bluetooth music starts, ScubyDrive briefly opens the car's own Bluetooth music screen so the car does not pause it. No streaming-service integration |
-| Phone and Bluetooth | Bluetooth device list: search, add, connect, remove; shows the connected phone. Calls show an Answer / Decline bar inside ScubyDrive (needs `ANSWER_PHONE_CALLS`). If the owner turns on accessibility access, the car's own call box shrinks while ScubyDrive, CarPlay or Android Auto is in front. Hands-free HFP is unverified |
+| Phone and Bluetooth | Bluetooth device list: search, add, connect, remove; shows the connected phone. Calls show an Answer / Decline bar inside ScubyDrive (needs `ANSWER_PHONE_CALLS`). If the owner turns on accessibility access, ScubyDrive's call bar appears over any app in place of the car's own, except over the camera. Hands-free HFP is unverified |
 | Apple CarPlay / Android Auto | Opens separately installed apps when present: DiPlay for CarPlay, Open Headunit for Android Auto. Opening one ends the other; CarPlay to Android Auto needs notification access granted by the owner over adb. With two or more Android phones connected, ScubyDrive asks which one to use. ScubyDrive contains no code from either project and performs no projection itself |
 | Picture-in-picture (PiP) | Calls the Android system PiP API when supported, rather than simulating an overlay |
 | Tire pressure (TPMS) | Opens the installed TPMS app (`com.syt.tmps`). If the owner grants `READ_LOGS` over adb, Home shows four wheel pressures read from that app's log. If no value arrives after the car starts, ScubyDrive opens that app for just over a second and returns |
@@ -129,7 +129,7 @@ Tested only on a 1024 × 600 emulator: the CarPlay and Android Auto buttons that
 
 Seen in the car on 2026-12-30: the connected phone's name, Android Auto projecting from a real phone, and the call bar with number and End button.
 
-Not tested in the car yet: the Bluetooth music fix, the Bluetooth list, automatic tire-app opening, shrinking the car's call box, powering off and booting back into ScubyDrive, reverse camera and turn signals during projection, hands-free calls, and use while driving.
+Not tested in the car yet: the Bluetooth music fix, the Bluetooth list, automatic tire-app opening, the call bar over other apps, powering off and booting back into ScubyDrive, reverse camera and turn signals during projection, hands-free calls, and use while driving.
 
 The APK committed here is an older build without these features. To use the tested version, build it from source.
 

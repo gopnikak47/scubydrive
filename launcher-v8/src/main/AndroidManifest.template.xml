@@ -96,9 +96,9 @@
             </intent-filter>
         </service>
 
-        <!-- Off until the owner allows it. Shrinks the head unit's large call box; taps nothing else. -->
+        <!-- Off until the owner allows it. Shows ScubyDrive's call bar in place of the head unit's call box. -->
         <service
-            android:name="com.scubydrive.launcher.platform.CallBoxShrinker"
+            android:name="com.scubydrive.launcher.platform.CallBox"
             android:exported="true"
             android:label="@string/call_box_title"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">

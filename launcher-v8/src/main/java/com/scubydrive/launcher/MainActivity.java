@@ -79,7 +79,6 @@ import java.util.Locale;
  */
 public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final String TAG = "ScubyDriveStartup";
-    private static final String PREFS = "scubydrive_v8_prefs";
     private static final String STATE_SCREEN = "current_screen";
     private static final long TPMS_CHECK_MS = 5000L;
     /** Time for the projection app being closed to release Wi-Fi Direct. */
@@ -222,7 +221,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         createStartMs = SystemClock.elapsedRealtime();
         super.onCreate(savedInstanceState);
 
-        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        prefs = getSharedPreferences(CapabilityPolicy.PREFS, MODE_PRIVATE);
         caps = new DeviceCapabilities(this);
         tpmsReader = new TpmsLogReader(this, clockHandler, new TpmsLogReader.Listener() {
             @Override public void onTpmsLine(String line) {

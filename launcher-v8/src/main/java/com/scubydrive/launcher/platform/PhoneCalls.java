@@ -10,6 +10,7 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.os.SystemClock;
 import android.telecom.TelecomManager;
 import android.telephony.PhoneNumberUtils;
 import android.telephony.PhoneStateListener;
@@ -26,6 +27,7 @@ public final class PhoneCalls {
     private static final String ACTION_CALL_CHANGED = "android.bluetooth.headsetclient.profile.action.AG_CALL_CHANGED";
     private static final String EXTRA_CALL = "android.bluetooth.headsetclient.extra.CALL";
     // States of Android's hands-free call object.
+    private static final int BT_ACTIVE = 0;
     private static final int BT_INCOMING = 4;
     private static final int BT_WAITING = 5;
     private static final int BT_TERMINATED = 7;
@@ -44,6 +46,8 @@ public final class PhoneCalls {
     private State bluetoothState = State.IDLE;
     /** Empty when unknown. */
     public String number = "";
+    /** Elapsed-time clock when the talk started; 0 when unknown. */
+    public long activeSince;
 
     private final PhoneStateListener phoneListener = new PhoneStateListener() {
         @Override public void onCallStateChanged(int state, String ignored) {
@@ -52,6 +56,7 @@ public final class PhoneCalls {
             if (phoneState == State.IDLE) {
                 bluetoothState = State.IDLE;
                 number = "";
+                activeSince = 0L;
             }
             listener.onCallChanged();
         }
@@ -115,6 +120,8 @@ public final class PhoneCalls {
             bluetoothState = state == BT_TERMINATED ? State.IDLE
                     : state == BT_INCOMING || state == BT_WAITING ? State.RINGING : State.ACTIVE;
             number = state == BT_TERMINATED ? "" : readable(from);
+            if (state == BT_TERMINATED) activeSince = 0L;
+            else if (state == BT_ACTIVE && activeSince == 0L) activeSince = SystemClock.elapsedRealtime();
             listener.onCallChanged();
         } catch (RuntimeException ex) {
             Log.w(TAG, "Unknown call format: " + ex.getClass().getSimpleName());

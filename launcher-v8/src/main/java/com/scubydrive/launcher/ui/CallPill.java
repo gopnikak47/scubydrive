@@ -22,14 +22,21 @@ public final class CallPill {
     /** Phone name is empty unless exactly one phone is connected. */
     public static View build(Context ctx, ThemePalette pal, ResponsiveMetrics rm, PhoneCalls calls, String phoneName,
                              View.OnClickListener onAnswer, View.OnClickListener onHangUp) {
+        return build(ctx, pal, rm, calls, phoneName, "", onAnswer, onHangUp, null);
+    }
+
+    /** Detail replaces the plain state; the extra button is left out when null. */
+    public static View build(Context ctx, ThemePalette pal, ResponsiveMetrics rm, PhoneCalls calls, String phoneName,
+                             String stateDetail, View.OnClickListener onAnswer, View.OnClickListener onHangUp,
+                             View extra) {
         boolean ringing = calls.state() == PhoneCalls.State.RINGING;
-        String state = ringing ? "Cuộc gọi đến" : "Đang gọi";
+        String state = !stateDetail.isEmpty() ? stateDetail : ringing ? "Cuộc gọi đến" : "Đang gọi";
         boolean known = !calls.number.isEmpty();
 
         LinearLayout pill = new LinearLayout(ctx);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setBackground(UiFactory.roundRect(ctx, pal.dark ? 0xFF1C2628 : 0xFFFFFFFF,
+        pill.setBackground(UiFactory.roundRect(ctx, surface(pal),
                 ringing ? ANSWER : pal.cardStroke, 2f, 999f));
         int pad = UiFactory.dp(ctx, 7);
         pill.setPadding(pad, pad, pad, pad);
@@ -47,6 +54,10 @@ public final class CallPill {
         }
         pill.addView(text, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
+        if (extra != null) {
+            pill.addView(UiFactory.hSpacer(ctx, 14));
+            pill.addView(extra);
+        }
         if (calls.canControl()) {
             // Narrow screens keep the caller readable by showing the buttons as icons.
             boolean labels = rm.widthDp >= 600;
@@ -58,6 +69,23 @@ public final class CallPill {
             }
         }
         return pill;
+    }
+
+    public static int surface(ThemePalette pal) {
+        return pal.dark ? 0xFF1C2628 : 0xFFFFFFFF;
+    }
+
+    public static View iconButton(Context ctx, ThemePalette pal, int iconRes, String label,
+                                  View.OnClickListener onClick) {
+        LinearLayout button = new LinearLayout(ctx);
+        button.setGravity(Gravity.CENTER);
+        button.setBackground(UiFactory.rippleRoundRect(ctx, pal.btCircleBg, 0, 0f, 999f, pal.rippleColor));
+        button.setMinimumHeight(UiFactory.dp(ctx, 50));
+        button.setMinimumWidth(UiFactory.dp(ctx, 50));
+        button.setContentDescription(label);
+        button.setOnClickListener(onClick);
+        button.addView(UiFactory.icon(ctx, iconRes, 24, pal.textPrimary));
+        return button;
     }
 
     private static View button(Context ctx, ResponsiveMetrics rm, String label, boolean showLabel, int color,

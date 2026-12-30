@@ -19,6 +19,8 @@ public final class CapabilityPolicy {
     public static final String OPEN_HEADUNIT_RECEIVER = "com.andrerinas.openheadunit.automation.AutomationReceiver";
     /** The head unit pauses phone music unless its own Bluetooth music screen was opened first. */
     public static final String PKG_CAR_APP = "com.ts.MainUI";
+    public static final String PKG_CAR_CAMERA = "com.autochips.avmplayer";
+    public static final String PREFS = "scubydrive_v8_prefs";
     public static final String CAR_BLUETOOTH_MUSIC = "com.ts.bt.BtMusicActivity";
     public static final String ACTION_OPEN_HEADUNIT_CONNECT = "com.andrerinas.openheadunit.ACTION_CONNECT";
     public static final String ACTION_OPEN_HEADUNIT_EXIT = "com.andrerinas.openheadunit.ACTION_EXIT";
