@@ -225,6 +225,10 @@ public final class DeviceCapabilities {
 
     /** False when this is not a head unit with that screen. */
     public boolean openCarBluetoothMusic() {
+        return openCarBluetoothMusic(context);
+    }
+
+    static boolean openCarBluetoothMusic(Context context) {
         try {
             context.startActivity(new Intent(Intent.ACTION_MAIN)
                     .setClassName(CapabilityPolicy.PKG_CAR_APP, CapabilityPolicy.CAR_BLUETOOTH_MUSIC)
