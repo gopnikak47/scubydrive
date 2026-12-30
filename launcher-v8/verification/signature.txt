@@ -7,11 +7,11 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 Signer #1 certificate DN: CN=ScubyDrive V8 Bench Demo
-Signer #1 certificate SHA-256 digest: ca305ea562f822aa9c17c807f828d47672ff557f653688216247fdf64f71d68d
-Signer #1 certificate SHA-1 digest: f8d6cafbe50010befa5b6a1a4619eb83bf38b3e3
-Signer #1 certificate MD5 digest: f3c6f79c2c342771e9a59c9111dee185
+Signer #1 certificate SHA-256 digest: 1e4ad5ad4e4d588f1da1bc17e254c94f9a3ace58816a9702033e79ea2749effc
+Signer #1 certificate SHA-1 digest: 893d78cdd41702cef6c8323367dce2171d48373b
+Signer #1 certificate MD5 digest: eef02f3162fa0397b8e3e23827f1180e
 Signer #1 key algorithm: RSA
 Signer #1 key size (bits): 2048
-Signer #1 public key SHA-256 digest: f94caad7a95217386dca91ae5d57ffce9eddeaaab91d1809baa8ef10052966b6
-Signer #1 public key SHA-1 digest: 9eb52f3c42befd0768c2a50878874a606a712053
-Signer #1 public key MD5 digest: 69dd6b639893a77f9df8b738740311b1
+Signer #1 public key SHA-256 digest: f4e3366279884e7702dae32f267de08a431d4bc5f66030d86edb0df62d329362
+Signer #1 public key SHA-1 digest: 1c2936c77164835f48b662bf0cc994de5a63e839
+Signer #1 public key MD5 digest: 0f01485571424e1347cf7f745e762f55
