@@ -62,19 +62,20 @@ Scanning and planning do not assume a vehicle make, head-unit brand or fixed scr
 
 ### 1. Try the V8 bench APK on an emulator
 
-| Detail | Committed APK (older than the source) |
+| Detail | Committed APK |
 | --- | --- |
 | APK | [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) |
 | Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
-| SDK | min 28 (Android 9), target 29, compile 34 |
-| Size | 749,133 bytes (~732 KiB) |
-| Declared permissions / native libraries | 0 / 0 |
+| SDK | min 28 (Android 9), target 29, compile 36 |
+| Size | 781,967 bytes (~764 KiB) |
+| Declared permissions / native libraries | 7 / 0, no Internet permission |
+| CarPlay and Android Auto logos | Not included; neutral icons are used |
 | APK signing | V3 development demo signature, not for production |
 
 SHA-256:
 
 ```text
-1f03efa79b41c38160d57db11efd1730f2f70854d62043725998be96ed9ba130
+e46be71ede5facd2634c6fe6414d6825019dea336fdc0dbb55c61ce81563ae3d
 ```
 
 Use a fresh Android 9+ emulator or an isolated bench environment. This app does not replace the default launcher. Earlier V8 builds may have different signing keys, preventing an in-place update; prefer a clean emulator instead of uninstalling an existing app.
@@ -111,7 +112,7 @@ bash launcher-v8/build.sh --plan "$HOME/scubydrive-private/launcher-plan.json"
 
 ### 3. Grant permissions on the head unit
 
-The owner installs the app and grants these while parked. A feature without its permission hides itself or says so; the rest keeps working. They apply to a build from the current source.
+The owner installs the app and grants these while parked. A feature without its permission hides itself or says so; the rest keeps working. They apply to the committed APK and to your own build.
 
 ```bash
 adb shell pm grant com.scubydrive.launcher android.permission.READ_LOGS
@@ -149,14 +150,13 @@ On 30 December 2026, a build from this source was installed and run on the proje
 | Connected phone's name and list of paired Bluetooth devices | Displayed correctly |
 | Song title and artist from the phone | Displayed correctly |
 | Powering off and on | Boots into ScubyDrive; the tire app opens by itself and returns |
-| Playing phone music while Google Maps is open | The unit switches to Bluetooth music mode and Google Maps comes back |
+| Playing phone music while Google Maps is open | The unit switches to Bluetooth music mode and Google Maps comes back; pressing Play on the phone also works |
 | Call bar inside ScubyDrive | Showed the number and End button during a real call |
 
 Not tested in the car yet:
 
 - Bluetooth-only music. The unit stayed in its Bluetooth music mode and the music was not cut, but the sound came through Android Auto during that test.
 - Adding and connecting a new device from the Bluetooth list.
-- Pressing Play on the phone itself while another app is open in the car; the test above sent the play command from the car.
 - The call bar over other apps, its Answer and Decline buttons, and the reverse camera and turn signals during a call or projection.
 - Use while driving.
 
@@ -164,17 +164,17 @@ The call bar and Bluetooth list worked on a 1024 × 600 emulator with stand-in a
 
 **If sound or picture stutters with wireless Android Auto:** disconnect the car from other Wi-Fi networks and end any ADB session over Wi-Fi. In the test car, the gaps in sound coincided with ADB traffic over a weak Wi-Fi network.
 
-The APK committed here is an older build without these features. To use the tested version, build it from source.
+The APK committed here has the same source as the build tested in the car, only without the CarPlay and Android Auto logos. This exact file was installed and opened on an emulator, not in the car.
 
 ### Automated checks
 
 - The 30 December 2026 update raises the baseline to Android 9, addresses clipping on short displays, improves UI lifecycle behavior and follows audio playback state.
-- The committed APK's [verification report](launcher-v8/verification/BUILD.md) records 47 passing Python tests, two Node suites and two Java suites, plus Robolectric layout checks on API 28, 29 and 36, including 800 × 480 and 1024 × 600.
+- The committed APK's [verification report](launcher-v8/verification/BUILD.md) records 47 passing Python tests, two Node suites and two Java suites, plus Robolectric layout checks run on earlier builds with API 28, 29 and 36, including 800 × 480 and 1024 × 600.
 - [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52762037728) succeeded for the [real-car version](https://github.com/gopnikak47/scubydrive/pull/2), running tests and building synthetic API 28 and 29 profiles.
 - The committed APK's SHA-256 and byte size match the report. Signing and manifest evidence lives in [verification/](launcher-v8/verification/).
 - Older software-emulator app-start timings are not vehicle Android boot times.
 
-Next: finish the remaining in-car checks while parked, test more screen sizes and refresh the committed APK.
+Next: finish the remaining in-car checks while parked, and test more screen sizes.
 
 ## Previous versions
 

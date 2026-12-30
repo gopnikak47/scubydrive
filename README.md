@@ -62,19 +62,20 @@ Quét và lập kế hoạch không mặc định hãng xe, hãng AHU hay kích 
 
 ### 1. Thử bản V8 trên emulator
 
-| Thông tin | APK đóng sẵn (bản cũ hơn mã nguồn) |
+| Thông tin | APK đóng sẵn |
 | --- | --- |
 | APK | [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) |
 | Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
-| SDK | min 28 (Android 9), target 29, compile 34 |
-| Kích thước | 749.133 byte (~732 KiB) |
-| Quyền khai báo / thư viện native | 0 / 0 |
+| SDK | min 28 (Android 9), target 29, compile 36 |
+| Kích thước | 781.967 byte (~764 KiB) |
+| Quyền khai báo / thư viện native | 7 / 0, không có quyền Internet |
+| Logo CarPlay, Android Auto | Không kèm theo, dùng biểu tượng trung tính |
 | Ký APK | Chữ ký demo V3, không dùng cho phát hành production |
 
 SHA-256:
 
 ```text
-1f03efa79b41c38160d57db11efd1730f2f70854d62043725998be96ed9ba130
+e46be71ede5facd2634c6fe6414d6825019dea336fdc0dbb55c61ce81563ae3d
 ```
 
 Dùng emulator Android 9+ mới hoặc môi trường bench cô lập. Thử nghiệm này không thay launcher mặc định. Các bản V8 trước có thể dùng khóa ký khác nên không thể cập nhật đè; ưu tiên emulator sạch, không tự gỡ ứng dụng đang dùng.
@@ -111,7 +112,7 @@ bash launcher-v8/build.sh --plan "$HOME/scubydrive-private/launcher-plan.json"
 
 ### 3. Cấp quyền trên màn hình xe
 
-Chủ xe tự cài và cấp quyền khi xe đã đỗ. Tính năng nào không được cấp quyền thì tự ẩn hoặc báo rõ, phần còn lại vẫn chạy. Các quyền này dùng cho bản build từ mã nguồn hiện tại.
+Chủ xe tự cài và cấp quyền khi xe đã đỗ. Tính năng nào không được cấp quyền thì tự ẩn hoặc báo rõ, phần còn lại vẫn chạy. Các quyền này dùng cho APK đóng sẵn và bản tự build.
 
 ```bash
 adb shell pm grant com.scubydrive.launcher android.permission.READ_LOGS
@@ -149,14 +150,13 @@ Ngày 30/12/2026, bản build từ mã nguồn này được cài và chạy tr�
 | Tên điện thoại đang kết nối, danh sách thiết bị Bluetooth đã thêm | Hiển thị đúng |
 | Tên bài và nghệ sĩ từ điện thoại | Hiển thị đúng |
 | Tắt máy rồi bật lại | Tự vào ScubyDrive; ứng dụng áp suất lốp tự mở rồi trở về |
-| Phát nhạc điện thoại khi đang mở Google Maps | Xe chuyển sang chế độ nhạc Bluetooth rồi trở lại Google Maps |
+| Phát nhạc điện thoại khi đang mở Google Maps | Xe chuyển sang chế độ nhạc Bluetooth rồi trở lại Google Maps; bấm Phát trên điện thoại, nhạc chạy bình thường |
 | Thanh cuộc gọi trong ScubyDrive | Hiện số máy và nút Kết thúc trong cuộc gọi thật |
 
 Còn thiếu, chưa thử trên xe:
 
 - Nhạc chỉ qua Bluetooth. Xe đã giữ đúng chế độ nhạc Bluetooth và nhạc không bị ngắt, nhưng lúc thử tiếng đi qua Android Auto.
 - Thêm và kết nối thiết bị mới trong danh sách Bluetooth.
-- Bấm Phát ngay trên điện thoại khi xe đang mở ứng dụng khác; lần thử trên dùng lệnh phát gửi từ xe.
 - Khung gọi hiện trên ứng dụng khác, nút Nghe / Từ chối, camera lùi và xi nhan khi đang gọi hoặc đang chiếu.
 - Sử dụng khi xe đang chạy.
 
@@ -164,17 +164,17 @@ Khung gọi và danh sách Bluetooth đã chạy đúng trên emulator 1024 × 6
 
 **Nhạc hoặc hình bị giật khi dùng Android Auto không dây:** hãy ngắt xe khỏi Wi-Fi khác và ngắt ADB qua Wi-Fi. Trên xe thử nghiệm, tiếng ngắt quãng trùng với lúc ADB truyền dữ liệu qua một mạng Wi-Fi yếu.
 
-APK đóng sẵn trong repository là bản cũ hơn, chưa có các tính năng trên. Muốn dùng bản đã thử, hãy tự build từ mã nguồn.
+APK đóng sẵn trong repository có cùng mã nguồn với bản đã thử trên xe, chỉ khác là không kèm logo CarPlay và Android Auto. Bản thân file này đã cài và mở trên emulator, chưa cài trên xe.
 
 ### Kiểm thử tự động
 
 - Bản cập nhật ngày 30/12/2026 nâng baseline lên Android 9, tránh cắt nội dung trên màn hình ngắn, cải thiện vòng đời giao diện và trạng thái âm thanh.
-- [Báo cáo xác minh](launcher-v8/verification/BUILD.md) của APK đóng sẵn ghi nhận 47 Python tests, 2 bộ Node tests và 2 bộ Java tests đạt; kiểm tra bố cục bằng Robolectric trên API 28, 29 và 36, gồm cả 800 × 480 và 1024 × 600.
+- [Báo cáo xác minh](launcher-v8/verification/BUILD.md) của APK đóng sẵn ghi nhận 47 Python tests, 2 bộ Node tests và 2 bộ Java tests đạt; kiểm tra bố cục bằng Robolectric chạy trên các bản trước, với API 28, 29 và 36, gồm cả 800 × 480 và 1024 × 600.
 - [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52762037728) cho [bản chạy trên xe thật](https://github.com/gopnikak47/scubydrive/pull/2) đã thành công, chạy test và build các hồ sơ giả lập API 28 và 29.
 - APK trong repository đã được đối chiếu SHA-256 và kích thước với báo cáo; chữ ký và manifest được ghi trong [thư mục xác minh](launcher-v8/verification/).
 - Số đo mở app của bản cũ trên giả lập CPU phần mềm không phải tốc độ khởi động Android trên xe.
 
-Tiếp theo: thử nốt các mục còn thiếu trên xe khi đỗ, kiểm tra thêm nhiều kích thước màn hình và cập nhật APK đóng sẵn.
+Tiếp theo: thử nốt các mục còn thiếu trên xe khi đỗ, kiểm tra thêm nhiều kích thước màn hình.
 
 ## Các phiên bản trước
 
