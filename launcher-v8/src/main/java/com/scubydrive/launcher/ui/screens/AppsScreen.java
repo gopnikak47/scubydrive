@@ -219,7 +219,9 @@ public final class AppsScreen {
         card.setPadding(pad, pad, pad, pad);
         card.setContentDescription(sub.isEmpty() ? title : title + " - " + sub);
 
-        card.addView(UiFactory.iconCircle(ctx, iconRes, rm.compactHeight ? 48 : 56, rm.compactHeight ? 24 : 27, circleBg, iconTint));
+        String logoName = "android_auto".equals(id) ? id : "apple_carplay".equals(id) ? "carplay" : null;
+        View logo = logoName == null ? null : UiFactory.brandLogo(ctx, logoName, rm.compactHeight ? 48 : 56);
+        card.addView(logo != null ? logo : UiFactory.iconCircle(ctx, iconRes, rm.compactHeight ? 48 : 56, rm.compactHeight ? 24 : 27, circleBg, iconTint));
         View spacer = new View(ctx);
         card.addView(spacer, new LinearLayout.LayoutParams(1, 0, 1f));
         card.addView(UiFactory.singleLine(UiFactory.title(ctx, title, rm.sp(rm.compactHeight ? 18.5f : 21f), pal.textPrimary, true)));

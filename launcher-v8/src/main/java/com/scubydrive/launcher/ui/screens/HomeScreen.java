@@ -477,8 +477,7 @@ public final class HomeScreen {
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(UiFactory.singleLine(UiFactory.title(ctx, "Bluetooth", rm.sp(19.5f), pal.textPrimary, false)));
         col.addView(UiFactory.vSpacer(ctx, 2));
-        String status = CapabilityPolicy.bluetoothStatusShort(
-                host.caps.hasBluetoothFeature, host.caps.hasBluetoothSettingsIntent);
+        String status = host.caps.bluetoothStatus();
         col.addView(UiFactory.singleLine(UiFactory.body(ctx, status, rm.sp(rm.compactHeight ? 13.5f : 15.5f),
                 host.caps.hasBluetoothFeature ? pal.primary : pal.textMuted)));
         card.addView(col, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -489,19 +488,19 @@ public final class HomeScreen {
     private static View buildProjectionStripCard(final ScreenHost host) {
         LinearLayout row = new LinearLayout(host.context);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(projectionButton(host, "CarPlay", R.drawable.ic_cast, host.caps.diplayInstalled,
+        row.addView(projectionButton(host, "CarPlay", "carplay", R.drawable.ic_cast, host.caps.diplayInstalled,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.launchCarPlay(); }
                 }), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
         row.addView(UiFactory.hSpacer(host.context, host.rm.gapDp));
-        row.addView(projectionButton(host, "Android Auto", R.drawable.ic_car_front, host.caps.canOpenAndroidAuto(),
+        row.addView(projectionButton(host, "Android Auto", "android_auto", R.drawable.ic_car_front, host.caps.canOpenAndroidAuto(),
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.launchAndroidAuto(); }
                 }), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
         return row;
     }
 
-    private static View projectionButton(ScreenHost host, String label, int iconRes, boolean installed,
+    private static View projectionButton(ScreenHost host, String label, String logo, int iconRes, boolean installed,
                                          View.OnClickListener onClick) {
         Context ctx = host.context;
         ThemePalette pal = host.pal;
@@ -511,7 +510,10 @@ public final class HomeScreen {
         int pad = UiFactory.dp(ctx, rm.compactHeight ? 4 : 10);
         card.setPadding(pad, pad, pad, pad);
         card.setContentDescription(installed ? label : label + " - Chưa cài đặt");
-        card.addView(UiFactory.icon(ctx, iconRes, rm.compactHeight ? 24 : 28, installed ? pal.btIconTint : pal.textMuted));
+        int iconDp = rm.compactHeight ? 28 : 36;
+        View icon = UiFactory.brandLogo(ctx, logo, iconDp);
+        card.addView(icon != null ? icon
+                : UiFactory.icon(ctx, iconRes, iconDp, installed ? pal.btIconTint : pal.textMuted));
         card.addView(UiFactory.vSpacer(ctx, rm.compactHeight ? 3 : 6));
         TextView name = UiFactory.title(ctx, label, rm.sp(rm.compactHeight ? 16.5f : 18.5f),
                 installed ? pal.textPrimary : pal.textMuted, false);

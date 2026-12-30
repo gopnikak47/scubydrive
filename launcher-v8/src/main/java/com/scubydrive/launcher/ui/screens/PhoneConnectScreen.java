@@ -113,8 +113,7 @@ public final class PhoneConnectScreen {
         hcol.setOrientation(LinearLayout.VERTICAL);
         hcol.addView(UiFactory.title(ctx, "Bluetooth hệ thống", rm.sp(24f), pal.textPrimary, true));
         hcol.addView(UiFactory.vSpacer(ctx, 4));
-        String shortState = CapabilityPolicy.bluetoothStatusShort(
-                host.caps.hasBluetoothFeature, host.caps.hasBluetoothSettingsIntent);
+        String shortState = host.caps.bluetoothStatus();
         hcol.addView(UiFactory.body(ctx, shortState, rm.sp(15f),
                 host.caps.hasBluetoothFeature ? pal.primary : pal.amberText));
         hdr.addView(hcol, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -161,7 +160,7 @@ public final class PhoneConnectScreen {
         privacyCard.addView(UiFactory.title(ctx, "Quyền riêng tư & HFP", rm.sp(21f), pal.textPrimary, true));
         privacyCard.addView(UiFactory.vSpacer(ctx, 12));
         privacyCard.addView(infoBox(host,
-                "• Không quét hoặc liệt kê tên điện thoại đã ghép nối.\n• Không tự tạo Bluetooth stack thay thế OEM.\n• Không giữ ứng dụng OEM chạy nền hoặc xin quyền hệ thống."), fillHeight());
+                "• Chỉ hiện tên điện thoại đang kết nối; không quét, không lưu, không gửi đi.\n• Không tự tạo Bluetooth stack thay thế OEM.\n• Không giữ ứng dụng OEM chạy nền hoặc xin quyền hệ thống."), fillHeight());
         privacyCard.addView(UiFactory.vSpacer(ctx, 16));
         privacyCard.addView(UiFactory.statusPill(ctx, "Trạng thái HFP nền: Chưa xác minh", 0,
                 pal.amberBg, pal.amberStroke, pal.amberText, pal.amberText, rm.sp(13f), null));
@@ -205,7 +204,7 @@ public final class PhoneConnectScreen {
 
         // Android Auto card: opens the separately installed Open Headunit receiver, unnamed in the UI
         final boolean aaInstalled = host.caps.canOpenAndroidAuto();
-        LinearLayout aa = projectionCard(host, "Android Auto", R.drawable.ic_car_front,
+        LinearLayout aa = projectionCard(host, "Android Auto", "android_auto", R.drawable.ic_car_front,
                 CapabilityPolicy.projectionStatus(host.caps.canOpenAndroidAuto()),
                 aaInstalled,
                 "Dành cho điện thoại Android. Kết nối bằng cáp USB hoặc Wi-Fi.",
@@ -215,7 +214,7 @@ public final class PhoneConnectScreen {
                 });
 
         // Apple CarPlay card: opens the separately installed DiPlay receiver
-        LinearLayout cp = projectionCard(host, "CarPlay", R.drawable.ic_cast,
+        LinearLayout cp = projectionCard(host, "CarPlay", "carplay", R.drawable.ic_cast,
                 CapabilityPolicy.projectionStatus(host.caps.diplayInstalled), host.caps.diplayInstalled,
                 "Dành cho iPhone. Ứng dụng nhận là bản thử nghiệm, không do Apple chứng nhận.",
                 host.caps.diplayInstalled ? "Mở CarPlay" : "Chưa cài đặt",
@@ -254,7 +253,7 @@ public final class PhoneConnectScreen {
         btTxt.setOrientation(LinearLayout.VERTICAL);
         btTxt.addView(UiFactory.title(ctx, "Bluetooth Rảnh tay", rm.sp(19f), pal.textPrimary, true));
         btTxt.addView(UiFactory.body(ctx,
-                CapabilityPolicy.bluetoothStatusShort(host.caps.hasBluetoothFeature, host.caps.hasBluetoothSettingsIntent),
+                host.caps.bluetoothStatus(),
                 rm.sp(13.5f), pal.textSecondary));
         btBar.addView(btTxt, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         btBar.addView(UiFactory.pillButton(ctx, pal, rm, "Trợ giúp", 0, false,
@@ -270,7 +269,7 @@ public final class PhoneConnectScreen {
         return root;
     }
 
-    private static LinearLayout projectionCard(ScreenHost host, String title, int iconRes, String status,
+    private static LinearLayout projectionCard(ScreenHost host, String title, String logo, int iconRes, String status,
                                                boolean installed, String info, String cta,
                                                View.OnClickListener onClick) {
         Context ctx = host.context;
@@ -283,7 +282,9 @@ public final class PhoneConnectScreen {
         LinearLayout hdr = new LinearLayout(ctx);
         hdr.setOrientation(LinearLayout.HORIZONTAL);
         hdr.setGravity(Gravity.CENTER_VERTICAL);
-        hdr.addView(UiFactory.iconCircle(ctx, iconRes, 52, 26, pal.phoneCircleBg, pal.phoneIconTint));
+        View icon = UiFactory.brandLogo(ctx, logo, 52);
+        hdr.addView(icon != null ? icon
+                : UiFactory.iconCircle(ctx, iconRes, 52, 26, pal.phoneCircleBg, pal.phoneIconTint));
         hdr.addView(UiFactory.hSpacer(ctx, 14));
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -328,7 +329,7 @@ public final class PhoneConnectScreen {
                     @Override public void onClick(View v) { host.actions.goBack(); }
                 });
         View c3 = helpCol(host, "Bluetooth", R.drawable.ic_bluetooth,
-                CapabilityPolicy.bluetoothStatusShort(host.caps.hasBluetoothFeature, host.caps.hasBluetoothSettingsIntent),
+                host.caps.bluetoothStatus(),
                 "• Tắt rồi bật lại Bluetooth trên điện thoại và màn hình nếu không thấy thiết bị.",
                 "• Trạng thái HFP khi thoát ứng dụng OEM cần kiểm tra thực tế khi đỗ xe.",
                 "Mở Bluetooth", new View.OnClickListener() {

@@ -33,7 +33,7 @@ V8 is rebuilt with Java and native Android Views, without WebView or third-party
 | Maps | Original 2D illustration; opens installed Google Maps or a compatible app through an Android intent. No live GPS or embedded live map |
 | Audio | Opens Spotify, YouTube Music or a compatible music app; dispatches Android media keys and observes playback state. No streaming-service or track-metadata integration |
 | Phone and Bluetooth | Opens the Android dialer and Bluetooth settings. Hands-free HFP is unverified |
-| Apple CarPlay / Android Auto | Opens separately installed apps when present: DiPlay for CarPlay, Open Headunit for Android Auto. Opening one ends the other; CarPlay to Android Auto needs notification access granted by the owner over adb. ScubyDrive contains no code from either project and performs no projection itself |
+| Apple CarPlay / Android Auto | Opens separately installed apps when present: DiPlay for CarPlay, Open Headunit for Android Auto. Opening one ends the other; CarPlay to Android Auto needs notification access granted by the owner over adb. With two or more Android phones connected, ScubyDrive asks which one to use. ScubyDrive contains no code from either project and performs no projection itself |
 | Picture-in-picture (PiP) | Calls the Android system PiP API when supported, rather than simulating an overlay |
 | Tire pressure (TPMS) | Opens the installed TPMS app (`com.syt.tmps`). If the owner grants `READ_LOGS` over adb, Home shows four wheel pressures read from that app's log |
 
@@ -90,6 +90,15 @@ Prepare Python 3.9+, Android SDK Platform Tools for scanning, JDK 17/21, SDK Bui
 bash launcher-v8/build.sh
 ```
 
+**CarPlay and Android Auto logos (optional).** They are Apple and Google trademarks, so they are not in this repository. To use them, add your own transparent PNGs, about 500 × 500 px, before building:
+
+```text
+launcher-v8/src/main/assets/brand/carplay.png
+launcher-v8/src/main/assets/brand/android_auto.png
+```
+
+Possible sources on Wikimedia Commons: [CarPlay](https://commons.wikimedia.org/wiki/File:Apple_CarPlay_Logo.svg), [Android Auto](https://commons.wikimedia.org/wiki/File:Android_Auto_icon_(2026_update).png). Git ignores both files, and neutral icons are used without them. Check the trademark rules before distributing an APK that contains the logos.
+
 For a device-specific build, scan only after confirming authorization and safe conditions. Keep device reports in a private folder outside the public repository:
 
 ```bash
@@ -116,7 +125,7 @@ On 30 December 2026, a build from this source was installed and run on the proje
 | Wireless CarPlay with an iPhone (through DiPlay) | Connected, with occasional stutter |
 | Switching CarPlay ↔ Android Auto | Passed both ways: one ends, then the other opens |
 
-Tested only on a 1024 × 600 emulator: the CarPlay and Android Auto buttons that open directly from Home and Apps.
+Tested only on a 1024 × 600 emulator: the CarPlay and Android Auto buttons that open directly from Home and Apps, and the phone chooser (with simulated phones).
 
 Not tested yet: Android Auto with a real phone, powering off and booting back into ScubyDrive, reverse camera and turn signals during projection, hands-free calls, and use while driving.
 
@@ -150,7 +159,7 @@ Next: finish the remaining in-car checks while parked, test more screen sizes an
 | Tests | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
 | Design and screenshots | [docs/](docs/) |
 
-ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras, private APIs or vehicle services. It declares no overlay permissions or boot components. It offers a HOME filter so the owner can choose it as the Home app, and never makes itself the default. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
+ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras or vehicle services. To know which phone is connected it calls the hidden, read-only Android method `BluetoothDevice.isConnected()`. It declares no overlay permissions or boot components. It offers a HOME filter so the owner can choose it as the Home app, and never makes itself the default. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
 
 Bug reports and contributions are welcome via [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Share synthetic or de-identified evidence only; keep serials, app inventories, signing keys, real AHU reports and personal data out of public Git.
 

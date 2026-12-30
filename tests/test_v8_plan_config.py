@@ -51,8 +51,9 @@ class TestV8PlanConfig(unittest.TestCase):
             manifest = cfg_v8.render_manifest(self.template, extracted)
             self.assertIn(f'android:minSdkVersion="{min_sdk}"', manifest)
             self.assertIn(f'android:targetSdkVersion="{tgt}"', manifest)
-            self.assertEqual(manifest.count("uses-permission"), 1)
+            self.assertEqual(manifest.count("uses-permission"), 2)
             self.assertIn('uses-permission android:name="android.permission.READ_LOGS"', manifest)
+            self.assertIn('uses-permission android:name="android.permission.BLUETOOTH"', manifest)
             self.assertEqual(manifest.count('<category android:name="android.intent.category.HOME" />'), 2)  # query + Home filter
             self.assertNotIn("BOOT_COMPLETED", manifest)
             self.assertEqual(manifest.count("<service"), 1)  # CarPlay/Android Auto switch only

@@ -32,8 +32,8 @@ V8 được viết lại bằng Java và Android Views, không dùng WebView hay
 | Ứng dụng và cá nhân hóa | Lưới ứng dụng có thể sắp xếp, giao diện sáng/tối, 3 hình nền, cỡ chữ, chỉnh bố cục trang chủ |
 | Bản đồ | Hình minh họa 2D gốc; mở Google Maps đã cài hoặc ứng dụng tương thích qua Android intent. Không có GPS hay bản đồ trực tiếp trong ScubyDrive |
 | Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; gửi phím điều khiển âm thanh của Android và nhận thông báo trạng thái phát. Không tích hợp dịch vụ streaming hay metadata bài hát |
-| Điện thoại và Bluetooth | Mở giao diện quay số và cài đặt Bluetooth của hệ thống. Chưa xác minh gọi rảnh tay HFP |
-| Apple CarPlay / Android Auto | Mở ứng dụng cài riêng nếu có: DiPlay cho CarPlay, Open Headunit cho Android Auto. Mở bên này thì ngắt bên kia; chiều CarPlay → Android Auto cần chủ xe cấp quyền đọc thông báo qua adb. ScubyDrive không chứa mã của hai dự án và không tự thực hiện projection |
+| Điện thoại và Bluetooth | Hiện tên điện thoại đang kết nối; mở giao diện quay số và cài đặt Bluetooth của hệ thống. Chưa xác minh gọi rảnh tay HFP |
+| Apple CarPlay / Android Auto | Mở ứng dụng cài riêng nếu có: DiPlay cho CarPlay, Open Headunit cho Android Auto. Mở bên này thì ngắt bên kia; chiều CarPlay → Android Auto cần chủ xe cấp quyền đọc thông báo qua adb. Có từ hai điện thoại Android đang kết nối thì ScubyDrive hỏi dùng máy nào. ScubyDrive không chứa mã của hai dự án và không tự thực hiện projection |
 | Picture-in-picture (PiP) | Dùng API PiP của Android nếu thiết bị hỗ trợ, không giả lập bằng overlay |
 | Áp suất lốp (TPMS) | Mở ứng dụng TPMS đã cài (`com.syt.tmps`). Nếu chủ xe cấp `READ_LOGS` qua adb, Trang chủ hiện áp suất 4 bánh đọc từ log của ứng dụng đó |
 
@@ -90,6 +90,15 @@ Chuẩn bị Python 3.9+, Android SDK Platform Tools cho bước quét, JDK 17/2
 bash launcher-v8/build.sh
 ```
 
+**Logo CarPlay và Android Auto (tùy chọn).** Hai logo là nhãn hiệu của Apple và Google nên không có trong repository. Muốn dùng, bạn tự tải và đặt hai ảnh PNG nền trong suốt, khoảng 500 × 500 px, trước khi build:
+
+```text
+launcher-v8/src/main/assets/brand/carplay.png
+launcher-v8/src/main/assets/brand/android_auto.png
+```
+
+Có thể lấy từ [CarPlay](https://commons.wikimedia.org/wiki/File:Apple_CarPlay_Logo.svg) và [Android Auto](https://commons.wikimedia.org/wiki/File:Android_Auto_icon_(2026_update).png) trên Wikimedia Commons. Git đã bỏ qua hai tệp này. Thiếu tệp thì app dùng biểu tượng trung tính. Hãy tự kiểm tra quy định nhãn hiệu trước khi phân phối APK có logo.
+
 Để tạo bản build theo thiết bị, chỉ chạy bước quét sau khi đã xác nhận quyền và điều kiện an toàn. Lưu hồ sơ vào thư mục riêng ngoài repository công khai:
 
 ```bash
@@ -116,9 +125,9 @@ Ngày 30/12/2026, bản build từ mã nguồn này được cài và chạy tr�
 | CarPlay không dây với iPhone (qua DiPlay) | Kết nối được, đôi lúc hơi giật hình |
 | Chuyển CarPlay ↔ Android Auto | Đạt cả hai chiều: ngắt bên này rồi mở bên kia |
 
-Mới thử trên emulator 1024 × 600: hai nút CarPlay và Android Auto mở thẳng từ Trang chủ và Ứng dụng.
+Mới thử trên emulator 1024 × 600: hai nút CarPlay và Android Auto mở thẳng từ Trang chủ và Ứng dụng; bảng chọn điện thoại (với dữ liệu giả lập).
 
-Chưa thử: Android Auto với điện thoại thật, tắt máy rồi khởi động lại vào ScubyDrive, camera lùi và xi nhan khi đang chiếu, gọi rảnh tay, sử dụng khi xe đang chạy.
+Chưa thử: tên điện thoại đang kết nối trên xe, Android Auto với điện thoại thật, tắt máy rồi khởi động lại vào ScubyDrive, camera lùi và xi nhan khi đang chiếu, gọi rảnh tay, sử dụng khi xe đang chạy.
 
 APK đóng sẵn trong repository là bản cũ hơn, chưa có các tính năng trên. Muốn dùng bản đã thử, hãy tự build từ mã nguồn.
 
@@ -150,7 +159,7 @@ Tiếp theo: thử nốt các mục còn thiếu trên xe khi đỗ, kiểm tra 
 | Kiểm thử | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
 | Thiết kế và ảnh | [docs/](docs/) |
 
-ScubyDrive không truy cập CAN, LIN, MCU, ECU, OBD, firmware, root, camera OEM, API riêng hay dịch vụ xe. Không có quyền overlay hay thành phần tự chạy khi khởi động. App khai báo HOME để chủ xe tự chọn làm màn hình chính, không tự đặt mặc định. Không cài APK lên AHU đang kết nối xe bằng agent, không thay đổi launcher/camera gốc và không bỏ qua cơ chế an toàn. Khả năng hỗ trợ Android không đồng nghĩa với an toàn sử dụng trên xe.
+ScubyDrive không truy cập CAN, LIN, MCU, ECU, OBD, firmware, root, camera OEM hay dịch vụ xe. Để biết điện thoại nào đang kết nối, app gọi hàm ẩn `BluetoothDevice.isConnected()` của Android, chỉ để đọc. Không có quyền overlay hay thành phần tự chạy khi khởi động. App khai báo HOME để chủ xe tự chọn làm màn hình chính, không tự đặt mặc định. Không cài APK lên AHU đang kết nối xe bằng agent, không thay đổi launcher/camera gốc và không bỏ qua cơ chế an toàn. Khả năng hỗ trợ Android không đồng nghĩa với an toàn sử dụng trên xe.
 
 Hoan nghênh báo lỗi và đề xuất tại [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Khi chia sẻ kết quả, dùng fixture giả lập hoặc dữ liệu đã loại bỏ thông tin nhận dạng; không public serial, inventory ứng dụng, khóa ký, hồ sơ AHU thật hay dữ liệu cá nhân.
 

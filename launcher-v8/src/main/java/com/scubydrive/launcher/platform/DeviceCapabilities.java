@@ -14,7 +14,9 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import com.scubydrive.launcher.model.CapabilityPolicy;
 
@@ -42,6 +44,8 @@ public final class DeviceCapabilities {
     public boolean hasBluetoothSettingsIntent;
     public boolean hasPipFeature;
     public boolean isSystemPipSupported;
+    /** Null while the state cannot be read. */
+    private List<BluetoothPhones.Phone> phones;
 
     public DeviceCapabilities(Context context) {
         this.context = context.getApplicationContext();
@@ -70,7 +74,33 @@ public final class DeviceCapabilities {
         hasBluetoothSettingsIntent = canResolve(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         hasPipFeature = pm.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
         isSystemPipSupported = CapabilityPolicy.isSystemPipSupported(Build.VERSION.SDK_INT, hasPipFeature);
-        return !Arrays.equals(before, snapshot());
+        return refreshPhones() | !Arrays.equals(before, snapshot());
+    }
+
+    /** Returns true when a different set of phones is connected. */
+    public boolean refreshPhones() {
+        List<BluetoothPhones.Phone> now = hasBluetoothFeature ? BluetoothPhones.connected() : null;
+        boolean changed = now == null ? phones != null : !now.equals(phones);
+        phones = now;
+        return changed;
+    }
+
+    public String bluetoothStatus() {
+        if (phones == null) {
+            return CapabilityPolicy.bluetoothStatusShort(hasBluetoothFeature, hasBluetoothSettingsIntent);
+        }
+        List<String> names = new ArrayList<>();
+        for (BluetoothPhones.Phone phone : phones) names.add(phone.name);
+        return CapabilityPolicy.connectedPhonesLabel(names);
+    }
+
+    /** Connected phones that can run Android Auto. */
+    public List<BluetoothPhones.Phone> androidPhones() {
+        List<BluetoothPhones.Phone> result = new ArrayList<>();
+        if (phones != null) {
+            for (BluetoothPhones.Phone phone : phones) if (!phone.iphone) result.add(phone);
+        }
+        return result;
     }
 
     private boolean[] snapshot() {

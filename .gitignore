@@ -21,3 +21,6 @@ launcher-plan*.json
 *.private.json
 private/
 scan-output/
+
+# CarPlay / Android Auto logos are trademarks: each builder adds their own copy.
+launcher-v8/src/main/assets/brand/*.png

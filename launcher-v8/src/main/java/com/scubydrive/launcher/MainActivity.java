@@ -1,11 +1,18 @@
 package com.scubydrive.launcher;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.media.AudioPlaybackConfiguration;
@@ -33,6 +40,7 @@ import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.model.TpmsReadings;
+import com.scubydrive.launcher.platform.BluetoothPhones;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
 import com.scubydrive.launcher.platform.ProjectionSwitch;
 import com.scubydrive.launcher.platform.TpmsLogReader;
@@ -66,6 +74,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final long TPMS_CHECK_MS = 5000L;
     /** Time for the projection app being closed to release Wi-Fi Direct. */
     private static final long PROJECTION_RELEASE_MS = 1500L;
+    /** Bluetooth reports a phone slightly before its state can be read back. */
+    private static final long PHONE_SETTLE_MS = 700L;
 
     private final LauncherState state = new LauncherState();
     private final WallpaperLoader wallpaperLoader = new WallpaperLoader();
@@ -119,10 +129,32 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         }
     };
 
+    /** Phone picked for Android Auto; null lets Open Headunit use the last one. */
+    private String androidAutoPhone;
+    private AlertDialog phoneChooser;
+
     private final Runnable openAndroidAuto = new Runnable() {
         @Override
         public void run() {
             caps.launchAllowlistedPackage(CapabilityPolicy.PKG_OPEN_HEADUNIT);
+            if (androidAutoPhone != null) {
+                ProjectionSwitch.connectAndroidAuto(MainActivity.this, androidAutoPhone);
+            }
+        }
+    };
+
+    private final Runnable phoneCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (caps.refreshPhones() && resumed && !inPipMode) renderCurrentState();
+        }
+    };
+
+    private final BroadcastReceiver phoneReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            clockHandler.removeCallbacks(phoneCheck);
+            clockHandler.postDelayed(phoneCheck, PHONE_SETTLE_MS);
         }
     };
 
@@ -182,6 +214,10 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         updateClockViews();
         scheduleNextMinuteTick();
         caps.watchPlayback(playbackCallback, clockHandler);
+        IntentFilter phoneEvents = new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
+        phoneEvents.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
+        phoneEvents.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
+        registerReceiver(phoneReceiver, phoneEvents);
         clockHandler.removeCallbacks(tpmsCheck);
         if (caps.tpmsAppInstalled && tpmsReader.isPermitted()) clockHandler.post(tpmsCheck);
         if (firstResume) {
@@ -221,6 +257,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         cancelPendingProjection();
         resumed = false;
         caps.unwatchPlayback(playbackCallback);
+        unregisterReceiver(phoneReceiver);
+        clockHandler.removeCallbacks(phoneCheck);
         clockHandler.removeCallbacks(tpmsCheck);
         tpmsReader.stop();
         clockHandler.removeCallbacks(musicCheck);
@@ -507,8 +545,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         // Build/bench details live in Settings; the header only shows what helps the driver.
         if (rm.widthDp >= 640) {
             String btText = (rm.widthDp >= 960 ? "Bluetooth · " : "BT · ")
-                    + CapabilityPolicy.bluetoothStatusShort(
-                    caps.hasBluetoothFeature, caps.hasBluetoothSettingsIntent);
+                    + caps.bluetoothStatus();
             LinearLayout btPill = UiFactory.statusPill(this, btText, R.drawable.ic_bluetooth,
                     pal.pillNeutralBg, pal.pillNeutralStroke, pal.textPrimary,
                     pal.primary, rm.sp(15f),
@@ -829,8 +866,55 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         cancelPendingProjection();
         if (!caps.openHeadunitInstalled) {
             caps.launchOrExplain(CapabilityPolicy.PKG_ANDROID_AUTO, "Chưa cài Android Auto trên thiết bị này.");
-        } else if (ProjectionSwitch.stopCarPlay()) {
-            caps.toast("Đang ngắt CarPlay để mở Android Auto…");
+            return;
+        }
+        caps.refreshPhones();
+        List<BluetoothPhones.Phone> phones = caps.androidPhones();
+        if (phones.size() > 1) {
+            chooseAndroidPhone(phones);
+        } else {
+            // A running session keeps its phone; only a fresh start needs to be told which one.
+            boolean fresh = phones.size() == 1 && !ProjectionSwitch.mayAndroidAutoBeRunning();
+            startAndroidAuto(fresh ? phones.get(0).address : null);
+        }
+    }
+
+    private void chooseAndroidPhone(List<BluetoothPhones.Phone> phones) {
+        ThemePalette pal = ThemePalette.of(state.theme);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        int pad = UiFactory.dp(this, 16);
+        list.setPadding(pad, pad, pad, pad);
+        list.setBackground(UiFactory.roundRect(this, pal.cardElevated, pal.cardStroke, 1f, 24f));
+        list.addView(UiFactory.title(this, "Chọn điện thoại", 22f, pal.textPrimary, true));
+        for (final BluetoothPhones.Phone phone : phones) {
+            list.addView(UiFactory.vSpacer(this, 10));
+            list.addView(UiFactory.pillButton(this, pal, currentMetrics(), phone.name, 0, true, 18f,
+                    new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            closePhoneChooser();
+                            startAndroidAuto(phone.address);
+                        }
+                    }));
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(list);
+        phoneChooser = new AlertDialog.Builder(this).setView(scroll).create();
+        if (phoneChooser.getWindow() != null) {
+            phoneChooser.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        phoneChooser.show();
+    }
+
+    private void closePhoneChooser() {
+        if (phoneChooser != null) phoneChooser.dismiss();
+        phoneChooser = null;
+    }
+
+    private void startAndroidAuto(String address) {
+        androidAutoPhone = address;
+        if (ProjectionSwitch.stopCarPlay()) {
+            caps.toast("Đang chuyển sang Android Auto…");
             clockHandler.postDelayed(openAndroidAuto, PROJECTION_RELEASE_MS);
         } else {
             if (caps.diplayInstalled && !ProjectionSwitch.canSeeCarPlay()) {
@@ -843,7 +927,9 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         cancelPendingProjection();
         if (!caps.diplayInstalled) {
             caps.toast("Chưa cài CarPlay trên thiết bị này.");
-        } else if (!caps.openHeadunitInstalled || ProjectionSwitch.isCarPlayRunning()) {
+        } else if (ProjectionSwitch.showCarPlay()) {
+            return;
+        } else if (!caps.openHeadunitInstalled || !ProjectionSwitch.mayAndroidAutoBeRunning()) {
             openCarPlay.run();
         } else {
             ProjectionSwitch.stopAndroidAuto(this);
@@ -853,6 +939,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     }
 
     private void cancelPendingProjection() {
+        closePhoneChooser();
         clockHandler.removeCallbacks(openCarPlay);
         clockHandler.removeCallbacks(openAndroidAuto);
     }

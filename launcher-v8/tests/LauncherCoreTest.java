@@ -5,6 +5,8 @@ import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.model.TpmsReadings;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /** Pure Java regression test suite for ScubyDrive V8 core models and safety policies. */
@@ -20,6 +22,12 @@ public final class LauncherCoreTest {
     }
 
     public static void main(String[] args) {
+        assertEq("Chưa kết nối", CapabilityPolicy.connectedPhonesLabel(Collections.<String>emptyList()), "no phone");
+        assertEq("Máy A", CapabilityPolicy.connectedPhonesLabel(Collections.singletonList("Máy A")), "one phone");
+        assertEq("Máy A +1", CapabilityPolicy.connectedPhonesLabel(Arrays.asList("Máy A", "Máy B")), "two phones");
+        assertEq(28, CapabilityPolicy.connectedPhonesLabel(Collections.singletonList(
+                "Điện thoại có tên rất là dài dòng")).length(), "long name cut");
+
         // 0. Only DiPlay's own connection notification may be used to end CarPlay
         assertTrue(CapabilityPolicy.isCarPlaySession("com.shihab.diplay", "diplay_connection", 1), "DiPlay session");
         assertTrue(!CapabilityPolicy.isCarPlaySession("com.other.app", "diplay_connection", 1), "other app ignored");

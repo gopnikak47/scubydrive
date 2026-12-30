@@ -10,6 +10,8 @@
 
     <!-- Tire values only: stays denied until the owner grants it over adb. -->
     <uses-permission android:name="android.permission.READ_LOGS" />
+    <!-- Name of the connected phone; no scanning or pairing. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
 
     <!-- Android 11+ package visibility declarations (zero runtime permissions required). -->
     <queries>

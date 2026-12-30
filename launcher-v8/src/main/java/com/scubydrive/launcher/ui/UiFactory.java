@@ -2,6 +2,8 @@ package com.scubydrive.launcher.ui;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -13,6 +15,9 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 
@@ -136,6 +141,25 @@ public final class UiFactory {
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(ctx, sizeDp), dp(ctx, sizeDp));
         iv.setLayoutParams(lp);
+        return iv;
+    }
+
+    /** Optional logo the builder placed in assets/brand; null keeps the neutral icon. */
+    public static ImageView brandLogo(Context ctx, String name, int sizeDp) {
+        int px = dp(ctx, sizeDp);
+        Bitmap logo;
+        try (InputStream in = ctx.getAssets().open("brand/" + name + ".png")) {
+            logo = BitmapFactory.decodeStream(in);
+        } catch (IOException ex) {
+            return null;
+        }
+        if (logo == null) return null;
+        int longest = Math.max(logo.getWidth(), logo.getHeight());
+        ImageView iv = new ImageView(ctx);
+        iv.setImageBitmap(Bitmap.createScaledBitmap(logo, Math.max(1, logo.getWidth() * px / longest),
+                Math.max(1, logo.getHeight() * px / longest), true));
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(px, px));
         return iv;
     }
 

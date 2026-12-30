@@ -1,5 +1,7 @@
 package com.scubydrive.launcher.model;
 
+import java.util.List;
+
 import java.util.Arrays;
 
 /**
@@ -15,6 +17,7 @@ public final class CapabilityPolicy {
     public static final String PKG_OPEN_HEADUNIT = "com.andrerinas.headunitrevived";
     public static final String PKG_DIPLAY = "com.shihab.diplay";
     public static final String OPEN_HEADUNIT_RECEIVER = "com.andrerinas.openheadunit.automation.AutomationReceiver";
+    public static final String ACTION_OPEN_HEADUNIT_CONNECT = "com.andrerinas.openheadunit.ACTION_CONNECT";
     public static final String ACTION_OPEN_HEADUNIT_EXIT = "com.andrerinas.openheadunit.ACTION_EXIT";
     private static final String DIPLAY_SESSION_CHANNEL = "diplay_connection";
     /** USB receiver tire pressure app. It publishes no readings, so ScubyDrive opens it and shows none itself. */
@@ -24,6 +27,7 @@ public final class CapabilityPolicy {
     public static final String PKG_YOUTUBE = "com.google.android.youtube";
 
     public static final int MIN_PIP_SDK = 26;
+    private static final int MAX_PHONE_NAME = 28;
 
     private CapabilityPolicy() {}
 
@@ -78,6 +82,14 @@ public final class CapabilityPolicy {
             return "Mở cài đặt";
         }
         return "Chưa xác minh";
+    }
+
+    /** Names of phones connected right now; long names are cut so the header keeps its clock. */
+    public static String connectedPhonesLabel(List<String> names) {
+        if (names.isEmpty()) return "Chưa kết nối";
+        String first = names.get(0);
+        if (first.length() > MAX_PHONE_NAME) first = first.substring(0, MAX_PHONE_NAME - 1).trim() + "…";
+        return names.size() == 1 ? first : first + " +" + (names.size() - 1);
     }
 
     public static String bluetoothStatusDetail(boolean hasBtFeature, boolean hasSettingsIntent) {
