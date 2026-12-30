@@ -21,6 +21,14 @@ MAX_OUTPUT = 16384
 TIMEOUT_SECONDS = 10
 SERIAL_PATTERN = r"[A-Za-z0-9][A-Za-z0-9_.:\-]{0,127}"
 
+# Harmless notices printed by "adb devices" when it has to start its local server.
+DAEMON_NOTICE = re.compile(r"\* daemon (?:not running[;.] starting (?:it )?now\b.*|started successfully.*)")
+
+
+def _drop_daemon_notices(text: str) -> str:
+    return "\n".join(s for s in text.splitlines() if not DAEMON_NOTICE.fullmatch(s.strip()))
+
+
 class ScanError(RuntimeError):
     """Generic, identifier-free failure; do not repeat an unexpected query."""
 
@@ -78,11 +86,14 @@ def run_adb(argv: tuple[str, ...]) -> str:
         raise ScanError("ADB query timed out; stop without retrying.") from None
     except (OSError, UnicodeError):
         raise ScanError("ADB query could not be completed; stop.") from None
-    if result.returncode != 0 or result.stderr.strip():
+    stdout, stderr = result.stdout, result.stderr
+    if argv == ("devices",):
+        stdout, stderr = _drop_daemon_notices(stdout), _drop_daemon_notices(stderr)
+    if result.returncode != 0 or stderr.strip():
         raise ScanError("ADB returned an error or unexpected diagnostic; stop.") from None
-    if len(result.stdout.encode("utf-8")) > MAX_OUTPUT or "\x00" in result.stdout:
+    if len(stdout.encode("utf-8")) > MAX_OUTPUT or "\x00" in stdout:
         raise ScanError("Unexpected ADB output size/format; stop.") from None
-    return result.stdout
+    return stdout
 
 
 def _validate_serial(serial: str) -> None:
@@ -168,7 +179,7 @@ def _storage(value: str) -> dict[str, int]:
         lines[0].strip(), re.I,
     ):
         raise ScanError("Unexpected /data storage response; stop.")
-    m = re.fullmatch(r"\S+\s+([0-9]+)\s+([0-9]+)\s+([0-9]+)\s+([0-9]+)%\s+/data", lines[1].strip())
+    m = re.fullmatch(r"\S+\s+([0-9]+)\s+([0-9]+)\s+([0-9]+)\s+([0-9]+)%\s+/data(?:/user/0)?", lines[1].strip())
     if not m:
         raise ScanError("Unexpected /data storage row; stop.")
     total, used, available, util = [int(v) for v in m.groups()]

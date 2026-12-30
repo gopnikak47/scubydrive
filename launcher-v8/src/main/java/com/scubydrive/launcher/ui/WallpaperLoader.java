@@ -24,7 +24,7 @@ public final class WallpaperLoader {
     private static final Map<String, Bitmap> CACHE = new LinkedHashMap<String, Bitmap>(4, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Bitmap> eldest) {
-            return size() > 2;
+            return size() > 8;
         }
     };
 
@@ -46,8 +46,8 @@ public final class WallpaperLoader {
     public void loadInto(final Context context, final ImageView target,
                          LauncherState.WallpaperId id, final int maxDimPx) {
         final int resId = resIdFor(id);
-        if (resId == currentResId && target.getDrawable() != null) {
-            return;
+        if (resId == currentResId) {
+            return; // Already shown or already being decoded.
         }
         currentResId = resId;
         final int token = ++generation;
@@ -57,10 +57,13 @@ public final class WallpaperLoader {
             @Override
             public void run() {
                 final Bitmap bmp = decodeSampled(appCtx, resId, maxDimPx);
-                if (bmp == null) return;
                 MAIN.post(new Runnable() {
                     @Override
                     public void run() {
+                        if (bmp == null) {
+                            if (token == generation) currentResId = 0; // Allow a later retry.
+                            return;
+                        }
                         if (token != generation) {
                             bmp.recycle();
                             return;

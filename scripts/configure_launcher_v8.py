@@ -124,10 +124,14 @@ public final class PlanConfig {{
 
 
 def render_manifest(template_text, cfg):
+    # From target API 36 Android stops calling onBackPressed() unless the app opts out.
+    # The attribute only exists since API 33, so older compile SDKs must not see it.
+    back_compat = ('\n        android:enableOnBackInvokedCallback="false"' if cfg["target_sdk"] >= 33 else "")
     return (
         template_text
         .replace("@MIN_SDK@", str(cfg["min_sdk"]))
         .replace("@TARGET_SDK@", str(cfg["target_sdk"]))
+        .replace("@BACK_COMPAT@", back_compat)
     )
 
 

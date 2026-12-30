@@ -13,6 +13,8 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import java.util.Arrays;
+
 import com.scubydrive.launcher.model.CapabilityPolicy;
 
 /**
@@ -42,7 +44,9 @@ public final class DeviceCapabilities {
         refresh();
     }
 
-    public void refresh() {
+    /** Re-probes public capabilities; returns true when anything shown in the UI changed. */
+    public boolean refresh() {
+        boolean[] before = snapshot();
         mapsInstalled = canLaunchPackage(CapabilityPolicy.PKG_MAPS);
         youtubeMusicInstalled = canLaunchPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC);
         spotifyInstalled = canLaunchPackage(CapabilityPolicy.PKG_SPOTIFY);
@@ -55,6 +59,13 @@ public final class DeviceCapabilities {
         hasPipFeature = Build.VERSION.SDK_INT >= 24
                 && pm.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
         isSystemPipSupported = CapabilityPolicy.isSystemPipSupported(Build.VERSION.SDK_INT, hasPipFeature);
+        return !Arrays.equals(before, snapshot());
+    }
+
+    private boolean[] snapshot() {
+        return new boolean[]{mapsInstalled, youtubeMusicInstalled, spotifyInstalled, androidAutoInstalled,
+                hasGeoIntent, hasMusicCategoryIntent, hasDialerIntent, hasBluetoothFeature,
+                hasBluetoothSettingsIntent, hasPipFeature, isSystemPipSupported};
     }
 
     public boolean isPackageAvailableForSlot(String slotId) {
@@ -111,6 +122,15 @@ public final class DeviceCapabilities {
             return false;
         }
         return launchSafe(intent, "Không thể mở ứng dụng.");
+    }
+
+    /** Direct app button: always tells the user why nothing opened. */
+    public void launchOrExplain(String pkg, String notInstalledMsg) {
+        if (canLaunchPackage(pkg)) {
+            launchAllowlistedPackage(pkg);
+        } else {
+            toast(notInstalledMsg);
+        }
     }
 
     public boolean launchPreferredAudioApp(String audioId) {

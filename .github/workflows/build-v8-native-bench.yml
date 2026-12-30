@@ -1,7 +1,7 @@
 name: Build ScubyDrive V8 Native Bench
 on:
   push:
-    branches: [main, feat/v8-native-launcher]
+    branches: [main, feat/v8-native-launcher, claude/adoring-edison-0821pd]
     paths:
       - 'launcher-v8/**'
       - 'scripts/configure_launcher_v8.py'
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e6cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Run offline unit and regression tests

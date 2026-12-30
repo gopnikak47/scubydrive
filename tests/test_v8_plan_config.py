@@ -16,6 +16,14 @@ class TestV8PlanConfig(unittest.TestCase):
         self.template = (ROOT / "launcher-v8/src/main/AndroidManifest.template.xml").read_text(encoding="utf-8")
         self.fixtures = ROOT / "launcher-v8/fixtures"
 
+    def test_back_key_opt_out_only_where_supported(self):
+        plan = json.loads((self.fixtures / "synthetic_plan_api29_2000x1200.json").read_text(encoding="utf-8"))
+        cfg = cfg_v8.validate_and_extract(plan)
+        for target, expected in ((29, False), (32, False), (33, True), (36, True)):
+            xml = cfg_v8.render_manifest(self.template, dict(cfg, target_sdk=target))
+            self.assertEqual('enableOnBackInvokedCallback="false"' in xml, expected)
+            self.assertNotIn("@", xml.replace("@string", "").replace("@style", "").replace("@drawable", ""))
+
     def test_all_synthetic_fixtures_generate_valid_config(self):
         expected = {
             "synthetic_scan_api29_2000x1200.json": (21, 29, "balanced", "wide_two_pane", 2000, 1200, 240),

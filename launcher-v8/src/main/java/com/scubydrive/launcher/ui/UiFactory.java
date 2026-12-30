@@ -137,6 +137,20 @@ public final class UiFactory {
         return iv;
     }
 
+    /** Image that fills its slot but never dictates height, so large bitmaps cannot stretch a scrolling screen. */
+    public static ImageView backdropImage(Context ctx) {
+        return new ImageView(ctx) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                if (View.MeasureSpec.getMode(heightSpec) == View.MeasureSpec.UNSPECIFIED) {
+                    setMeasuredDimension(View.MeasureSpec.getSize(widthSpec), 0);
+                } else {
+                    super.onMeasure(widthSpec, heightSpec);
+                }
+            }
+        };
+    }
+
     public static LinearLayout iconCircle(Context ctx, int resId, int circleDp, int iconDp,
                                           int bgColor, int tintColor) {
         LinearLayout wrap = new LinearLayout(ctx);

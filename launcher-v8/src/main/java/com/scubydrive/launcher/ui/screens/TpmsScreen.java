@@ -47,8 +47,8 @@ public final class TpmsScreen {
         FrameLayout carCard = new FrameLayout(ctx);
         carCard.setBackground(UiFactory.roundRect(ctx, pal.carMatteBg, pal.cardStroke, 1f, 22f));
         carCard.setClipToOutline(true);
-        ImageView carIv = new ImageView(ctx);
-        carIv.setImageBitmap(WallpaperLoader.decodeSampled(ctx, R.drawable.car_top_silhouette, 320));
+        ImageView carIv = UiFactory.backdropImage(ctx);
+        WallpaperLoader.loadDrawableAsync(ctx, carIv, R.drawable.car_top_silhouette, 320);
         carIv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int carPad = UiFactory.dp(ctx, 10);
         carIv.setPadding(carPad, carPad, carPad, carPad);
@@ -124,11 +124,13 @@ public final class TpmsScreen {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
         card.setBackground(UiFactory.roundRect(ctx, pal.cardElevated, pal.cardStroke, 1f, 20f));
-        card.setPadding(UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 16), UiFactory.dp(ctx, 18), UiFactory.dp(ctx, 16));
+        boolean tight = rm.compactHeight || !rm.twoPane;
+        int padV = UiFactory.dp(ctx, tight ? 8 : 16);
+        card.setPadding(UiFactory.dp(ctx, 18), padV, UiFactory.dp(ctx, 18), padV);
         card.addView(UiFactory.title(ctx, label, rm.sp(17f), pal.textSecondary, false));
-        card.addView(UiFactory.vSpacer(ctx, 14));
-        card.addView(UiFactory.title(ctx, value, rm.sp(38f), pal.textPrimary, true));
-        card.addView(UiFactory.vSpacer(ctx, 12));
+        card.addView(UiFactory.vSpacer(ctx, tight ? 4 : 14));
+        card.addView(UiFactory.title(ctx, value, rm.sp(tight ? 28f : 38f), pal.textPrimary, true));
+        card.addView(UiFactory.vSpacer(ctx, tight ? 4 : 12));
         card.addView(UiFactory.body(ctx, status, rm.sp(13.5f), pal.textMuted));
         return card;
     }

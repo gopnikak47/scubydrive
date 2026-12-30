@@ -51,7 +51,7 @@ public final class AudioScreen {
 
         // Right playback card
         LinearLayout right = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
-        int pad = UiFactory.dp(ctx, 26);
+        int pad = UiFactory.dp(ctx, rm.compactHeight ? 14 : 26);
         right.setPadding(pad, pad, pad, pad);
 
         LinearLayout topRow = new LinearLayout(ctx);
@@ -61,7 +61,8 @@ public final class AudioScreen {
         topRow.addView(UiFactory.title(ctx, active ? "Âm thanh đang phát" : "Chưa có phiên phát",
                 rm.sp(15.5f), active ? pal.primary : pal.textSecondary, true));
         topRow.addView(UiFactory.hSpacer(ctx, 10));
-        topRow.addView(UiFactory.statusPill(ctx, HomeScreen.audioSourceLabel(host.state.preferredAudioId),
+        // The large title below repeats the source, so narrow displays drop the pill.
+        if (rm.widthDp >= 1000) topRow.addView(UiFactory.statusPill(ctx, HomeScreen.audioSourceLabel(host.state.preferredAudioId),
                 R.drawable.ic_music, pal.cardElevated, pal.cardStroke,
                 pal.textPrimary, pal.primary, rm.sp(12.5f), null));
         topRow.addView(new View(ctx), UiFactory.weightCol(0, 1, 1f));
@@ -82,7 +83,7 @@ public final class AudioScreen {
                        : "Không hiển thị bài hát giả. Mở ứng dụng nhạc chính thức để bắt đầu phát.",
                 rm.sp(16f), pal.textSecondary));
 
-        right.addView(UiFactory.vSpacer(ctx, 26));
+        right.addView(UiFactory.vSpacer(ctx, rm.compactHeight ? 10 : 26));
 
         // Centered Prev / Large Mint Play-Pause / Next buttons matching 13-v6.jpg
         LinearLayout transport = new LinearLayout(ctx);
@@ -202,7 +203,8 @@ public final class AudioScreen {
         LinearLayout bottomBar = UiFactory.card(ctx, pal, 22f, false);
         bottomBar.setOrientation(LinearLayout.HORIZONTAL);
         bottomBar.setGravity(Gravity.CENTER_VERTICAL);
-        bottomBar.setPadding(UiFactory.dp(ctx, 20), UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 20), UiFactory.dp(ctx, 14));
+        bottomBar.setPadding(UiFactory.dp(ctx, 20), UiFactory.dp(ctx, rm.compactHeight ? 6 : 14),
+                UiFactory.dp(ctx, 20), UiFactory.dp(ctx, rm.compactHeight ? 6 : 14));
         bottomBar.addView(UiFactory.icon(ctx, R.drawable.ic_music, 22, pal.primary));
         bottomBar.addView(UiFactory.hSpacer(ctx, 14));
         LinearLayout info = new LinearLayout(ctx);
@@ -241,13 +243,13 @@ public final class AudioScreen {
         if (selected) {
             card.setBackground(UiFactory.roundRect(ctx, pal.cardSurface, pal.cardStrokeActive, 1.5f, rm.cardRadiusDp));
         }
-        int pad = UiFactory.dp(ctx, 22);
+        int pad = UiFactory.dp(ctx, rm.compactHeight ? 12 : 22);
         card.setPadding(pad, pad, pad, pad);
 
         LinearLayout hdr = new LinearLayout(ctx);
         hdr.setOrientation(LinearLayout.HORIZONTAL);
         hdr.setGravity(Gravity.CENTER_VERTICAL);
-        hdr.addView(UiFactory.iconCircle(ctx, iconRes, 50, 24,
+        hdr.addView(UiFactory.iconCircle(ctx, iconRes, rm.compactHeight ? 40 : 50, rm.compactHeight ? 20 : 24,
                 pal.dark ? 0xFF283130 : 0xFFE0ECE9, iconColor));
         hdr.addView(UiFactory.hSpacer(ctx, 14));
         LinearLayout txt = new LinearLayout(ctx);
@@ -259,7 +261,7 @@ public final class AudioScreen {
         card.addView(hdr);
 
         card.addView(new View(ctx), new LinearLayout.LayoutParams(1, 0, 1f));
-        card.addView(UiFactory.vSpacer(ctx, 14));
+        card.addView(UiFactory.vSpacer(ctx, rm.compactHeight ? 6 : 14));
         card.addView(UiFactory.pillButton(ctx, pal, rm, btnLabel, 0, selected, onClick));
         return card;
     }

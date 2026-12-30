@@ -17,11 +17,13 @@ import android.util.Log;
 import android.util.Rational;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.scubydrive.launcher.config.PlanConfig;
@@ -54,6 +56,7 @@ import java.util.Locale;
 public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final String TAG = "ScubyDriveStartup";
     private static final String PREFS = "scubydrive_v8_prefs";
+    private static final String STATE_SCREEN = "current_screen";
 
     private final LauncherState state = new LauncherState();
     private final WallpaperLoader wallpaperLoader = new WallpaperLoader();
@@ -70,6 +73,9 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private TextView headerSubtitleView;
     private boolean inPipMode = false;
     private boolean resumed = false;
+    private boolean firstResume = true;
+    private boolean renderedMusicActive = false;
+    private LauncherState.Screen renderedScreen = null;
     private long createStartMs = 0L;
     private long lastStartupMs = 0L;
     private boolean startupReported = false;
@@ -92,7 +98,12 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         caps = new DeviceCapabilities(this);
         UiFactory.initFonts(this);
         loadPrefs();
-        applyScreenIntent(getIntent());
+        if (savedInstanceState != null) {
+            // Recreated by the system: keep the user's screen instead of replaying the launch intent.
+            state.currentScreen = LauncherState.parseScreenExtra(savedInstanceState.getString(STATE_SCREEN));
+        } else {
+            applyScreenIntent(getIntent());
+        }
 
         setupRootShell();
         renderCurrentState();
@@ -111,12 +122,38 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        caps.refresh();
         updateClockViews();
         scheduleNextMinuteTick();
-        if (!inPipMode) {
+        if (firstResume) {
+            // onCreate has just probed capabilities and rendered; do not build the UI twice.
+            firstResume = false;
+            return;
+        }
+        boolean capsChanged = caps.refresh();
+        if (!inPipMode && (capsChanged || renderedMusicActive != caps.isMusicActive())) {
             renderCurrentState();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_SCREEN, state.currentScreen.name());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (inPipMode) {
+            updateClockViews();
+            scheduleNextMinuteTick();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        clockHandler.removeCallbacks(clockTick);
+        super.onStop();
     }
 
     @Override
@@ -139,6 +176,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
         inPipMode = isInPictureInPictureMode;
         renderCurrentState();
+        // A PiP window is visible but paused, so its clock must keep ticking until onStop.
+        scheduleNextMinuteTick();
     }
 
     @Override
@@ -234,7 +273,14 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             getWindow().setNavigationBarColor(pal.dark ? 0xFF0C1011 : 0xFFE3EAE8);
         }
 
+        // Keep the scroll position when the same screen is only being refreshed.
+        ScrollView oldScroll = renderedScreen == state.currentScreen ? findScroll(contentSlot) : null;
+        final int restoreY = oldScroll != null ? oldScroll.getScrollY() : 0;
+        renderedScreen = state.currentScreen;
+        renderedMusicActive = caps.isMusicActive();
+
         shellColumn.removeAllViews();
+        contentSlot = null;
         applyShellPadding();
 
         if (inPipMode) {
@@ -252,7 +298,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
         // 2. Main screen content slot
         contentSlot = new FrameLayout(this);
-        View screenView = buildScreenView(host, clockText, dateText);
+        View screenView = scrollIfNeeded(buildScreenView(host, clockText, dateText));
         contentSlot.addView(screenView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         shellColumn.addView(contentSlot, new LinearLayout.LayoutParams(
@@ -261,6 +307,62 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         // 3. Bottom 3-pill Material 3 automotive dock (Trang chủ | Ứng dụng | Cài đặt)
         shellColumn.addView(UiFactory.vSpacer(this, rm.compactHeight ? 8 : 12));
         shellColumn.addView(buildDock(host));
+
+        final ScrollView newScroll = restoreY > 0 ? findScroll(contentSlot) : null;
+        if (newScroll != null) {
+            newScroll.post(new Runnable() {
+                @Override public void run() { newScroll.scrollTo(0, restoreY); }
+            });
+        }
+    }
+
+    /**
+     * Short displays (800x480, 1024x600) cannot always fit a whole screen. A filled viewport keeps the
+     * weighted layout when it fits and scrolls instead of clipping buttons when it does not.
+     */
+    private View scrollIfNeeded(View screen) {
+        if (findScroll(screen) != null) return screen;
+        stretchRowSpacers(screen);
+        ScrollView sv = new ScrollView(this);
+        sv.setFillViewport(true);
+        sv.setScrollbarFadingEnabled(false);
+        sv.addView(screen, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        return sv;
+    }
+
+    /**
+     * In a row of full-height columns, one 1px-high spacer makes LinearLayout report a 1px natural height,
+     * which would hide the overflow from the ScrollView. Let those spacers match the row instead.
+     */
+    private static void stretchRowSpacers(View view) {
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        boolean fullHeightColumns = group instanceof LinearLayout
+                && ((LinearLayout) group).getOrientation() == LinearLayout.HORIZONTAL;
+        boolean anyColumn = false;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            stretchRowSpacers(group.getChildAt(i));
+            int h = group.getChildAt(i).getLayoutParams().height;
+            if (h == ViewGroup.LayoutParams.MATCH_PARENT) anyColumn = true;
+            else if (h != 1) fullHeightColumns = false;
+        }
+        if (!fullHeightColumns || !anyColumn) return;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            group.getChildAt(i).getLayoutParams().height = ViewGroup.LayoutParams.MATCH_PARENT;
+        }
+    }
+
+    private static ScrollView findScroll(View view) {
+        if (view instanceof ScrollView) return (ScrollView) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                ScrollView found = findScroll(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private void renderCompactPipView(ThemePalette pal, ResponsiveMetrics rm) {
@@ -269,7 +371,9 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         pip.setPadding(UiFactory.dp(this, 10), UiFactory.dp(this, 8), UiFactory.dp(this, 10), UiFactory.dp(this, 8));
         pip.addView(UiFactory.icon(this, R.drawable.ic_nav, 24, pal.primary));
         pip.addView(UiFactory.vSpacer(this, 4));
-        pip.addView(UiFactory.title(this, formatClock(), 18f, pal.textPrimary, true));
+        headerClockView = UiFactory.title(this, formatClock(), 18f, pal.textPrimary, true);
+        headerSubtitleView = null;
+        pip.addView(headerClockView);
         pip.addView(UiFactory.body(this, "ScubyDrive PiP", 11f, pal.textSecondary));
         shellColumn.addView(pip, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
@@ -306,7 +410,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             hdr.addView(UiFactory.hSpacer(this, 12));
         }
 
-        headerClockView = UiFactory.title(this, clockText, rm.sp(48f), pal.textPrimary, true);
+        headerClockView = UiFactory.title(this, clockText, rm.sp(rm.compactHeight ? 40f : 48f), pal.textPrimary, true);
         hdr.addView(headerClockView);
         hdr.addView(UiFactory.hSpacer(this, 16));
 
@@ -516,7 +620,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     private void scheduleNextMinuteTick() {
         clockHandler.removeCallbacks(clockTick);
-        if (!resumed) return;
+        if (!resumed && !inPipMode) return;
         Calendar cal = Calendar.getInstance();
         long msToNextMin = (60L - cal.get(Calendar.SECOND)) * 1000L - cal.get(Calendar.MILLISECOND) + 50L;
         clockHandler.postDelayed(clockTick, Math.max(1000L, msToNextMin));
@@ -631,13 +735,15 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     @Override public void launchMaps() { caps.launchMaps(); }
     @Override public void launchPreferredAudio() { caps.launchPreferredAudioApp(state.preferredAudioId); }
-    @Override public void launchSpotify() { caps.launchAllowlistedPackage(CapabilityPolicy.PKG_SPOTIFY); }
-    @Override public void launchYouTubeMusic() { caps.launchAllowlistedPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC); }
+    @Override public void launchSpotify() {
+        caps.launchOrExplain(CapabilityPolicy.PKG_SPOTIFY, "Chưa cài đặt Spotify trên thiết bị này.");
+    }
+    @Override public void launchYouTubeMusic() {
+        caps.launchOrExplain(CapabilityPolicy.PKG_YOUTUBE_MUSIC, "Chưa cài đặt YouTube Music trên thiết bị này.");
+    }
     @Override public void launchLocalMusic() { caps.launchMusicCategory(); }
     @Override public void launchAndroidAuto() {
-        if (!caps.launchAllowlistedPackage(CapabilityPolicy.PKG_ANDROID_AUTO)) {
-            caps.toast("Chưa cài đặt Android Auto chính thức.");
-        }
+        caps.launchOrExplain(CapabilityPolicy.PKG_ANDROID_AUTO, "Chưa cài đặt Android Auto chính thức.");
     }
     @Override public void launchDialer() { caps.launchDialer(); }
     @Override public void launchBluetoothSettings() { caps.launchBluetoothSettings(); }

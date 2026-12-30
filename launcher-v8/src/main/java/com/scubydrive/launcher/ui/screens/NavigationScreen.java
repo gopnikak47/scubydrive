@@ -22,6 +22,12 @@ import com.scubydrive.launcher.ui.UiFactory;
 public final class NavigationScreen {
     private NavigationScreen() {}
 
+    /** Explicit size: MATCH_PARENT pills next to a 1px spacer would collapse this column to 1px. */
+    private static LinearLayout.LayoutParams wrapContent() {
+        return new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+    }
+
     public static View build(final ScreenHost host) {
         Context ctx = host.context;
         ThemePalette pal = host.pal;
@@ -41,11 +47,11 @@ public final class NavigationScreen {
         topBadges.setOrientation(LinearLayout.VERTICAL);
         topBadges.addView(UiFactory.statusPill(ctx, "Ưu tiên camera gốc OEM", R.drawable.ic_info,
                 pal.dark ? 0xD91A2224 : 0xEBFFFFFF, pal.cardStroke,
-                pal.textPrimary, pal.primary, rm.sp(13f), null));
+                pal.textPrimary, pal.primary, rm.sp(13f), null), wrapContent());
         topBadges.addView(UiFactory.vSpacer(ctx, 8));
         topBadges.addView(UiFactory.statusPill(ctx, "Sơ đồ minh họa · Không phải GPS thật", 0,
                 pal.dark ? 0xCC161B1D : 0xE6FFFFFF, pal.cardStroke,
-                pal.textSecondary, pal.textSecondary, rm.sp(12.5f), null));
+                pal.textSecondary, pal.textSecondary, rm.sp(12.5f), null), wrapContent());
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.START);

@@ -40,7 +40,7 @@ public final class MapPreviewView extends FrameLayout {
                 new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         // Layer 2: original high-detail dark/light navigation map illustration
-        ImageView mapImg = new ImageView(context);
+        ImageView mapImg = UiFactory.backdropImage(context);
         mapImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int resId = pal.dark ? R.drawable.map_preview_dark : R.drawable.map_preview_light;
         int maxPx = Math.min(rm.wallpaperMaxPx, 1024);

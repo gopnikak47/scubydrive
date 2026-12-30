@@ -29,8 +29,8 @@ for (const s of ['settings','widgets','wallpaper','pair','help','library','pip',
   act("nav:"+s);state("main",/Chỉ chỉnh khi đã đỗ/);
 }
 act("mode");state("header",/Demo · Đã đỗ/);state("main",/Boot Diagnostics/);state("main",/Chưa đo/);state("main",/Không can thiệp/);act("nav:pip");state("main",/Bản xem trước PiP/);
-act("nav:bluetooth");state("main",/Chưa có thiết bị/);act("nav:pair");state("main",/Hanh&#39;s Pixel 11 Fold/);
-act("pair");state("main",/Hanh&#39;s Pixel 11 Fold/);state("main",/Đã ghép đôi trong bản mô phỏng/);act("disconnect");state("main",/Chưa có thiết bị/);
+act("nav:bluetooth");state("main",/Chưa có thiết bị/);act("nav:pair");state("main",/Điện thoại mẫu/);
+act("pair");state("main",/Điện thoại mẫu/);state("main",/Đã ghép đôi trong bản mô phỏng/);act("disconnect");state("main",/Chưa có thiết bị/);
 act("nav:widgets");act("preset:media");act("nav:home");state("main",/Entropy/);act("nav:wallpaper");act("theme:night");assert.equal(document.body.dataset.theme,"night");
 act("nav:tires");state("main",/Chỉ hiển thị minh họa/);state("main",/— bar/);
 act("nav:phoneConnection");state("main",/Apple CarPlay/);state("main",/Android Auto/);act("sim:CarPlay");assert.match(nodes.toast.textContent,/chưa tích hợp/);

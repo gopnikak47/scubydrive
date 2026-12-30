@@ -197,7 +197,7 @@ public final class SettingsScreen {
         LinearLayout root = new LinearLayout(ctx);
         root.setOrientation(rm.twoPane ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
 
-        final ImageView previewIv = new ImageView(ctx);
+        final ImageView previewIv = UiFactory.backdropImage(ctx);
         previewIv.setScaleType(ImageView.ScaleType.CENTER_CROP);
         final WallpaperLoader previewLoader = new WallpaperLoader();
         previewLoader.loadInto(ctx, previewIv, selection[0], Math.min(800, rm.wallpaperMaxPx));
@@ -236,7 +236,7 @@ public final class SettingsScreen {
 
                     ImageView thumb = new ImageView(ctx);
                     thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                    thumb.setImageBitmap(WallpaperLoader.decodeSampled(ctx, WallpaperLoader.resIdFor(item), 320));
+                    WallpaperLoader.loadDrawableAsync(ctx, thumb, WallpaperLoader.resIdFor(item), 320);
                     FrameLayout thumbWrap = new FrameLayout(ctx);
                     thumbWrap.setBackground(UiFactory.roundRect(ctx, pal.bgBoot, 0, 0f, 14f));
                     thumbWrap.setClipToOutline(true);
@@ -330,36 +330,38 @@ public final class SettingsScreen {
         LinearLayout left = UiFactory.card(ctx, pal, rm.cardRadiusDp, false);
         int pad = UiFactory.dp(ctx, 20);
         left.setPadding(pad, pad, pad, pad);
-        left.addView(UiFactory.title(ctx, "Chọn bố cục mẫu", rm.sp(20f), pal.textPrimary, true));
-        left.addView(UiFactory.vSpacer(ctx, 12));
+        LinearLayout options = new LinearLayout(ctx);
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.addView(UiFactory.title(ctx, "Chọn bố cục mẫu", rm.sp(20f), pal.textPrimary, true));
+        options.addView(UiFactory.vSpacer(ctx, 12));
 
-        left.addView(presetOption(host, "Dẫn đường", LauncherState.HomePreset.NAVIGATION, R.drawable.ic_nav));
-        left.addView(UiFactory.vSpacer(ctx, 8));
-        left.addView(presetOption(host, "Nghe nhạc", LauncherState.HomePreset.MEDIA, R.drawable.ic_headphones));
-        left.addView(UiFactory.vSpacer(ctx, 8));
-        left.addView(presetOption(host, "Tối giản", LauncherState.HomePreset.MINIMAL, R.drawable.ic_layout));
+        options.addView(presetOption(host, "Dẫn đường", LauncherState.HomePreset.NAVIGATION, R.drawable.ic_nav));
+        options.addView(UiFactory.vSpacer(ctx, 8));
+        options.addView(presetOption(host, "Nghe nhạc", LauncherState.HomePreset.MEDIA, R.drawable.ic_headphones));
+        options.addView(UiFactory.vSpacer(ctx, 8));
+        options.addView(presetOption(host, "Tối giản", LauncherState.HomePreset.MINIMAL, R.drawable.ic_layout));
 
-        left.addView(UiFactory.vSpacer(ctx, 18));
-        left.addView(UiFactory.title(ctx, "Thêm / bớt thẻ trạng thái", rm.sp(18f), pal.textPrimary, true));
-        left.addView(UiFactory.vSpacer(ctx, 10));
+        options.addView(UiFactory.vSpacer(ctx, 18));
+        options.addView(UiFactory.title(ctx, "Thêm / bớt thẻ trạng thái", rm.sp(18f), pal.textPrimary, true));
+        options.addView(UiFactory.vSpacer(ctx, 10));
 
-        left.addView(boolToggleRow(host, "Thanh trạng thái", host.state.showStatusStrip,
+        options.addView(boolToggleRow(host, "Thanh trạng thái", host.state.showStatusStrip,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         host.state.showStatusStrip = !host.state.showStatusStrip;
                         host.actions.persistAndRerender();
                     }
                 }));
-        left.addView(UiFactory.vSpacer(ctx, 8));
-        left.addView(boolToggleRow(host, "Áp suất lốp (chỉ đọc)", host.state.showTpmsCard,
+        options.addView(UiFactory.vSpacer(ctx, 8));
+        options.addView(boolToggleRow(host, "Áp suất lốp (chỉ đọc)", host.state.showTpmsCard,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         host.state.showTpmsCard = !host.state.showTpmsCard;
                         host.actions.persistAndRerender();
                     }
                 }));
-        left.addView(UiFactory.vSpacer(ctx, 8));
-        left.addView(boolToggleRow(host, "CarPlay / Android Auto", host.state.showProjectionCard,
+        options.addView(UiFactory.vSpacer(ctx, 8));
+        options.addView(boolToggleRow(host, "CarPlay / Android Auto", host.state.showProjectionCard,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         host.state.showProjectionCard = !host.state.showProjectionCard;
@@ -367,7 +369,18 @@ public final class SettingsScreen {
                     }
                 }));
 
-        left.addView(new View(ctx), new LinearLayout.LayoutParams(1, 0, 1f));
+        if (rm.twoPane) {
+            // Options scroll on short displays; "Đặt lại" / "Xong" below always stay visible.
+            ScrollView optionScroll = new ScrollView(ctx);
+            optionScroll.setScrollbarFadingEnabled(false);
+            options.setPadding(0, 0, UiFactory.dp(ctx, 10), 0); // Keep the scrollbar off the pills.
+            optionScroll.addView(options);
+            left.addView(optionScroll, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        } else {
+            left.addView(options);
+        }
+        left.addView(UiFactory.vSpacer(ctx, 10));
         LinearLayout actions = new LinearLayout(ctx);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.addView(UiFactory.pillButton(ctx, pal, rm, "Đặt lại", 0, false,

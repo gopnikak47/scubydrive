@@ -21,7 +21,7 @@ has('main','Beach Bunny'); has('main','3:41');has('main','Không phát âm thanh
 click('mode');has('header','Demo · Lái xe');
 click('nav:settings');has('main','Chỉ chỉnh khi đã đỗ');click('mode');has('main','Giao diện và thao tác');
 click('nav:settings');click('nav:boot');has('main','Boot Diagnostics');has('main','Chưa đo');click('nav:apps');has('main','YouTube Music');has('main','Apple CarPlay/Android Auto');click('nav:bluetooth');click('nav:pair');
-has('main',"Hanh's Pixel 11 Fold");click('pair');has('main','Đã ghép đôi trong bản mô phỏng');click('disconnect');has('main','Chưa có thiết bị');
+has('main',"Điện thoại mẫu");click('pair');has('main','Đã ghép đôi trong bản mô phỏng');click('disconnect');has('main','Chưa có thiết bị');
 click('nav:apps');click('nav:tires');has('main','— bar');has('main','Không đọc dữ liệu cảm biến');
 console.log('PASS (LinkeDOM): parsed HTML and real synthetic DOM click event path for home, music, simulated Spotify / YouTube Music, mode gating, settings, app drawer, Bluetooth pairing/unpairing and TPMS mock. No browser layout or Android device test.');
 

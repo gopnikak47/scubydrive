@@ -20,6 +20,8 @@ Run scripts/plan_launcher.py ahu-scan.json --output launcher-plan.json after dis
 
 ## Implementation and build
 
+In this repository `launcher-v8/` already implements this contract: `bash launcher-v8/build.sh --plan launcher-plan.json`. Check changed layouts at 800x480 and 1024x600 as well as the reported size; short displays must scroll rather than clip controls.
+
 1. Use user-authorized design files (Stitch exports if supplied) or design an original Material-inspired interface; never treat screenshots as proof of working features. Build distinct full-screen adaptive UI: home, drawer, settings, phone connection, maps/media shortcuts, truthful status tiles. Respect system navigation and overlays; do not force immersive behavior over OEM surfaces.
 2. Create a unique application ID and normal exported launcher entry Activity with MAIN/LAUNCHER only; do not register HOME, boot receivers, overlay/accessibility services, foreground daemon, system privileges or vehicle interfaces. Avoid permissions unless a narrow public API has been separately reviewed. No default-home replacement. Keep old APK/source as historical, do not reuse the layout unless specifically requested.
 3. Prepare a reproducible Android Gradle project or compatible trusted SDK build pipeline offline. Select dependencies/SDK version matching the plan and lock them; if online setup is necessary, do it after AHU disconnect. With a prepared Gradle project, use the repository's trusted wrapper, e.g. ./gradlew --offline assembleDebug (Windows gradlew.bat --offline assembleDebug), or documented SDK-only pipeline. Do not invoke install tasks, ADB, device writes, root, OEM APIs or external uploads. Make clear that debug/bench builds are not production signed releases.

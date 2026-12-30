@@ -62,7 +62,7 @@ if (( MIN_COMPILE_API < 30 )); then
 fi
 PLATFORM="${ANDROID_JAR:-}"
 if [[ -z "$PLATFORM" ]]; then
-  for api in 30 31 32 33 34 35 36; do
+  for api in 30 31 32 33 34 35 36 37; do
     if (( api >= MIN_COMPILE_API )) && [[ -f "$SDK_ROOT/platforms/android-$api/android.jar" ]]; then
       PLATFORM="$SDK_ROOT/platforms/android-$api/android.jar"
       COMPILE_API="$api"
