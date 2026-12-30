@@ -16,7 +16,7 @@
 - JDK `21` (`javac --release 8 -encoding UTF-8 -Xlint:deprecation`)
 - Android SDK Build Tools `35.0.0` (`aapt2`, `d8 --min-api 28`, `zipalign -f -p 4`, `apksigner`)
 - Android SDK Platform `34` (`compileSdk=34 >= max(targetSdk, 30)`)
-- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `94cb3ec0abcb44fdda8ae357bf14ceaf35f2922b503c86b030a0f93b0c4b0b8f`). Verified v2 and v3 schemes (v1 is not needed from Android 7) (`signature.txt`). **Not a production release key; private keystore is never committed.**
+- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `94cb3ec0abcb44fdda8ae357bf14ceaf35f2922b503c86b030a0f93b0c4b0b8f`). Verified with the v3 scheme, which Android 9+ supports; v1 and v2 are not needed at this minSdk (`signature.txt`). **Not a production release key; private keystore is never committed.**
 
 ## Verification Artifacts
 
