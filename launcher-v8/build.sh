@@ -135,8 +135,8 @@ done
 if grep -Eq 'native-code:' "$BUILD_DIR/badging.txt"; then
   echo "ERROR: Unexpected native .so library in pure Java APK!" >&2; exit 1
 fi
-# Only READ_LOGS (tire values, adb grant only) and BLUETOOTH (connected phone name) may be requested.
-if grep -E 'uses-permission' "$BUILD_DIR/permissions.txt" | grep -Evq "name='android\.permission\.(READ_LOGS|BLUETOOTH)'"; then
+# Tire values, Bluetooth list, network icon and call buttons; READ_LOGS and ANSWER_PHONE_CALLS need an adb grant.
+if grep -E 'uses-permission' "$BUILD_DIR/permissions.txt" | grep -Evq "name='android\.permission\.(READ_LOGS|BLUETOOTH|BLUETOOTH_ADMIN|ACCESS_FINE_LOCATION|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|ANSWER_PHONE_CALLS)'"; then
   echo "ERROR: Unexpected requested permission!" >&2; cat "$BUILD_DIR/permissions.txt" >&2; exit 1
 fi
 if grep -Eq 'BOOT_COMPLETED|E: receiver|E: provider|SYSTEM_ALERT_WINDOW' "$BUILD_DIR/manifest.txt"; then

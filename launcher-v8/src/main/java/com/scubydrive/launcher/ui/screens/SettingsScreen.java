@@ -1,7 +1,6 @@
 package com.scubydrive.launcher.ui.screens;
 
 import android.content.Context;
-import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -11,7 +10,6 @@ import android.widget.ScrollView;
 
 import com.scubydrive.launcher.R;
 import com.scubydrive.launcher.config.PlanConfig;
-import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.ui.ScreenHost;
@@ -60,7 +58,7 @@ public final class SettingsScreen {
                         }
                     }));
             sidebar.addView(UiFactory.vSpacer(ctx, itemGap));
-            sidebar.addView(sideItem(host, rm.compactHeight ? "Bố cục Home" : "Bố cục màn hình chính", R.drawable.ic_layout, false,
+            sidebar.addView(sideItem(host, rm.compactHeight ? "Trang chủ" : "Sắp xếp Trang chủ", R.drawable.ic_layout, false,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.HOME_EDITOR); }
                     }));
@@ -84,7 +82,7 @@ public final class SettingsScreen {
             warn.setPadding(UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 12), UiFactory.dp(ctx, 14), UiFactory.dp(ctx, 12));
             warn.addView(UiFactory.icon(ctx, R.drawable.ic_info, 18, pal.amberText));
             warn.addView(UiFactory.hSpacer(ctx, 10));
-            warn.addView(UiFactory.body(ctx, "Bản thử nghiệm cô lập · Chỉ tùy chỉnh khi đỗ xe an toàn.",
+            warn.addView(UiFactory.body(ctx, "Chỉ chỉnh khi xe đã đỗ.",
                     rm.sp(12.5f), pal.amberText));
             // Five items fill a short display; squeezing the note in would crush the last one.
             if (!rm.compactHeight) sidebar.addView(warn);
@@ -134,12 +132,12 @@ public final class SettingsScreen {
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.applyFont(LauncherState.FontPreset.LARGE); }
                 }));
-        panel.addView(settingsRow(host, "Cỡ chữ bảng điều khiển",
-                "Google Sans · Dễ nhìn khi lái xe", fontActions));
+        panel.addView(settingsRow(host, "Cỡ chữ",
+                "Chọn cỡ chữ dễ nhìn", fontActions));
         panel.addView(UiFactory.vSpacer(ctx, 10));
 
         // Row 3: Home Layout
-        panel.addView(settingsRow(host, "Bố cục & thẻ màn hình chính",
+        panel.addView(settingsRow(host, "Sắp xếp Trang chủ",
                 "Dẫn đường · Nghe nhạc · Tối giản",
                 toggleChip(host, "Chỉnh sửa", false, new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.HOME_EDITOR); }
@@ -148,7 +146,7 @@ public final class SettingsScreen {
 
         // Row 4: App Drawer Ordering
         panel.addView(settingsRow(host, "Sắp xếp ứng dụng",
-                host.state.getAppOrder().size() + " lối tắt trên lưới ứng dụng",
+                host.state.getAppOrder().size() + " ứng dụng",
                 toggleChip(host, "Tùy chỉnh", false, new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.APP_ORDER_EDITOR); }
                 })));
@@ -162,22 +160,15 @@ public final class SettingsScreen {
                 })));
         panel.addView(UiFactory.vSpacer(ctx, 10));
 
-        // Row 6: Real Runtime + launcher-plan.json Info
-        String planBadge = (PlanConfig.IS_SYNTHETIC ? "Synthetic · " : "") + PlanConfig.RESOURCE_TIER;
-        String sysSub = "Runtime Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")"
-                + " · Plan: target API " + PlanConfig.TARGET_SDK + " (" + PlanConfig.PLAN_WIDTH_PX + "×"
-                + PlanConfig.PLAN_HEIGHT_PX + " @ " + PlanConfig.PLAN_DPI + " dpi)"
-                + " · PiP: " + (host.caps.isSystemPipSupported ? "Có" : "Không")
-                + " · App startup: " + (host.lastStartupMs > 0 ? host.lastStartupMs + " ms (không phải OS boot)" : "đang đo");
-        panel.addView(settingsRow(host, "Thông tin hệ thống & Cấu hình Plan",
-                sysSub,
-                UiFactory.statusPill(ctx, planBadge, 0, pal.cardElevated, pal.cardStroke,
-                        pal.primary, pal.primary, rm.sp(12.5f), null)));
+        // Row 6: version, the one detail worth reading out when asking for help
+        panel.addView(settingsRow(host, "Phiên bản ScubyDrive", "Đọc số này khi cần hỗ trợ.",
+                UiFactory.statusPill(ctx, host.caps.versionName(), 0, pal.cardElevated, pal.cardStroke,
+                        pal.primary, pal.primary, rm.sp(14f), null)));
         panel.addView(UiFactory.vSpacer(ctx, 10));
 
         // Row 7: Reset local preferences
-        panel.addView(settingsRow(host, "Đặt lại tùy chọn ứng dụng",
-                "Chỉ xóa cài đặt giao diện riêng của ScubyDrive, không đổi hệ thống.",
+        panel.addView(settingsRow(host, "Đặt lại giao diện",
+                "Đưa chữ, màu và hình nền về như ban đầu.",
                 toggleChip(host, "Đặt lại", false, new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.resetAll(); }
                 })));
@@ -334,7 +325,7 @@ public final class SettingsScreen {
         left.setPadding(pad, pad, pad, pad);
         LinearLayout options = new LinearLayout(ctx);
         options.setOrientation(LinearLayout.VERTICAL);
-        options.addView(UiFactory.title(ctx, "Chọn bố cục mẫu", rm.sp(20f), pal.textPrimary, true));
+        options.addView(UiFactory.title(ctx, "Chọn kiểu Trang chủ", rm.sp(20f), pal.textPrimary, true));
         options.addView(UiFactory.vSpacer(ctx, 12));
 
         options.addView(presetOption(host, "Dẫn đường", LauncherState.HomePreset.NAVIGATION, R.drawable.ic_nav));
@@ -344,10 +335,10 @@ public final class SettingsScreen {
         options.addView(presetOption(host, "Tối giản", LauncherState.HomePreset.MINIMAL, R.drawable.ic_layout));
 
         options.addView(UiFactory.vSpacer(ctx, 18));
-        options.addView(UiFactory.title(ctx, "Thêm / bớt thẻ trạng thái", rm.sp(18f), pal.textPrimary, true));
+        options.addView(UiFactory.title(ctx, "Hiện hoặc ẩn ô", rm.sp(18f), pal.textPrimary, true));
         options.addView(UiFactory.vSpacer(ctx, 10));
 
-        options.addView(boolToggleRow(host, "Thanh trạng thái", host.state.showStatusStrip,
+        options.addView(boolToggleRow(host, "Hàng ô phía dưới", host.state.showStatusStrip,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         host.state.showStatusStrip = !host.state.showStatusStrip;
@@ -355,7 +346,7 @@ public final class SettingsScreen {
                     }
                 }));
         options.addView(UiFactory.vSpacer(ctx, 8));
-        options.addView(boolToggleRow(host, "Áp suất lốp (chỉ đọc)", host.state.showTpmsCard,
+        options.addView(boolToggleRow(host, "Áp suất lốp", host.state.showTpmsCard,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         host.state.showTpmsCard = !host.state.showTpmsCard;
@@ -410,7 +401,7 @@ public final class SettingsScreen {
         LinearLayout rHdr = new LinearLayout(ctx);
         rHdr.setOrientation(LinearLayout.HORIZONTAL);
         rHdr.setGravity(Gravity.CENTER_VERTICAL);
-        rHdr.addView(UiFactory.title(ctx, "Xem trước bố cục", rm.sp(20f), pal.textPrimary, true),
+        rHdr.addView(UiFactory.title(ctx, "Xem trước", rm.sp(20f), pal.textPrimary, true),
                 UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         rHdr.addView(UiFactory.statusPill(ctx, "Chỉ chỉnh khi xe đang đỗ", 0,
                 pal.amberBg, pal.amberStroke, pal.amberText, pal.amberText, rm.sp(12.5f), null));
@@ -420,7 +411,7 @@ public final class SettingsScreen {
         LinearLayout wire = new LinearLayout(ctx);
         wire.setOrientation(LinearLayout.HORIZONTAL);
         if (host.state.homePreset == LauncherState.HomePreset.MEDIA) {
-            wire.addView(wireBox(host, "Nhạc đang phát", "Cỡ lớn · 58%", true),
+            wire.addView(wireBox(host, "Nhạc đang phát", "Cỡ lớn", true),
                     UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.38f));
             wire.addView(UiFactory.hSpacer(ctx, 12));
             LinearLayout stack = new LinearLayout(ctx);
@@ -437,17 +428,17 @@ public final class SettingsScreen {
             wire.addView(UiFactory.hSpacer(ctx, 12));
             LinearLayout stack = new LinearLayout(ctx);
             stack.setOrientation(LinearLayout.VERTICAL);
-            stack.addView(wireBox(host, "Bản đồ", "Lối tắt", false),
+            stack.addView(wireBox(host, "Bản đồ", "Chạm để mở", false),
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
             stack.addView(UiFactory.vSpacer(ctx, 10));
-            stack.addView(wireBox(host, "Âm thanh", "Lối tắt", false),
+            stack.addView(wireBox(host, "Âm thanh", "Chạm để mở", false),
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
             stack.addView(UiFactory.vSpacer(ctx, 10));
-            stack.addView(wireBox(host, "Điện thoại", "Lối tắt", false),
+            stack.addView(wireBox(host, "Điện thoại", "Chạm để mở", false),
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
             wire.addView(stack, UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.38f));
         } else {
-            wire.addView(wireBox(host, "Bản đồ", "Cỡ lớn · 58%", true),
+            wire.addView(wireBox(host, "Bản đồ", "Cỡ lớn", true),
                     UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.38f));
             wire.addView(UiFactory.hSpacer(ctx, 12));
             LinearLayout stack = new LinearLayout(ctx);
@@ -464,9 +455,9 @@ public final class SettingsScreen {
 
         right.addView(UiFactory.vSpacer(ctx, 12));
         right.addView(wireBox(host,
-                "Thanh trạng thái (" + (host.state.showStatusStrip ? "Đang bật" : "Đã ẩn") + ")",
-                "Bluetooth" + (host.state.showProjectionCard ? " · Projection" : "")
-                        + (host.state.showTpmsCard ? " · TPMS" : ""),
+                "Hàng ô phía dưới (" + (host.state.showStatusStrip ? "Đang bật" : "Đã ẩn") + ")",
+                "Bluetooth" + (host.state.showProjectionCard ? " · CarPlay" : "")
+                        + (host.state.showTpmsCard ? " · Áp suất lốp" : ""),
                 host.state.showStatusStrip),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, UiFactory.dp(ctx, 72)));
 
@@ -489,7 +480,7 @@ public final class SettingsScreen {
         LinearLayout hdr = new LinearLayout(ctx);
         hdr.setOrientation(LinearLayout.HORIZONTAL);
         hdr.setGravity(Gravity.CENTER_VERTICAL);
-        hdr.addView(UiFactory.title(ctx, "Sắp xếp thứ tự ứng dụng", rm.sp(21f), pal.textPrimary, true),
+        hdr.addView(UiFactory.title(ctx, "Sắp xếp ứng dụng", rm.sp(21f), pal.textPrimary, true),
                 UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         hdr.addView(UiFactory.pillButton(ctx, pal, rm, "Mặc định", 0, false,
                 new View.OnClickListener() {

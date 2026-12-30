@@ -48,19 +48,28 @@ public final class BluetoothPhones {
             BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
             if (adapter == null) return null;
             List<Phone> phones = new ArrayList<>();
-            Method isConnected = BluetoothDevice.class.getMethod("isConnected");
             for (BluetoothDevice device : adapter.getBondedDevices()) {
                 boolean iphone = isIphone(device);
-                if ((iphone || isPhone(device)) && Boolean.TRUE.equals(isConnected.invoke(device))) {
+                if ((iphone || isPhone(device)) && isConnected(device)) {
                     String name = device.getName();
                     phones.add(new Phone(name == null || name.trim().isEmpty() ? "Điện thoại" : name.trim(),
                             device.getAddress(), iphone));
                 }
             }
             return phones;
-        } catch (ReflectiveOperationException | RuntimeException ex) {
+        } catch (RuntimeException ex) {
             Log.w(TAG, "Connected phones unavailable: " + ex);
             return null;
+        }
+    }
+
+    /** Throws IllegalStateException when Android does not allow the question. */
+    static boolean isConnected(BluetoothDevice device) {
+        try {
+            Method isConnected = BluetoothDevice.class.getMethod("isConnected");
+            return Boolean.TRUE.equals(isConnected.invoke(device));
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException(ex);
         }
     }
 

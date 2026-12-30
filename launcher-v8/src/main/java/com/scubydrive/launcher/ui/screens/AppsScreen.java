@@ -113,7 +113,7 @@ public final class AppsScreen {
                 break;
             case "vietmap":
                 title = "Vietmap Live";
-                sub = host.caps.vietmapInstalled ? "Dẫn đường · Cảnh báo" : "Chưa cài đặt";
+                sub = host.caps.vietmapInstalled ? "Dẫn đường" : "Chưa cài đặt";
                 iconRes = R.drawable.ic_nav;
                 circleBg = pal.primary;
                 iconTint = pal.onPrimary;
@@ -123,7 +123,7 @@ public final class AppsScreen {
                 break;
             case "youtube_music":
                 title = "YouTube Music";
-                sub = host.caps.youtubeMusicInstalled ? "Nghe nhạc · Đã cài" : "Chọn nguồn âm thanh";
+                sub = host.caps.youtubeMusicInstalled ? "Nghe nhạc" : "Chọn nơi nghe nhạc";
                 iconRes = R.drawable.ic_play_circle;
                 circleBg = pal.audioCircleBg;
                 iconTint = pal.audioIconTint;
@@ -153,7 +153,7 @@ public final class AppsScreen {
                 break;
             case "phone":
                 title = "Điện thoại";
-                sub = host.caps.hasDialerIntent ? "Gọi rảnh tay" : "Không khả dụng";
+                sub = host.caps.hasDialerIntent ? "Gọi điện" : "Chưa dùng được";
                 iconRes = R.drawable.ic_phone;
                 circleBg = pal.phoneCircleBg;
                 iconTint = pal.phoneIconTint;
@@ -163,7 +163,7 @@ public final class AppsScreen {
                 break;
             case "bluetooth":
                 title = "Bluetooth";
-                sub = host.caps.hasBluetoothFeature ? "Mở cài đặt thiết bị" : "Không khả dụng";
+                sub = host.caps.hasBluetoothFeature ? "Kết nối điện thoại" : "Chưa dùng được";
                 iconRes = R.drawable.ic_bluetooth;
                 circleBg = pal.btCircleBg;
                 iconTint = pal.btIconTint;
@@ -204,7 +204,7 @@ public final class AppsScreen {
             case "settings":
             default:
                 title = "Cài đặt";
-                sub = "Hệ thống & Giao diện";
+                sub = "Chữ, màu, hình nền";
                 iconRes = R.drawable.ic_settings;
                 circleBg = pal.audioCircleBg;
                 iconTint = pal.audioIconTint;

@@ -1,6 +1,6 @@
 # ScubyDrive V8 Native Bench (`0.8.0-bench`)
 
-Pure native Android Views automotive launcher rebuild inspired by the owner-supplied ScubyDrive V6 visual reference (`docs/screens/`). Zero `WebView`, zero third-party runtime dependencies, two declared permissions (`READ_LOGS`, granted only over adb, and `BLUETOOTH`), zero `.so` native libraries.
+Pure native Android Views automotive launcher rebuild inspired by the owner-supplied ScubyDrive V6 visual reference (`docs/screens/`). Zero `WebView`, zero third-party runtime dependencies, seven declared permissions (listed below), zero `.so` native libraries.
 
 **Standalone isolated bench APK — NOT a default vehicle launcher.** Do not install on a vehicle-connected AHU without manufacturer/installer approval. See [SKILL.md](../SKILL.md) and [docs/ANTIGRAVITY-HANDOFF.md](../docs/ANTIGRAVITY-HANDOFF.md).
 
@@ -56,12 +56,13 @@ A build from this source ran on a real Android 9, 1024 × 600 head unit on 30 De
 
 ## Safety & Limitations
 
-- Two `uses-permission` entries. `BLUETOOTH` reads the names of connected phones; there is no scanning or pairing. `READ_LOGS` is denied until the owner runs `adb shell pm grant com.scubydrive.launcher android.permission.READ_LOGS`. `READ_LOGS` is used only to follow the TPMS app's `TpmsDataSrcUsb` tag while the launcher is on screen. Offers a `HOME` filter so the owner can choose it as the Home app; it never sets itself as default. Zero `BOOT_COMPLETED`, `receiver`, `provider`, or overlay windows.
+- Seven `uses-permission` entries and no `INTERNET`. `BLUETOOTH`, `BLUETOOTH_ADMIN` and `ACCESS_FINE_LOCATION` serve the Bluetooth device list: Android shows nearby devices only with location permission, and the position itself is never read. `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` draw the signal icon. `ANSWER_PHONE_CALLS` lets the call bar answer and hang up; contacts are never read. `READ_LOGS` is denied until the owner runs `adb shell pm grant com.scubydrive.launcher android.permission.READ_LOGS`. `READ_LOGS` is used only to follow the TPMS app's `TpmsDataSrcUsb` tag while the launcher is on screen. Offers a `HOME` filter so the owner can choose it as the Home app; it never sets itself as default. Zero `BOOT_COMPLETED`, `receiver`, `provider`, or overlay windows.
 - One `service`: `ProjectionSwitch`, a notification listener that stays off until the owner runs `adb shell cmd notification allow_listener com.scubydrive.launcher/com.scubydrive.launcher.platform.ProjectionSwitch`. It reads notifications only when the user opens CarPlay or Android Auto: to press the disconnect button or reopen the picture from DiPlay's own notification, and to see whether Open Headunit is running. Open Headunit is ended and connected through its public `ACTION_EXIT` and `ACTION_CONNECT`.
-- No CAN/LIN/MCU/ECU/OBD/Vehicle HAL/OEM camera access. One hidden Android method is called by reflection, read-only: `BluetoothDevice.isConnected()`.
-- TPMS shows values only from fresh, checksum-valid frames logged by `com.syt.tmps`; otherwise `—`, `Mở app TPMS` or `Chưa có dữ liệu`.
+- No CAN/LIN/MCU/ECU/OBD/Vehicle HAL/OEM camera access. Hidden Android Bluetooth methods are called by reflection for the device list (`BluetoothDevice.isConnected()` and `removeBond()`, `connect()` and `disconnect()` on the head-unit profiles) and to read the caller number.
+- TPMS shows values only from fresh, checksum-valid frames logged by `com.syt.tmps`; otherwise `—`, an invitation to open it or `Chưa có dữ liệu`.
 - CarPlay and Android Auto run in DiPlay and Open Headunit, one at a time; opening one from ScubyDrive ends the other first.
 - Bluetooth HFP background reliability is unverified; launcher links to system Bluetooth settings and `ACTION_DIAL`.
+- Two apps are opened briefly and left again: the TPMS app when no value arrives, at most twice in a row, and the head unit's `com.ts.bt.BtMusicActivity` when Bluetooth music starts, because that unit pauses Bluetooth music outside its own Bluetooth mode. Neither app is modified. The music fix comes from reading the unit's app and is not yet confirmed in the car.
 - System PiP invokes `enterPictureInPictureMode()` only on API 26+ with `FEATURE_PICTURE_IN_PICTURE`; otherwise displays an unavailable state (never simulates PiP with an overlay).
-- No fabricated paired devices, songs, album art, or Google Maps imagery.
+- No fabricated paired devices, songs, album art (only what the active player reports), or Google Maps imagery.
 - Development demo signing certificate is ephemeral and not for production release.

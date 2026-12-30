@@ -6,6 +6,7 @@ import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
+import com.scubydrive.launcher.platform.NowPlaying;
 
 /** Shared immutable rendering context passed to each native V8 screen builder. */
 public final class ScreenHost {
@@ -44,10 +45,12 @@ public final class ScreenHost {
     public final Actions actions;
     public final long lastStartupMs;
     public final CapabilityPolicy.TpmsSnapshot tpms;
+    /** Null when no song details are available. */
+    public final NowPlaying.Track track;
 
     public ScreenHost(Context context, LauncherState state, DeviceCapabilities caps,
                       ThemePalette pal, ResponsiveMetrics rm, Actions actions, long lastStartupMs,
-                      CapabilityPolicy.TpmsSnapshot tpms) {
+                      CapabilityPolicy.TpmsSnapshot tpms, NowPlaying.Track track) {
         this.context = context;
         this.state = state;
         this.caps = caps;
@@ -56,5 +59,10 @@ public final class ScreenHost {
         this.actions = actions;
         this.lastStartupMs = lastStartupMs;
         this.tpms = tpms;
+        this.track = track;
+    }
+
+    public boolean isPlaying() {
+        return track != null ? track.playing : caps.isMusicActive();
     }
 }

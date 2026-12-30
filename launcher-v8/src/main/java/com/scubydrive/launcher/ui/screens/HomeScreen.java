@@ -69,7 +69,7 @@ public final class HomeScreen {
             LinearLayout right = new LinearLayout(ctx);
             right.setOrientation(LinearLayout.VERTICAL);
             right.addView(buildMinimalRow(host, "Bản đồ",
-                    host.caps.isPackageAvailableForSlot("maps") ? "Mở bản đồ đã cài" : "Chưa cài ứng dụng bản đồ",
+                    host.caps.isPackageAvailableForSlot("maps") ? "Mở bản đồ" : "Chưa cài ứng dụng bản đồ",
                     R.drawable.ic_nav, host.pal.primary, host.pal.onPrimary,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.NAVIGATION); }
@@ -84,7 +84,7 @@ public final class HomeScreen {
                     new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
             right.addView(UiFactory.vSpacer(ctx, rm.gapDp));
             right.addView(buildMinimalRow(host, "Điện thoại",
-                    host.caps.hasDialerIntent ? "Mở giao diện quay số hệ thống" : "Chưa có ứng dụng quay số",
+                    host.caps.hasDialerIntent ? "Mở bàn phím gọi" : "Chưa gọi được trên xe này",
                     R.drawable.ic_phone, host.pal.phoneCircleBg, host.pal.phoneIconTint,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.navigate(LauncherState.Screen.PHONE); }
@@ -268,26 +268,33 @@ public final class HomeScreen {
         LinearLayout hdr = new LinearLayout(ctx);
         hdr.setOrientation(LinearLayout.HORIZONTAL);
         hdr.setGravity(Gravity.CENTER_VERTICAL);
-        hdr.addView(UiFactory.iconCircle(ctx, R.drawable.ic_headphones,
-                expanded ? 56 : (tight ? 42 : 52), expanded ? 28 : (tight ? 21 : 25),
-                pal.audioCircleBg, pal.audioIconTint));
+        if (host.track != null && host.track.cover != null) {
+            int coverPx = UiFactory.dp(ctx, expanded ? (rm.compactHeight ? 72 : 96) : (tight ? 48 : 60));
+            hdr.addView(UiFactory.coverImage(ctx, host.track.cover, 10f), new LinearLayout.LayoutParams(coverPx, coverPx));
+        } else {
+            hdr.addView(UiFactory.iconCircle(ctx, R.drawable.ic_headphones,
+                    expanded ? 56 : (tight ? 42 : 52), expanded ? 28 : (tight ? 21 : 25),
+                    pal.audioCircleBg, pal.audioIconTint));
+        }
         hdr.addView(UiFactory.hSpacer(ctx, tight ? 10 : 15));
 
         LinearLayout textCol = new LinearLayout(ctx);
         textCol.setOrientation(LinearLayout.VERTICAL);
         String sourceTitle = audioSourceLabel(host.state.preferredAudioId);
+        String mainLine = host.track != null ? host.track.title : sourceTitle;
         textCol.addView(UiFactory.singleLine(
-                UiFactory.title(ctx, sourceTitle, rm.sp(expanded ? 30f : (tight ? 24f : 29.5f)), pal.textPrimary, true)));
+                UiFactory.title(ctx, mainLine, rm.sp(expanded ? 30f : (tight ? 23f : 27f)), pal.textPrimary, true)));
         textCol.addView(UiFactory.vSpacer(ctx, 2));
-        boolean playing = host.caps.isMusicActive();
-        String statusSub = playing ? "Âm thanh đang phát · Chạm để mở" : (rm.compactHeight ? "Chưa phát nhạc" : "Chưa phát nhạc · Chạm để chọn nguồn");
+        boolean playing = host.isPlaying();
+        String statusSub = playing ? "Đang phát" : "Chưa phát nhạc";
+        if (host.track != null) statusSub = host.track.artist.isEmpty() ? (playing ? "Đang phát" : "Tạm dừng") : host.track.artist;
         textCol.addView(UiFactory.singleLine(
                 UiFactory.body(ctx, statusSub, rm.sp(16f), pal.textSecondary)));
         hdr.addView(textCol, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         if (expanded) {
             hdr.addView(UiFactory.hSpacer(ctx, 10));
-            hdr.addView(UiFactory.pillButton(ctx, pal, rm, rm.compactHeight ? "Mở" : "Mở " + sourceTitle, 0, false,
+            hdr.addView(UiFactory.pillButton(ctx, pal, rm, host.track != null || rm.compactHeight ? "Mở" : "Mở " + sourceTitle, 0, false,
                     new View.OnClickListener() {
                         @Override public void onClick(View v) { host.actions.launchPreferredAudio(); }
                     }));
@@ -299,14 +306,6 @@ public final class HomeScreen {
         // Space, unlike View, stays at 0 height when the card wraps its content.
         View flex = new Space(ctx);
         card.addView(flex, new LinearLayout.LayoutParams(1, 0, 1f));
-
-        if (expanded && !rm.compactHeight) {
-            TextView note = UiFactory.body(ctx,
-                    "Điều khiển qua phím media chuẩn Android · Không nhúng video khi lái xe",
-                    rm.sp(13.5f), pal.textMuted);
-            card.addView(note);
-            card.addView(UiFactory.vSpacer(ctx, 14));
-        }
 
         // Media transport buttons row: Prev | Mint Play/Pause | Next
         LinearLayout controls = new LinearLayout(ctx);
@@ -384,8 +383,8 @@ public final class HomeScreen {
                 UiFactory.title(ctx, "Điện thoại", rm.sp(rm.compactHeight ? 24f : 29.5f), pal.textPrimary, true)));
         col.addView(UiFactory.vSpacer(ctx, 2));
         String sub = host.caps.hasDialerIntent
-                ? (rm.compactHeight ? "Mở quay số" : "Gọi rảnh tay · Mở quay số")
-                : "Chưa có ứng dụng quay số";
+                ? ("Gọi điện")
+                : "Chưa gọi được trên xe này";
         col.addView(UiFactory.singleLine(UiFactory.body(ctx, sub, rm.sp(16.5f), pal.textSecondary)));
         card.addView(col, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(UiFactory.icon(ctx, R.drawable.ic_chevron, 26, pal.textSecondary));
@@ -609,7 +608,7 @@ public final class HomeScreen {
 
     public static String audioSourceLabel(String id) {
         if ("spotify".equals(id)) return "Spotify";
-        if ("local_audio".equals(id)) return "Nhạc cục bộ";
+        if ("local_audio".equals(id)) return "Nhạc trong máy";
         return "YouTube Music";
     }
 }

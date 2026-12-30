@@ -21,7 +21,7 @@ import java.util.List;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 
 /**
- * Read-only public Android API wrapper. Needs no permissions; uses no private/vehicle APIs.
+ * Reads what the device offers through Android APIs and opens allowed apps; uses no vehicle APIs.
  */
 public final class DeviceCapabilities {
     private final Context context;
@@ -94,6 +94,19 @@ public final class DeviceCapabilities {
         return CapabilityPolicy.connectedPhonesLabel(names);
     }
 
+    public String versionName() {
+        try {
+            return pm.getPackageInfo(context.getPackageName(), 0).versionName.split("-")[0];
+        } catch (PackageManager.NameNotFoundException ex) {
+            return "";
+        }
+    }
+
+    /** Empty unless exactly one phone is connected. */
+    public String onlyPhoneName() {
+        return phones != null && phones.size() == 1 ? phones.get(0).name : "";
+    }
+
     /** Connected phones that can run Android Auto. */
     public List<BluetoothPhones.Phone> androidPhones() {
         List<BluetoothPhones.Phone> result = new ArrayList<>();
@@ -148,7 +161,7 @@ public final class DeviceCapabilities {
 
     public void sendMediaKey(int keyCode) {
         if (audioManager == null) {
-            toast("Hệ thống không hỗ trợ điều khiển âm thanh.");
+            toast("Xe này chưa điều khiển nhạc được.");
             return;
         }
         long now = SystemClock.uptimeMillis();
@@ -156,7 +169,7 @@ public final class DeviceCapabilities {
             audioManager.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
             audioManager.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
         } catch (RuntimeException ex) {
-            toast("Không thể gửi phím điều khiển tới ứng dụng nhạc.");
+            toast("Chưa điều khiển được nhạc. Hãy mở ứng dụng nghe nhạc.");
         }
     }
 
@@ -165,7 +178,7 @@ public final class DeviceCapabilities {
             return true;
         }
         return launchSafe(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")),
-                "Chưa cài ứng dụng bản đồ hỗ trợ.");
+                "Chưa cài ứng dụng bản đồ.");
     }
 
     public boolean launchAllowlistedPackage(String pkg) {
@@ -194,11 +207,11 @@ public final class DeviceCapabilities {
         } else if ("youtube_music".equals(audioId)) {
             if (launchAllowlistedPackage(CapabilityPolicy.PKG_YOUTUBE_MUSIC)) return true;
         }
-        return launchSafe(makeMusicAppIntent(), "Chưa cài ứng dụng nghe nhạc hỗ trợ.");
+        return launchSafe(makeMusicAppIntent(), "Chưa cài ứng dụng nghe nhạc.");
     }
 
     public boolean launchMusicCategory() {
-        return launchSafe(makeMusicAppIntent(), "Không tìm thấy trình phát nhạc cục bộ.");
+        return launchSafe(makeMusicAppIntent(), "Chưa có ứng dụng nghe nhạc trong máy.");
     }
 
     public boolean launchDialer() {
@@ -207,7 +220,27 @@ public final class DeviceCapabilities {
 
     public boolean launchBluetoothSettings() {
         return launchSafe(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
-                "Không tìm thấy cài đặt Bluetooth hệ thống.");
+                "Không mở được cài đặt Bluetooth.");
+    }
+
+    /** False when this is not a head unit with that screen. */
+    public boolean openCarBluetoothMusic() {
+        try {
+            context.startActivity(new Intent(Intent.ACTION_MAIN)
+                    .setClassName(CapabilityPolicy.PKG_CAR_APP, CapabilityPolicy.CAR_BLUETOOTH_MUSIC)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException ex) {
+            return false;
+        }
+    }
+
+    public boolean isPhoneConnected() {
+        return phones != null && !phones.isEmpty();
+    }
+
+    public boolean launchWifiSettings() {
+        return launchSafe(new Intent(Settings.ACTION_WIFI_SETTINGS), "Không mở được cài đặt Wi-Fi.");
     }
 
     private static Intent homeIntent() {

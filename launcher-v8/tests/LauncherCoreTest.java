@@ -83,15 +83,15 @@ public final class LauncherCoreTest {
         assertTrue(!CapabilityPolicy.isSystemPipSupported(25, true), "PiP false below API 26");
         assertTrue(!CapabilityPolicy.isSystemPipSupported(29, false), "PiP false without feature");
         assertTrue(CapabilityPolicy.isSystemPipSupported(29, true), "PiP true API 29 + feature");
-        assertEq("Không khả dụng", CapabilityPolicy.bluetoothStatusShort(false, false), "BT unavailable truthful");
-        assertEq("Mở cài đặt", CapabilityPolicy.bluetoothStatusShort(true, true), "BT never fabricates connected");
+        assertEq("Không có Bluetooth", CapabilityPolicy.bluetoothStatusShort(false, false), "BT unavailable truthful");
+        assertEq("Chạm để kết nối", CapabilityPolicy.bluetoothStatusShort(true, true), "BT never fabricates connected");
         assertTrue(CapabilityPolicy.isAllowlistedPackage("com.andrerinas.headunitrevived"), "open headunit allowed");
         assertTrue(CapabilityPolicy.isAllowlistedPackage("com.shihab.diplay"), "diplay allowed");
         assertTrue(!CapabilityPolicy.isAllowlistedPackage("com.shihab.diplay.example"), "diplay lookalike rejected");
         assertEq("Chưa cài đặt", CapabilityPolicy.projectionStatus(false), "missing projection app truthful");
         assertEq("Đã cài đặt", CapabilityPolicy.projectionStatus(true), "projection never claims connected");
         assertTrue(CapabilityPolicy.isAllowlistedPackage("com.syt.tmps"), "tpms app allowed");
-        assertEq("Mở app TPMS", CapabilityPolicy.tpmsStatusShort(true), "TPMS opens app, no readings claimed");
+        assertEq("Chạm để mở", CapabilityPolicy.tpmsStatusShort(true), "TPMS opens app, no readings claimed");
         assertEq("Chưa có dữ liệu", CapabilityPolicy.tpmsStatusShort(false), "TPMS missing truthful");
         assertTrue(CapabilityPolicy.isAllowlistedPackage("vn.vietmap.live"), "vietmap allowed");
         assertTrue(CapabilityPolicy.isAllowlistedPackage("com.vanced.android.youtube"), "youtube allowed");
@@ -100,7 +100,7 @@ public final class LauncherCoreTest {
         assertTrue(!tpms.available, "TPMS truthfully unavailable");
         assertEq("—", tpms.frontLeft, "no fake FL pressure");
         assertEq("—", tpms.rearRight, "no fake RR pressure");
-        assertEq("Mở app TPMS", tpms.statusLabel, "no reading: offers the app");
+        assertEq("Chạm để mở", tpms.statusLabel, "no reading: offers the app");
         // Frames captured from the car, with the values the TPMS app showed for them.
         String log = " 1798626849.671  4655  4752 E TpmsDataSrcUsb: 0x00000000 ";
         assertTrue(readings.accept(log + "55 AA 08 00 42 5F 00 EA     U...B_..", 1000L), "FL frame");

@@ -10,8 +10,18 @@
 
     <!-- Tire values only: stays denied until the owner grants it over adb. -->
     <uses-permission android:name="android.permission.READ_LOGS" />
-    <!-- Name of the connected phone; no scanning or pairing. -->
+    <!-- Bluetooth list: search, add and connect. Android shows nearby devices only with location permission. -->
     <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Network icon in the header. ScubyDrive itself has no Internet permission. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Answer and hang up from the call pill: stays denied until the owner grants it over adb. -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- Android 11+ package visibility declarations (zero runtime permissions required). -->
     <queries>

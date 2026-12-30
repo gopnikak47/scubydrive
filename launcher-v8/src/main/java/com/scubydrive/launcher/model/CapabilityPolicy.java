@@ -17,6 +17,9 @@ public final class CapabilityPolicy {
     public static final String PKG_OPEN_HEADUNIT = "com.andrerinas.headunitrevived";
     public static final String PKG_DIPLAY = "com.shihab.diplay";
     public static final String OPEN_HEADUNIT_RECEIVER = "com.andrerinas.openheadunit.automation.AutomationReceiver";
+    /** The head unit pauses phone music unless its own Bluetooth music screen was opened first. */
+    public static final String PKG_CAR_APP = "com.ts.MainUI";
+    public static final String CAR_BLUETOOTH_MUSIC = "com.ts.bt.BtMusicActivity";
     public static final String ACTION_OPEN_HEADUNIT_CONNECT = "com.andrerinas.openheadunit.ACTION_CONNECT";
     public static final String ACTION_OPEN_HEADUNIT_EXIT = "com.andrerinas.openheadunit.ACTION_EXIT";
     private static final String DIPLAY_SESSION_CHANNEL = "diplay_connection";
@@ -66,22 +69,22 @@ public final class CapabilityPolicy {
 
     public static String pipStatusLabel(int sdkInt, boolean hasSystemPipFeature) {
         if (isSystemPipSupported(sdkInt, hasSystemPipFeature)) {
-            return "Hỗ trợ PiP hệ thống";
+            return "Sẵn sàng";
         }
         if (sdkInt < MIN_PIP_SDK) {
-            return "Không khả dụng (cần Android 8+)";
+            return "Máy này không có tính năng này";
         }
-        return "Thiết bị không hỗ trợ PiP";
+        return "Máy này không có tính năng này";
     }
 
     public static String bluetoothStatusShort(boolean hasBtFeature, boolean hasSettingsIntent) {
         if (!hasBtFeature) {
-            return "Không khả dụng";
+            return "Không có Bluetooth";
         }
         if (hasSettingsIntent) {
-            return "Mở cài đặt";
+            return "Chạm để kết nối";
         }
-        return "Chưa xác minh";
+        return "Chưa kết nối";
     }
 
     /** Names of phones connected right now; long names are cut so the header keeps its clock. */
@@ -90,16 +93,6 @@ public final class CapabilityPolicy {
         String first = names.get(0);
         if (first.length() > MAX_PHONE_NAME) first = first.substring(0, MAX_PHONE_NAME - 1).trim() + "…";
         return names.size() == 1 ? first : first + " +" + (names.size() - 1);
-    }
-
-    public static String bluetoothStatusDetail(boolean hasBtFeature, boolean hasSettingsIntent) {
-        if (!hasBtFeature) {
-            return "Không phát hiện phần cứng Bluetooth công khai trên thiết bị này.";
-        }
-        if (hasSettingsIntent) {
-            return "Mở cài đặt Bluetooth hệ thống để ghép nối. Trạng thái HFP rảnh tay chưa được xác minh.";
-        }
-        return "Không tìm thấy màn hình cài đặt Bluetooth công khai.";
     }
 
     /** Owners see only "CarPlay" and "Android Auto", never the names of the receiver apps behind them. */
@@ -146,6 +139,6 @@ public final class CapabilityPolicy {
     }
 
     public static String tpmsStatusShort(boolean appInstalled) {
-        return appInstalled ? "Mở app TPMS" : "Chưa có dữ liệu";
+        return appInstalled ? "Chạm để mở" : "Chưa có dữ liệu";
     }
 }

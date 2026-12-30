@@ -31,11 +31,11 @@ V8 được viết lại bằng Java và Android Views, không dùng WebView hay
 | Trang chủ | Ba bố cục ưu tiên dẫn đường, âm thanh hoặc tối giản |
 | Ứng dụng và cá nhân hóa | Lưới ứng dụng có thể sắp xếp, giao diện sáng/tối, 3 hình nền, cỡ chữ, chỉnh bố cục trang chủ |
 | Bản đồ | Hình minh họa 2D gốc; mở Google Maps đã cài hoặc ứng dụng tương thích qua Android intent. Không có GPS hay bản đồ trực tiếp trong ScubyDrive |
-| Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; gửi phím điều khiển âm thanh của Android và nhận thông báo trạng thái phát. Không tích hợp dịch vụ streaming hay metadata bài hát |
-| Điện thoại và Bluetooth | Hiện tên điện thoại đang kết nối; mở giao diện quay số và cài đặt Bluetooth của hệ thống. Chưa xác minh gọi rảnh tay HFP |
+| Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; hiện ảnh bìa, tên bài và nghệ sĩ mà trình phát đang chạy cung cấp (cần quyền đọc thông báo). Khi phát nhạc Bluetooth, ScubyDrive mở trong chốc lát màn hình nhạc Bluetooth của xe để xe không tự tạm dừng. Không tích hợp dịch vụ streaming |
+| Điện thoại và Bluetooth | Danh sách thiết bị Bluetooth: tìm, thêm, kết nối, xóa; hiện tên điện thoại đang kết nối. Khi có cuộc gọi, hiện thanh Nghe / Từ chối ngay trong ScubyDrive (cần quyền `ANSWER_PHONE_CALLS`). Chưa xác minh gọi rảnh tay HFP |
 | Apple CarPlay / Android Auto | Mở ứng dụng cài riêng nếu có: DiPlay cho CarPlay, Open Headunit cho Android Auto. Mở bên này thì ngắt bên kia; chiều CarPlay → Android Auto cần chủ xe cấp quyền đọc thông báo qua adb. Có từ hai điện thoại Android đang kết nối thì ScubyDrive hỏi dùng máy nào. ScubyDrive không chứa mã của hai dự án và không tự thực hiện projection |
 | Picture-in-picture (PiP) | Dùng API PiP của Android nếu thiết bị hỗ trợ, không giả lập bằng overlay |
-| Áp suất lốp (TPMS) | Mở ứng dụng TPMS đã cài (`com.syt.tmps`). Nếu chủ xe cấp `READ_LOGS` qua adb, Trang chủ hiện áp suất 4 bánh đọc từ log của ứng dụng đó |
+| Áp suất lốp (TPMS) | Mở ứng dụng TPMS đã cài (`com.syt.tmps`). Nếu chủ xe cấp `READ_LOGS` qua adb, Trang chủ hiện áp suất 4 bánh đọc từ log của ứng dụng đó. Sau khi bật xe mà chưa có số, ScubyDrive tự mở ứng dụng đó hơn một giây rồi quay lại |
 
 Giao diện ưu tiên khả năng đọc, thao tác đơn giản và vùng chạm đủ rộng. Các màn hình nhỏ có thể cuộn thay vì cắt mất điều khiển. Đã thử trên một đầu Android trên xe; chưa xác minh chế độ lái xe hoặc khả năng tương thích với phần cứng khác.
 
@@ -125,7 +125,7 @@ Ngày 30/12/2026, bản build từ mã nguồn này được cài và chạy tr�
 | CarPlay không dây với iPhone (qua DiPlay) | Kết nối được, đôi lúc hơi giật hình |
 | Chuyển CarPlay ↔ Android Auto | Đạt cả hai chiều: ngắt bên này rồi mở bên kia |
 
-Mới thử trên emulator 1024 × 600: hai nút CarPlay và Android Auto mở thẳng từ Trang chủ và Ứng dụng; bảng chọn điện thoại (với dữ liệu giả lập).
+Mới thử trên emulator 1024 × 600: hai nút CarPlay và Android Auto mở thẳng từ Trang chủ và Ứng dụng; bảng chọn điện thoại, danh sách Bluetooth, tự mở ứng dụng áp suất lốp và giữ nhạc Bluetooth (với ứng dụng và dữ liệu giả lập); ảnh bìa, thanh trạng thái riêng, thanh cuộc gọi.
 
 Chưa thử: tên điện thoại đang kết nối trên xe, Android Auto với điện thoại thật, tắt máy rồi khởi động lại vào ScubyDrive, camera lùi và xi nhan khi đang chiếu, gọi rảnh tay, sử dụng khi xe đang chạy.
 
@@ -159,7 +159,7 @@ Tiếp theo: thử nốt các mục còn thiếu trên xe khi đỗ, kiểm tra 
 | Kiểm thử | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
 | Thiết kế và ảnh | [docs/](docs/) |
 
-ScubyDrive không truy cập CAN, LIN, MCU, ECU, OBD, firmware, root, camera OEM hay dịch vụ xe. Để biết điện thoại nào đang kết nối, app gọi hàm ẩn `BluetoothDevice.isConnected()` của Android, chỉ để đọc. Không có quyền overlay hay thành phần tự chạy khi khởi động. App khai báo HOME để chủ xe tự chọn làm màn hình chính, không tự đặt mặc định. Không cài APK lên AHU đang kết nối xe bằng agent, không thay đổi launcher/camera gốc và không bỏ qua cơ chế an toàn. Khả năng hỗ trợ Android không đồng nghĩa với an toàn sử dụng trên xe.
+ScubyDrive không truy cập CAN, LIN, MCU, ECU, OBD, firmware, root, camera OEM hay dịch vụ xe. Để biết điện thoại nào đang kết nối, và để kết nối hoặc xóa thiết bị trong danh sách Bluetooth, app gọi một số hàm Bluetooth ẩn của Android. Quyền vị trí chỉ dùng để tìm thiết bị Bluetooth ở gần, app không đọc vị trí xe. Không có quyền overlay hay thành phần tự chạy khi khởi động. App khai báo HOME để chủ xe tự chọn làm màn hình chính, không tự đặt mặc định. Không cài APK lên AHU đang kết nối xe bằng agent, không thay đổi launcher/camera gốc và không bỏ qua cơ chế an toàn. Khả năng hỗ trợ Android không đồng nghĩa với an toàn sử dụng trên xe.
 
 Hoan nghênh báo lỗi và đề xuất tại [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Khi chia sẻ kết quả, dùng fixture giả lập hoặc dữ liệu đã loại bỏ thông tin nhận dạng; không public serial, inventory ứng dụng, khóa ký, hồ sơ AHU thật hay dữ liệu cá nhân.
 

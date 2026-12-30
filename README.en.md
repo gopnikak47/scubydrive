@@ -31,11 +31,11 @@ V8 is rebuilt with Java and native Android Views, without WebView or third-party
 | Home | Three presets focused on navigation, audio or a minimal layout |
 | Apps and personalization | Reorderable app grid, light/dark themes, three wallpapers, font size and home layout editing |
 | Maps | Original 2D illustration; opens installed Google Maps or a compatible app through an Android intent. No live GPS or embedded live map |
-| Audio | Opens Spotify, YouTube Music or a compatible music app; dispatches Android media keys and observes playback state. No streaming-service or track-metadata integration |
-| Phone and Bluetooth | Opens the Android dialer and Bluetooth settings. Hands-free HFP is unverified |
+| Audio | Opens Spotify, YouTube Music or a compatible music app; shows the cover, title and artist supplied by the running player (needs notification access). When Bluetooth music starts, ScubyDrive briefly opens the car's own Bluetooth music screen so the car does not pause it. No streaming-service integration |
+| Phone and Bluetooth | Bluetooth device list: search, add, connect, remove; shows the connected phone. Calls show an Answer / Decline bar inside ScubyDrive (needs `ANSWER_PHONE_CALLS`). Hands-free HFP is unverified |
 | Apple CarPlay / Android Auto | Opens separately installed apps when present: DiPlay for CarPlay, Open Headunit for Android Auto. Opening one ends the other; CarPlay to Android Auto needs notification access granted by the owner over adb. With two or more Android phones connected, ScubyDrive asks which one to use. ScubyDrive contains no code from either project and performs no projection itself |
 | Picture-in-picture (PiP) | Calls the Android system PiP API when supported, rather than simulating an overlay |
-| Tire pressure (TPMS) | Opens the installed TPMS app (`com.syt.tmps`). If the owner grants `READ_LOGS` over adb, Home shows four wheel pressures read from that app's log |
+| Tire pressure (TPMS) | Opens the installed TPMS app (`com.syt.tmps`). If the owner grants `READ_LOGS` over adb, Home shows four wheel pressures read from that app's log. If no value arrives after the car starts, ScubyDrive opens that app for just over a second and returns |
 
 The interface prioritizes legibility, straightforward actions and generous touch targets. Short displays can scroll instead of clipping controls. Tested on one in-car head unit; driving-mode enforcement and compatibility with other hardware have not been verified.
 
@@ -125,7 +125,7 @@ On 30 December 2026, a build from this source was installed and run on the proje
 | Wireless CarPlay with an iPhone (through DiPlay) | Connected, with occasional stutter |
 | Switching CarPlay ↔ Android Auto | Passed both ways: one ends, then the other opens |
 
-Tested only on a 1024 × 600 emulator: the CarPlay and Android Auto buttons that open directly from Home and Apps, and the phone chooser (with simulated phones).
+Tested only on a 1024 × 600 emulator: the CarPlay and Android Auto buttons that open directly from Home and Apps, the phone chooser, Bluetooth list, automatic tire-app opening and Bluetooth music fix (with stand-in apps and data); cover art, the built-in status bar and the call bar.
 
 Not tested yet: Android Auto with a real phone, powering off and booting back into ScubyDrive, reverse camera and turn signals during projection, hands-free calls, and use while driving.
 
@@ -159,7 +159,7 @@ Next: finish the remaining in-car checks while parked, test more screen sizes an
 | Tests | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
 | Design and screenshots | [docs/](docs/) |
 
-ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras or vehicle services. To know which phone is connected it calls the hidden, read-only Android method `BluetoothDevice.isConnected()`. It declares no overlay permissions or boot components. It offers a HOME filter so the owner can choose it as the Home app, and never makes itself the default. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
+ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras or vehicle services. To know which phone is connected and to connect or remove devices in the Bluetooth list, it calls a few hidden Android Bluetooth methods. Location permission is used only to find nearby Bluetooth devices; the car's position is never read. It declares no overlay permissions or boot components. It offers a HOME filter so the owner can choose it as the Home app, and never makes itself the default. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
 
 Bug reports and contributions are welcome via [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Share synthetic or de-identified evidence only; keep serials, app inventories, signing keys, real AHU reports and personal data out of public Git.
 
