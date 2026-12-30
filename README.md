@@ -31,7 +31,7 @@ V8 được viết lại bằng Java và Android Views, không dùng WebView hay
 | Trang chủ | Ba bố cục ưu tiên dẫn đường, âm thanh hoặc tối giản |
 | Ứng dụng và cá nhân hóa | Lưới ứng dụng có thể sắp xếp, giao diện sáng/tối, 3 hình nền, cỡ chữ, chỉnh bố cục trang chủ |
 | Bản đồ | Hình minh họa 2D gốc; mở Google Maps đã cài hoặc ứng dụng tương thích qua Android intent. Không có GPS hay bản đồ trực tiếp trong ScubyDrive |
-| Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; hiện tên bài, nghệ sĩ và ảnh bìa nếu trình phát đang chạy cung cấp (cần quyền đọc thông báo). Nhạc Bluetooth trên Android 9 không có ảnh bìa. Khi phát nhạc Bluetooth, ScubyDrive mở trong chốc lát màn hình nhạc Bluetooth của xe để xe không tự tạm dừng. Không tích hợp dịch vụ streaming |
+| Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; hiện tên bài, nghệ sĩ và ảnh bìa nếu trình phát đang chạy cung cấp (cần quyền đọc thông báo). Nhạc Bluetooth trên Android 9 không có ảnh bìa. Khi điện thoại bắt đầu phát nhạc Bluetooth, kể cả lúc đang mở ứng dụng khác, ScubyDrive mở trong chốc lát màn hình nhạc Bluetooth của xe để xe không tự tạm dừng. Không tích hợp dịch vụ streaming |
 | Điện thoại và Bluetooth | Danh sách thiết bị Bluetooth: tìm, thêm, kết nối, xóa; hiện tên điện thoại đang kết nối. Khi có cuộc gọi, hiện thanh Nghe / Từ chối ngay trong ScubyDrive (cần quyền `ANSWER_PHONE_CALLS`). Nếu chủ xe bật quyền Trợ năng, khung gọi của ScubyDrive hiện trên mọi ứng dụng thay cho khung của xe, trừ khi camera đang mở; nút nhỏ còn lại phải giữ lâu mới mở, tránh chạm nhầm. Chưa xác minh gọi rảnh tay HFP |
 | Apple CarPlay / Android Auto | Mở ứng dụng cài riêng nếu có: DiPlay cho CarPlay, Open Headunit cho Android Auto. Mở bên này thì ngắt bên kia; chiều CarPlay → Android Auto cần chủ xe cấp quyền đọc thông báo qua adb. Có từ hai điện thoại Android đang kết nối thì ScubyDrive hỏi dùng máy nào. ScubyDrive không chứa mã của hai dự án và không tự thực hiện projection |
 | Picture-in-picture (PiP) | Dùng API PiP của Android nếu thiết bị hỗ trợ, không giả lập bằng overlay |
@@ -126,9 +126,9 @@ adb shell cmd notification allow_listener com.scubydrive.launcher/com.scubydrive
 | `ANSWER_PHONE_CALLS` | Nghe, từ chối và kết thúc cuộc gọi |
 | `ACCESS_FINE_LOCATION` | Tìm thiết bị Bluetooth ở gần (Android bắt buộc) |
 | Đọc thông báo | Tên bài đang phát; chuyển từ CarPlay sang Android Auto |
-| Trợ năng: “Khung gọi của ScubyDrive” | Hiện khung gọi trên mọi ứng dụng. Bật trong Cài đặt → Hỗ trợ tiếp cận |
+| Trợ năng: “Khung gọi của ScubyDrive” | Hiện khung gọi trên mọi ứng dụng; giữ nhạc điện thoại khi đang mở ứng dụng khác. Bật trong Cài đặt → Hỗ trợ tiếp cận |
 
-Trợ năng là quyền mạnh. ScubyDrive chỉ dùng khi có cuộc gọi, chỉ nhận sự kiện từ ứng dụng gốc của đầu màn hình đã thử (`com.ts.MainUI`), và không tự nghe hay tắt máy. Trên màn hình khác, phần này không có tác dụng.
+Trợ năng là quyền mạnh. ScubyDrive chỉ dùng khi có cuộc gọi hoặc khi điện thoại bắt đầu phát nhạc, chỉ nhận sự kiện từ ứng dụng gốc của đầu màn hình đã thử (`com.ts.MainUI`), và không tự nghe hay tắt máy. Trên màn hình khác, phần này không có tác dụng.
 
 APK và các báo cáo được lưu tại `launcher-v8/build/`. Xem [hướng dẫn mã nguồn V8](launcher-v8/README.md) để biết cách cấu hình và chạy bộ test.
 
@@ -148,17 +148,19 @@ Ngày 30/12/2026, bản build từ mã nguồn này được cài và chạy tr�
 | Android Auto không dây với điện thoại thật (qua Open Headunit) | Chiếu được |
 | Tên điện thoại đang kết nối, danh sách thiết bị Bluetooth đã thêm | Hiển thị đúng |
 | Tên bài và nghệ sĩ từ điện thoại | Hiển thị đúng |
+| Tắt máy rồi bật lại | Tự vào ScubyDrive; ứng dụng áp suất lốp tự mở rồi trở về |
+| Phát nhạc điện thoại khi đang mở Google Maps | Xe chuyển sang chế độ nhạc Bluetooth rồi trở lại Google Maps |
 | Thanh cuộc gọi trong ScubyDrive | Hiện số máy và nút Kết thúc trong cuộc gọi thật |
 
 Còn thiếu, chưa thử trên xe:
 
 - Nhạc chỉ qua Bluetooth. Xe đã giữ đúng chế độ nhạc Bluetooth và nhạc không bị ngắt, nhưng lúc thử tiếng đi qua Android Auto.
 - Thêm và kết nối thiết bị mới trong danh sách Bluetooth.
-- Tự mở ứng dụng áp suất lốp sau khi bật xe; tắt máy rồi khởi động lại vào ScubyDrive.
+- Bấm Phát ngay trên điện thoại khi xe đang mở ứng dụng khác; lần thử trên dùng lệnh phát gửi từ xe.
 - Khung gọi hiện trên ứng dụng khác, nút Nghe / Từ chối, camera lùi và xi nhan khi đang gọi hoặc đang chiếu.
 - Sử dụng khi xe đang chạy.
 
-Khung gọi, tự mở ứng dụng áp suất lốp và danh sách Bluetooth đã chạy đúng trên emulator 1024 × 600 với ứng dụng và dữ liệu giả lập.
+Khung gọi và danh sách Bluetooth đã chạy đúng trên emulator 1024 × 600 với ứng dụng và dữ liệu giả lập.
 
 **Nhạc hoặc hình bị giật khi dùng Android Auto không dây:** hãy ngắt xe khỏi Wi-Fi khác và ngắt ADB qua Wi-Fi. Trên xe thử nghiệm, tiếng ngắt quãng trùng với lúc ADB truyền dữ liệu qua một mạng Wi-Fi yếu.
 

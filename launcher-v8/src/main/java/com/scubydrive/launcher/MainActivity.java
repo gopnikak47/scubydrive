@@ -45,6 +45,7 @@ import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.model.TpmsReadings;
 import com.scubydrive.launcher.platform.BluetoothDevices;
 import com.scubydrive.launcher.platform.BluetoothPhones;
+import com.scubydrive.launcher.platform.CarMusicMode;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
 import com.scubydrive.launcher.platform.NetworkStatus;
 import com.scubydrive.launcher.platform.NowPlaying;
@@ -89,8 +90,6 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final long VISIT_MS = 1200L;
     /** Return even when the visited app never covered the whole screen. */
     private static final long VISIT_LIMIT_MS = 6000L;
-    private static final long MUSIC_CUT_MS = 5000L;
-    private static final long MUSIC_RETRY_MS = 30000L;
     /** Tire values arrive about every 4 s while the tire app is working. */
     private static final long TPMS_SILENCE_MS = 9000L;
     private static final int MAX_TPMS_VISITS = 2;
@@ -188,11 +187,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private boolean visiting;
     private long resumedAt;
     private int tpmsVisits;
-    private boolean carMusicMode;
-    private long carMusicSince = -MUSIC_RETRY_MS;
-    private boolean phoneWasPlaying;
-    private long phonePlayingSince;
-    private boolean pausedHere;
+    private final CarMusicMode carMusic = new CarMusicMode();
 
     private final Runnable endVisit = new Runnable() {
         @Override public void run() {
@@ -230,7 +225,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         });
         nowPlaying = new NowPlaying(this, clockHandler, new NowPlaying.Listener() {
             @Override public void onTrackChanged() {
-                keepBluetoothMusicPlaying();
+                if (carMusic.needed(nowPlaying) && resumed) enterCarMusicMode();
                 if (showsMusic()) renderCurrentState();
             }
         });
@@ -1058,7 +1053,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     @Override public void launchBluetoothSettings() { caps.launchBluetoothSettings(); }
     @Override public void sendMediaKey(int keyCode) {
         boolean play = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !isPlaying();
-        pausedHere = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !play;
+        carMusic.pausedHere = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !play;
         // The car's Bluetooth music screen starts the phone's music by itself.
         boolean phoneMusic = nowPlaying.track() != null ? nowPlaying.isBluetooth() : caps.isPhoneConnected();
         if (play && phoneMusic && enterCarMusicMode()) return;
@@ -1119,31 +1114,9 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         clockHandler.postDelayed(endVisit, delayMs);
     }
 
-    /**
-     * The head unit checks every 3 s and pauses phone music unless it is in Bluetooth mode, which only its own
-     * music screen turns on. Another player ends that mode, and an early cut shows that it was lost.
-     */
-    private void keepBluetoothMusicPlaying() {
-        NowPlaying.Track track = nowPlaying.track();
-        boolean playing = track != null && track.playing;
-        boolean phonePlaying = playing && nowPlaying.isBluetooth();
-        long now = SystemClock.elapsedRealtime();
-        if (playing && !phonePlaying) carMusicMode = false;
-        if (resumed && phonePlaying && !phoneWasPlaying) {
-            phonePlayingSince = now;
-            if (!carMusicMode) enterCarMusicMode();
-        } else if (resumed && !phonePlaying && phoneWasPlaying && !pausedHere
-                && now - phonePlayingSince < MUSIC_CUT_MS && now - carMusicSince > MUSIC_RETRY_MS) {
-            enterCarMusicMode();
-        }
-        if (phonePlaying) pausedHere = false;
-        phoneWasPlaying = phonePlaying;
-    }
-
     private boolean enterCarMusicMode() {
         if (!caps.openCarBluetoothMusic()) return false;
-        carMusicMode = true;
-        carMusicSince = SystemClock.elapsedRealtime();
+        CarMusicMode.entered();
         visit(true);
         return true;
     }

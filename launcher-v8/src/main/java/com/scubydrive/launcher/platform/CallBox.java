@@ -2,6 +2,7 @@ package com.scubydrive.launcher.platform;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
@@ -33,6 +34,7 @@ import com.scubydrive.launcher.ui.UiFactory;
  * its box is shrunk by tapping the caller row, its small button is dragged to the empty middle of the top edge,
  * and both are done as the driver could. If any step fails, the unit's box stays in view and usable.
  * Nothing opens over the reversing or 360 camera.
+ * It also keeps phone music playing while another app is in front, see {@link CarMusicMode}.
  */
 public final class CallBox extends AccessibilityService {
     private static final String TAG = "ScubyDriveCallBox";
@@ -41,6 +43,7 @@ public final class CallBox extends AccessibilityService {
     /** After answering, the bar gives the screen back to the map. */
     private static final long ACTIVE_BAR_MS = 6000L;
     private static final long OPEN_LIMIT_MS = 4000L;
+    private static final long MUSIC_VISIT_MS = 1700L;
     private static final int MAX_TRIES = 3;
     private static final int COVER_EDGE_PX = 6;
     /** Left edge of the parked button as a share of the screen: right of the date, left of the Bluetooth name. */
@@ -68,6 +71,18 @@ public final class CallBox extends AccessibilityService {
     private View bar;
     private String barKey = "";
 
+    private NowPlaying player;
+    private final CarMusicMode carMusic = new CarMusicMode();
+    /** App to return to after the unit's music screen. */
+    private Intent returnTo;
+
+    private final Runnable leaveCarMusic = new Runnable() {
+        @Override public void run() {
+            // The driver may have gone elsewhere meanwhile.
+            if (CapabilityPolicy.PKG_CAR_APP.equals(frontApp())) startActivity(returnTo);
+        }
+    };
+
     private final Runnable tick = new Runnable() {
         @Override public void run() { update(); }
     };
@@ -81,6 +96,12 @@ public final class CallBox extends AccessibilityService {
             @Override public void onCallChanged() { update(); }
         });
         calls.start();
+        player = new NowPlaying(this, handler, new NowPlaying.Listener() {
+            @Override public void onTrackChanged() {
+                if (carMusic.needed(player)) enterCarMusicMode();
+            }
+        });
+        player.start();
     }
 
     @Override
@@ -94,7 +115,9 @@ public final class CallBox extends AccessibilityService {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(tick);
+        handler.removeCallbacks(leaveCarMusic);
         if (calls != null) calls.stop();
+        if (player != null) player.stop();
         clear();
         super.onDestroy();
     }
@@ -126,18 +149,15 @@ public final class CallBox extends AccessibilityService {
         String front = null;
         boolean camera = false;
         DisplayMetrics screen = getResources().getDisplayMetrics();
-        long halfScreen = (long) screen.widthPixels * screen.heightPixels / 2;
         for (AccessibilityWindowInfo window : getWindows()) {
             if (window.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue;
             Rect bounds = new Rect();
             window.getBoundsInScreen(bounds);
             AccessibilityNodeInfo root = window.getRoot();
-            String pkg = root == null || root.getPackageName() == null ? "" : root.getPackageName().toString();
+            String pkg = packageOf(root);
             boolean app = window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION;
             if (app && window.isActive()) front = pkg;
-            // The camera is an app or a large window of the unit's own software; unknown large windows count too.
-            if (CapabilityPolicy.PKG_CAR_CAMERA.equals(pkg)
-                    || (!app && (long) bounds.width() * bounds.height() > halfScreen)) camera = true;
+            if (mayBeCamera(window, pkg)) camera = true;
             if (app || !CapabilityPolicy.PKG_CAR_APP.equals(pkg)) continue;
             for (AccessibilityNodeInfo found : root.findAccessibilityNodeInfosByViewId(CALLER_ROW)) {
                 if (found.isVisibleToUser() && found.isClickable()) callerRow = found;
@@ -188,6 +208,47 @@ public final class CallBox extends AccessibilityService {
                 && (state == PhoneCalls.State.RINGING || now - stateSince < ACTIVE_BAR_MS);
         if (open && !camera) showBar(state, now);
         else hideBar();
+    }
+
+    /**
+     * Phone music started while another app is in front. ScubyDrive's own screen does this for itself, CarPlay and
+     * Android Auto carry their own sound, and the camera and calls are never interrupted.
+     */
+    private void enterCarMusicMode() {
+        String front = frontApp();
+        if (front == null || CapabilityPolicy.PKG_CAR_APP.equals(front) || CapabilityPolicy.hasOwnCallButtons(front)
+                || calls.state() != PhoneCalls.State.IDLE) return;
+        returnTo = getPackageManager().getLaunchIntentForPackage(front);
+        if (returnTo == null || !DeviceCapabilities.openCarBluetoothMusic(this)) return;
+        CarMusicMode.entered();
+        handler.removeCallbacks(leaveCarMusic);
+        handler.postDelayed(leaveCarMusic, MUSIC_VISIT_MS);
+    }
+
+    /** Null while the camera or an unknown large window is open. */
+    private String frontApp() {
+        String front = null;
+        for (AccessibilityWindowInfo window : getWindows()) {
+            if (window.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue;
+            String pkg = packageOf(window.getRoot());
+            if (mayBeCamera(window, pkg)) return null;
+            if (window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION && window.isActive()) front = pkg;
+        }
+        return front == null || front.isEmpty() ? null : front;
+    }
+
+    private static String packageOf(AccessibilityNodeInfo root) {
+        return root == null || root.getPackageName() == null ? "" : root.getPackageName().toString();
+    }
+
+    /** The camera is an app or a large window of the unit's own software; unknown large windows count too. */
+    private boolean mayBeCamera(AccessibilityWindowInfo window, String pkg) {
+        if (CapabilityPolicy.PKG_CAR_CAMERA.equals(pkg)) return true;
+        if (window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION) return false;
+        Rect bounds = new Rect();
+        window.getBoundsInScreen(bounds);
+        DisplayMetrics screen = getResources().getDisplayMetrics();
+        return (long) bounds.width() * bounds.height() > (long) screen.widthPixels * screen.heightPixels / 2;
     }
 
     private boolean isParked(DisplayMetrics screen) {
