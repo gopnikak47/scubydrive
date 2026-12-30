@@ -1,107 +1,144 @@
 # ScubyDrive
 
-[Tiếng Việt](README.md) | [English](README.en.md)
+**Màn hình Android trên xe, được thiết kế theo chính thiết bị bạn đang sử dụng.**
 
-Đang phát triển · [MIT](LICENSE) · Universal Android AHU
+Tiếng Việt · [English](README.en.md)  
+`Currently in development` · `V8 Native Bench` · [MIT](LICENSE)
 
-ScubyDrive kết hợp skill Scooby-Doo cho Codex, Claude Code và các agent tương thích với quy trình tạo launcher Android theo từng màn hình. Không mặc định một hãng xe, hãng AHU hoặc Android 10.
+[**Tải APK V8**](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) · [Cài đặt skill](INSTALLATION.md) · [Kết quả kiểm thử](launcher-v8/verification/BUILD.md)
 
-## ScubyDrive V8 Native Bench (`0.8.0-bench`) — Mới nhất
+![ScubyDrive V8, màn hình chính trên Android 10](docs/screenshots/v8-emulator/01-home-nav.png)
 
-Launcher thế hệ mới được dựng lại **100% bằng native Android Views thuần Java** (không dùng `WebView`, không tái sử dụng giao diện V7 Bench), bám sát bố cục, tỷ lệ thẻ, khoảng cách chữ, màu sắc Material 3 và hình nền của bộ thiết kế ScubyDrive V6 (`ScubyDrive-V6-Full-HD-31jtku.zip` / `01-v6.jpg`). Đã nâng cấp toàn bộ **30 icon & logo/adaptive icon sang Material 3 (`Material Symbols Rounded`, Apache-2.0)**, nhúng font **Google Sans (SIL OFL 1.1: Regular/Medium/Bold, đủ tiếng Việt, tracking sát bản Stitch)** và ảnh nền bản đồ đô thị phẳng 2D gốc (`MapPreviewView`: `map_preview_dark.jpg` / `map_preview_light.jpg`, **không** nhúng ảnh chụp hay tile bản quyền Google Maps).
+*Ảnh chụp trực tiếp từ Android 10 Emulator, 2000 × 1200 px, của bản V8 trước lần sửa lỗi ngày 30/12/2026. Bản APK mới hơn chưa được chạy lại trên emulator. Bản đồ trên ảnh là hình minh họa, không phải dẫn đường trực tiếp.*
 
-- **Package:** `com.scubydrive.launcher` · **Phiên bản:** `0.8.0-bench` (`versionCode 1`)
-- **APK đã ký & xác minh:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`749,133 bytes` / ~732 KB)
-- **SHA-256:** `d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5`
-- **Báo cáo xác minh chi tiết:** [launcher-v8/verification/BUILD.md](launcher-v8/verification/BUILD.md) · [signature.txt](launcher-v8/verification/signature.txt) · [permissions.txt](launcher-v8/verification/permissions.txt) · [manifest.txt](launcher-v8/verification/manifest.txt)
-- **Cấu hình động từ `launcher-plan.json`:** `scripts/configure_launcher_v8.py` sinh `PlanConfig.java` và `AndroidManifest.xml` (không hard-code Android 10 hay dòng xe). Fixture mặc định là **synthetic** (`launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json`), không phải dữ liệu quét AHU thật.
-- **Tương thích Android & ABI:** `minSdk 28` (Android 9), `targetSdk` cấu hình theo plan (`29` ở bản bench fixture), `compileSdk 34` (Android 14). Không chứa thư viện native `.so` → tương thích universal (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
-- **Quyền & thành phần nền:** **0 quyền `uses-permission`**, không `HOME` category, không `BOOT_COMPLETED`, không `receiver`/`service`/`provider`, không overlay, không CAN/OBD/MCU/ECU/OEM camera API.
+## ScubyDrive là gì?
 
-> **Lưu ý:** ảnh chụp và số đo emulator bên dưới thuộc bản build `ccee1ebc…` trước đợt sửa lỗi ngày 30/12/2026. APK hiện tại đã build và xác minh tĩnh, bố cục được kiểm tra bằng Robolectric (API 28, 29 và 36), nhưng chưa chạy lại trên emulator. Bản cũ ký bằng khóa khác, cần gỡ trước khi cài bản này.
+Mỗi đầu màn hình Android (AHU) có một cấu hình khác nhau: phiên bản hệ điều hành, kích thước hiển thị, RAM và khả năng tích hợp. ScubyDrive hướng tới việc tạo một giao diện phù hợp với thiết bị thực tế, thay vì áp một cấu hình chung cho mọi xe.
 
-### Ảnh chụp thật từ Android 10 Emulator (APK `0.8.0-bench`)
+Dự án gồm hai phần trong cùng một repository:
 
-Theo yêu cầu xuất đúng **1 ảnh chụp màn hình duy nhất**, chụp trực tiếp bằng `adb shell screencap -p` trên Android 10 (API 29, `2000×1200 @ 240 dpi`, không phải mockup):
+- **Scooby-Doo skill** cho Codex, Claude Code và các agent tương thích. Thu thập thông tin Android bằng ADB chỉ đọc, lập cấu hình và chuẩn bị bản build riêng cho thiết bị.
+- **ScubyDrive Launcher V8** là ứng dụng Android native, với các màn hình bản đồ, âm thanh, điện thoại, ứng dụng và cài đặt. Mã nguồn và APK thử nghiệm đều được cung cấp.
 
-![ScubyDrive V8 Native Bench — Home (Stitch-aligned Google Sans + Original 2D Map Preview)](docs/screenshots/v8-emulator/01-home-nav.png)
+Hiện đây là dự án mã nguồn mở đang phát triển, chưa phải launcher thay thế hệ thống của xe hay sản phẩm đã được chứng nhận để sử dụng khi lái xe.
 
-### Build & Kiểm thử offline
+## Những gì có trong V8
 
-```bash
-# Build V8 APK từ fixture synthetic mặc định (API 29, 2000x1200@240dpi)
-bash launcher-v8/build.sh
+V8 được viết lại bằng Java và Android Views, không dùng WebView hay thư viện runtime bên thứ ba. Giao diện lấy cảm hứng từ bộ thiết kế ScubyDrive V6, sử dụng Material 3, Google Sans, icon Material Symbols Rounded, hình nền gốc và bố cục thích ứng.
 
-# Hoặc build từ launcher-plan.json riêng sinh bởi scripts/plan_launcher.py
-bash launcher-v8/build.sh --plan /path/to/launcher-plan.json
-
-# Chạy toàn bộ test offline (47 Python tests + 2 Node suites + 2 Java suites)
-python3 -m unittest discover -s tests -v
-node launcher/test-state.cjs
-node launcher/test-bench.cjs
-javac -d /tmp/bench-route-test launcher/src/main/java/com/scubydrive/demo/BenchRoute.java launcher/tests/BenchRouteTest.java
-java -cp /tmp/bench-route-test com.scubydrive.demo.BenchRouteTest
-javac -d /tmp/v8-core-test launcher-v8/src/main/java/com/scubydrive/launcher/model/*.java launcher-v8/tests/LauncherCoreTest.java
-java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
-```
-
-### Số đo khởi động app trên Emulator (tách biệt khỏi OS boot)
-
-- Môi trường: Android Emulator `37.3.10.0`, API 29 (`x86_64`), **giả lập CPU bằng phần mềm TCG (`-accel off`, VM không có `/dev/kvm`)**, SwiftShader GLES, 2048 MB RAM.
-- Cold app start (`am start -S -W` trên TCG chậm): `first_frame_ms=11857 ms`, `Fully drawn=+19s635ms`, `Displayed=+25s393ms`, **0 crash**.
-- Số đo trên là thời gian mở ứng dụng trong giả lập phần mềm chậm — **không phải** tốc độ trên đầu xe AHU thật và **không phải** thời gian cold boot Android/OEM camera.
-
-### Tính năng thật & Giới hạn đã biết
-
-| Hạng mục | Trạng thái trên V8 Bench |
+| Tính năng | Trạng thái hiện tại |
 | --- | --- |
-| Home (3 bố cục), App Drawer (4×2 + sắp xếp), Settings, Wallpaper Picker (3 ảnh gốc), Home Editor, Day/Night, cỡ chữ | Đã triển khai bằng native Views & kiểm thử trên emulator |
-| Điều hướng Bản đồ | Ảnh nền bản đồ đô thị 2D gốc (`MapPreviewView`: `map_preview_dark.jpg`/`map_preview_light.jpg`, fallback `MapSchematicView`) + mở ứng dụng bản đồ chính thức qua intent công khai (`Maps` / `geo:`) |
-| Âm thanh | Phím điều khiển `AudioManager` chuẩn + mở `YouTube Music` (audio-first), `Spotify`, `CATEGORY_APP_MUSIC` |
-| Điện thoại & Bluetooth | Mở `ACTION_DIAL` & `ACTION_BLUETOOTH_SETTINGS`; không đọc danh bạ/lịch sử gọi; trạng thái HFP nền ghi rõ *chưa xác minh* |
-| Android Auto / Apple CarPlay | Kiểm tra gói Android Auto chính thức; CarPlay luôn hiển thị *Chưa hỗ trợ · Cần OEM* |
-| PiP hệ thống | Kiểm tra `API >= 26` + `FEATURE_PICTURE_IN_PICTURE`; gọi API thật, không giả lập overlay |
-| TPMS (Áp suất lốp) | Chỉ đọc, hiển thị `—` / *Chưa có dữ liệu* (chưa có API công khai xác minh) |
-| Chữ ký APK | Khóa demo tạm thời (`CN=ScubyDrive V8 Bench Demo`), không dùng cho phát hành production |
-| Nguồn tham chiếu thiết kế | Dùng bộ ảnh V6 export chủ dự án upload do link Google Stitch yêu cầu đăng nhập tài khoản Google |
+| Trang chủ | Ba bố cục ưu tiên dẫn đường, âm thanh hoặc tối giản |
+| Ứng dụng và cá nhân hóa | Lưới ứng dụng có thể sắp xếp, giao diện sáng/tối, 3 hình nền, cỡ chữ, chỉnh bố cục trang chủ |
+| Bản đồ | Hình minh họa 2D gốc; mở Google Maps đã cài hoặc ứng dụng tương thích qua Android intent. Không có GPS hay bản đồ trực tiếp trong ScubyDrive |
+| Âm thanh | Mở Spotify, YouTube Music hoặc trình phát tương thích; gửi phím điều khiển âm thanh của Android và nhận thông báo trạng thái phát. Không tích hợp dịch vụ streaming hay metadata bài hát |
+| Điện thoại và Bluetooth | Mở giao diện quay số và cài đặt Bluetooth của hệ thống. Chưa xác minh gọi rảnh tay HFP |
+| Apple CarPlay / Android Auto | Kiểm tra khả năng mở ứng dụng Android Auto chính thức, không thực hiện projection; CarPlay chưa hỗ trợ |
+| Picture-in-picture (PiP) | Dùng API PiP của Android nếu thiết bị hỗ trợ, không giả lập bằng overlay |
+| Áp suất lốp (TPMS) | Thẻ trạng thái, hiện chưa có nguồn dữ liệu cảm biến được xác minh |
 
-## Quy trình universal
+Giao diện ưu tiên khả năng đọc, thao tác đơn giản và vùng chạm đủ rộng. Các màn hình nhỏ có thể cuộn thay vì cắt mất điều khiển. Không tuyên bố đã xác minh chế độ lái xe hoặc khả năng tương thích phần cứng.
+
+## Từ thiết bị đến APK
 
 ```mermaid
 flowchart LR
-    A[Chuẩn bị ADB đã cấp quyền] --> B[Quét nhanh chỉ đọc]
-    B --> C[Lưu hồ sơ và ngắt ADB]
-    C --> D[Phân tích và tối ưu offline]
-    D --> E[Sinh PlanConfig và Manifest]
-    E --> F[Build và xác minh APK độc lập]
+    A["Quét Android chỉ đọc"] --> B["Lưu hồ sơ, ngắt ADB"]
+    B --> C["Lập cấu hình offline"]
+    C --> D["Build launcher native"]
+    D --> E["Kiểm tra APK trên môi trường cô lập"]
 ```
+
+1. **Quét nhanh:** chỉ một thiết bị đã được người dùng cho phép, đang dừng ở nơi an toàn. Ngân sách ADB trên máy chủ mặc định 10 giây, tối đa 15 giây; không tự thử lại. Thu thập API, kích thước và mật độ màn hình, RAM, ABI cùng các thông tin Android được phép.
+2. **Ngắt kết nối:** sau khi kết thúc hoặc ghi nhận kết quả một phần, không cần tiếp tục cấp nguồn cho AHU để thiết kế hay build.
+3. **Lập kế hoạch:** chọn SDK, bố cục và mức tài nguyên; thiếu dữ liệu thiết yếu thì báo thiếu, không đoán.
+4. **Tạo và kiểm tra:** sinh cấu hình Java/manifest từ kế hoạch, build APK độc lập, xác minh chữ ký, manifest, quyền và mã kiểm SHA-256.
+
+Quét và lập kế hoạch không mặc định hãng xe, hãng AHU hay kích thước màn hình. Bộ lập kế hoạch hỗ trợ API 21 trở lên trong phạm vi đã xem xét; launcher V8 yêu cầu **Android 9 (API 28) trở lên**. Thiết bị cũ hơn cần launcher riêng. Giới hạn 10–15 giây là giới hạn thời gian chạy ADB cục bộ, không phải cam kết tổng thời gian bật xe.
+
+[Chi tiết scanner](SCANNER.md) · [Quy trình build theo thiết bị](references/universal-build.md) · [Hướng dẫn skill](SKILL.md)
+
+## Dùng thử và tự build
+
+### 1. Thử bản V8 trên emulator
+
+| Thông tin | Bản thử nghiệm hiện tại |
+| --- | --- |
+| APK | [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) |
+| Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
+| SDK | min 28 (Android 9), target 29, compile 34 |
+| Kích thước | 749.133 byte (~732 KiB) |
+| Quyền khai báo / thư viện native | 0 / 0 |
+| Ký APK | Chữ ký demo V3, không dùng cho phát hành production |
+
+SHA-256:
+
+```text
+d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5
+```
+
+Dùng emulator Android 9+ mới hoặc môi trường bench cô lập. Thử nghiệm này không thay launcher mặc định. Các bản V8 trước có thể dùng khóa ký khác nên không thể cập nhật đè; ưu tiên emulator sạch, không tự gỡ ứng dụng đang dùng.
+
+### 2. Cài skill và tạo APK riêng
+
+Clone repository, giữ nguyên cấu trúc thư mục chứa `SKILL.md`, `scripts/`, `references/` và `launcher-v8/`. Đưa toàn bộ thư mục đó vào thư mục skill của agent với tên `scooby-doo` theo [INSTALLATION.md](INSTALLATION.md). Việc cài skill không tự cài ứng dụng vào thiết bị Android.
+
+Chuẩn bị Python 3.9+, Android SDK Platform Tools cho bước quét, JDK 17/21, SDK Build Tools 35.0.0 và Android SDK platform phù hợp (ít nhất max(targetSdk, 30)). Với bộ công cụ đã chuẩn bị:
 
 ```bash
-python3 scripts/quick_scan.py --serial SERIAL --confirmed-authorized-stationary --output ahu-scan.json
-python3 scripts/plan_launcher.py ahu-scan.json --output launcher-plan.json
-bash launcher-v8/build.sh --plan launcher-plan.json
+# Build với hồ sơ giả lập mặc định Android 10, 2000 × 1200 px
+bash launcher-v8/build.sh
 ```
 
-[Scanner](SCANNER.md) · [Quy trình build universal](references/universal-build.md) · [Bàn giao Google Antigravity](docs/ANTIGRAVITY-HANDOFF.md) · [Hướng dẫn V8](launcher-v8/README.md)
+Để tạo bản build theo thiết bị, chỉ chạy bước quét sau khi đã xác nhận quyền và điều kiện an toàn. Lưu hồ sơ vào thư mục riêng ngoài repository công khai:
 
-## Hiện vật lịch sử (V7 Bench & V6 Mockup)
+```bash
+mkdir -p "$HOME/scubydrive-private"
+python3 scripts/quick_scan.py --serial SERIAL --confirmed-authorized-stationary --output "$HOME/scubydrive-private/ahu-scan.json"
+# Ngắt ADB ở đây. Các bước sau chỉ dùng tệp cục bộ.
+python3 scripts/plan_launcher.py "$HOME/scubydrive-private/ahu-scan.json" --output "$HOME/scubydrive-private/launcher-plan.json"
+bash launcher-v8/build.sh --plan "$HOME/scubydrive-private/launcher-plan.json"
+```
 
-- **V7 Bench (`0.7.0-bench`, lịch sử — giữ nguyên không ghi đè):** [Tải ScubyDrive-v0.7.0-bench.apk](launcher/apk/ScubyDrive-v0.7.0-bench.apk) · [Build V7](launcher/verification/v7-bench/BUILD.md) · [Test emulator API 29](https://github.com/gopnikak47/scubydrive/actions/runs/52516370225). Package `com.scubydrive.bench` (WebView).
-- **V6 Concept & Mockups (lịch sử):** ![ScubyDrive V6 concept](docs/sneak-peek/01-app-intro.jpg) — [Bộ màn hình Stitch](docs/screens/) · [Glass variants](docs/glass/) · [Ghi chú ảnh](docs/IMAGE-NOTES.md). Đây là ảnh thiết kế lịch sử, không phải screenshot APK V8.
-- [Hồ sơ mẫu Honda City 2018/Zestech ZX10+](profiles/honda-city-2018-zx10plus.json) (mục tiêu tham khảo lịch sử, chưa kiểm chứng phần cứng).
+APK và các báo cáo được lưu tại `launcher-v8/build/`. Xem [hướng dẫn mã nguồn V8](launcher-v8/README.md) để biết cách cấu hình và chạy bộ test.
 
-## Cấu trúc
+## Kiểm thử và tiến độ
 
-- `launcher-v8/` — mã nguồn native Android V8, fixtures synthetic, tests, APK đã ký & báo cáo xác minh.
-- `scripts/configure_launcher_v8.py` — cầu nối cấu hình `launcher-plan.json` → `PlanConfig.java` & `AndroidManifest.xml`.
-- `docs/screenshots/v8-emulator/` — 1 ảnh chụp màn hình thật duy nhất (`01-home-nav.png`) từ emulator Android 10.
-- `launcher/` — mã nguồn và APK Bench lịch sử (V6/V7).
-- `SKILL.md`, `scripts/quick_scan.py`, `scripts/plan_launcher.py`, `tests/`, `references/` — quy trình universal và kiểm thử ngoại tuyến.
+- Bản cập nhật ngày 30/12/2026 nâng baseline lên Android 9, tránh cắt nội dung trên màn hình ngắn, cải thiện vòng đời giao diện và trạng thái âm thanh.
+- [Báo cáo xác minh](launcher-v8/verification/BUILD.md) ghi nhận 47 Python tests, 2 bộ Node tests và 2 bộ Java tests đạt; kiểm tra bố cục bằng Robolectric trên API 28, 29 và 36, gồm cả 800 × 480 và 1024 × 600.
+- [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52659058326) tại bản merge V8 đã thành công, chạy test và build các hồ sơ giả lập API 28 và 29.
+- APK trong repository đã được đối chiếu SHA-256 và kích thước với báo cáo; chữ ký và manifest được ghi trong [thư mục xác minh](launcher-v8/verification/).
+- Ảnh V8 ở đầu trang thuộc bản trước sửa lỗi; bản mới **chưa được chạy lại trên emulator, chưa thử trên AHU thật**. Số đo mở app của bản cũ trên giả lập CPU phần mềm không phải tốc độ khởi động Android trên xe.
 
-## An toàn, phạm vi và giấy phép
+Tiếp theo: kiểm tra giao diện V8 mới trên emulator nhiều kích thước, kiểm thử trên đầu Android cô lập và thu thập bằng chứng tương thích trước khi cân nhắc sử dụng trên xe thật.
 
-Không CAN/CAN FD, LIN, ECU, MCU, OBD, firmware, root, private APIs, dịch vụ OEM, camera, quyền hệ thống, daemon, tự khởi động hoặc đổi launcher mặc định. Không tự cài APK lên AHU nối xe. Android API tương thích không chứng minh camera 360, TPMS, Bluetooth, DiPlay hoặc phần cứng tương thích; cần quy trình đánh giá độc lập và nhà sản xuất/installer có thẩm quyền. Không bật video cho lái xe hay bypass cơ chế an toàn.
+## Các phiên bản trước
 
-Mã nguồn gốc: [MIT](LICENSE). Ý tưởng và định hướng: [@gopnikak47](https://github.com/gopnikak47); hỗ trợ code, tài liệu, thiết kế: Chiikawa, Google Stitch và Antigravity. [Open Headunit](https://github.com/andreknieriem/open-headunit) và [DiPlay](https://github.com/shihabal3amri/DiPlay) là tham chiếu (AGPL-3.0/GPL-3.0), không được nhúng vào APK. [Third-party notices](THIRD_PARTY_NOTICES.md).
+| Phiên bản | Nội dung |
+| --- | --- |
+| V7 Bench | [APK](launcher/apk/ScubyDrive-v0.7.0-bench.apk) · [Báo cáo build](launcher/verification/v7-bench/BUILD.md). Bản thử nghiệm WebView lịch sử |
+| V6 | [Bộ thiết kế](docs/screens/) · [Biến thể glass](docs/glass/) · [Sneak peek](docs/sneak-peek/) · [Ghi chú hình ảnh](docs/IMAGE-NOTES.md). Đây là mockup, không phải ảnh APK V8 |
+| Hồ sơ tham khảo | [Honda City 2018 / Zestech ZX10+](profiles/honda-city-2018-zx10plus.json). Mục tiêu thử nghiệm, chưa xác minh phần cứng |
 
-Không commit hồ sơ AHU thật, serial, inventory ứng dụng, khóa ký hoặc dữ liệu cá nhân. Xem [Issues](https://github.com/gopnikak47/scubydrive/issues) để đóng góp.
+## Mã nguồn, an toàn và đóng góp
+
+| Thành phần | Đường dẫn |
+| --- | --- |
+| Skill và hướng dẫn | [SKILL.md](SKILL.md), [INSTALLATION.md](INSTALLATION.md), [references/](references/) |
+| Scanner, planner, bộ tạo cấu hình | [scripts/](scripts/) |
+| Mã nguồn Android V8, file build và fixture | [launcher-v8/](launcher-v8/) |
+| Kiểm thử | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
+| Thiết kế và ảnh | [docs/](docs/) |
+
+ScubyDrive không truy cập CAN, LIN, MCU, ECU, OBD, firmware, root, camera OEM, API riêng hay dịch vụ xe. Không có quyền overlay, thành phần tự chạy khi khởi động hoặc đăng ký HOME. Không cài APK lên AHU đang kết nối xe bằng agent, không thay đổi launcher/camera gốc và không bỏ qua cơ chế an toàn. Khả năng hỗ trợ Android không đồng nghĩa với an toàn sử dụng trên xe.
+
+Hoan nghênh báo lỗi và đề xuất tại [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Khi chia sẻ kết quả, dùng fixture giả lập hoặc dữ liệu đã loại bỏ thông tin nhận dạng; không public serial, inventory ứng dụng, khóa ký, hồ sơ AHU thật hay dữ liệu cá nhân.
+
+## Giấy phép và lời cảm ơn
+
+- Ý tưởng, định hướng sản phẩm: [@gopnikak47](https://github.com/gopnikak47).
+- Hỗ trợ thiết kế, kỹ thuật và tài liệu: Chiikawa, Google Stitch, Antigravity và Claude Code.
+- Tham khảo kỹ thuật: [Open Headunit](https://github.com/andreknieriem/open-headunit) (AGPL-3.0) và [DiPlay](https://github.com/shihabal3amri/DiPlay) (GPL-3.0). Không nhúng mã nguồn hoặc binary của hai dự án vào APK hiện tại.
+- Google Sans (SIL OFL 1.1), Material Symbols Rounded (Apache-2.0) và các tài sản bên thứ ba vẫn theo giấy phép tương ứng.
+
+Mã nguồn gốc ScubyDrive được phát hành theo [MIT](LICENSE). Xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) để biết đầy đủ nguồn và điều kiện sử dụng. Dự án không liên kết, được chứng nhận hay bảo trợ bởi các thương hiệu được nhắc đến.
