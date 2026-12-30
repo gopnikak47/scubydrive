@@ -16,6 +16,12 @@ class TestV8PlanConfig(unittest.TestCase):
         self.template = (ROOT / "launcher-v8/src/main/AndroidManifest.template.xml").read_text(encoding="utf-8")
         self.fixtures = ROOT / "launcher-v8/fixtures"
 
+    def test_android_9_is_the_floor(self):
+        plan = json.loads((self.fixtures / "synthetic_plan_api29_2000x1200.json").read_text(encoding="utf-8"))
+        plan["android"].update(bench_target_sdk=27, compile_sdk_minimum=27)
+        with self.assertRaisesRegex(ValueError, "Android 9"):
+            cfg_v8.validate_and_extract(plan)
+
     def test_back_key_opt_out_only_where_supported(self):
         plan = json.loads((self.fixtures / "synthetic_plan_api29_2000x1200.json").read_text(encoding="utf-8"))
         cfg = cfg_v8.validate_and_extract(plan)
@@ -26,10 +32,11 @@ class TestV8PlanConfig(unittest.TestCase):
 
     def test_all_synthetic_fixtures_generate_valid_config(self):
         expected = {
-            "synthetic_scan_api29_2000x1200.json": (21, 29, "balanced", "wide_two_pane", 2000, 1200, 240),
-            "synthetic_scan_api29_1280x720.json": (21, 29, "lite", "wide_two_pane", 1280, 720, 160),
-            "synthetic_scan_api34_1024x600.json": (21, 34, "lite", "wide_two_pane", 1024, 600, 160),
-            "synthetic_scan_api33_800x600.json": (21, 33, "standard", "adaptive_single_pane", 800, 600, 160),
+            "synthetic_scan_api28_1024x600.json": (28, 28, "lite", "wide_two_pane", 1024, 600, 160),
+            "synthetic_scan_api29_2000x1200.json": (28, 29, "balanced", "wide_two_pane", 2000, 1200, 240),
+            "synthetic_scan_api29_1280x720.json": (28, 29, "lite", "wide_two_pane", 1280, 720, 160),
+            "synthetic_scan_api34_1024x600.json": (28, 34, "lite", "wide_two_pane", 1024, 600, 160),
+            "synthetic_scan_api33_800x600.json": (28, 33, "standard", "adaptive_single_pane", 800, 600, 160),
         }
         for name, (min_sdk, tgt, tier, layout, w, h, dpi) in expected.items():
             raw = (self.fixtures / name).read_bytes()

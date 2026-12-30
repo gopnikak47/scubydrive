@@ -8,6 +8,7 @@ import android.content.pm.ResolveInfo;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -56,8 +57,7 @@ public final class DeviceCapabilities {
         hasDialerIntent = canResolve(new Intent(Intent.ACTION_DIAL));
         hasBluetoothFeature = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH);
         hasBluetoothSettingsIntent = canResolve(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
-        hasPipFeature = Build.VERSION.SDK_INT >= 24
-                && pm.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+        hasPipFeature = pm.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
         isSystemPipSupported = CapabilityPolicy.isSystemPipSupported(Build.VERSION.SDK_INT, hasPipFeature);
         return !Arrays.equals(before, snapshot());
     }
@@ -89,6 +89,14 @@ public final class DeviceCapabilities {
 
     public boolean isMusicActive() {
         return audioManager != null && audioManager.isMusicActive();
+    }
+
+    public void watchPlayback(AudioManager.AudioPlaybackCallback callback, Handler handler) {
+        if (audioManager != null) audioManager.registerAudioPlaybackCallback(callback, handler);
+    }
+
+    public void unwatchPlayback(AudioManager.AudioPlaybackCallback callback) {
+        if (audioManager != null) audioManager.unregisterAudioPlaybackCallback(callback);
     }
 
     public void sendMediaKey(int keyCode) {

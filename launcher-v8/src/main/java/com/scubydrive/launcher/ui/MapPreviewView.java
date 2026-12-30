@@ -3,7 +3,6 @@ package com.scubydrive.launcher.ui;
 import android.content.Context;
 import android.graphics.Outline;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
@@ -25,15 +24,13 @@ public final class MapPreviewView extends FrameLayout {
         super(context);
         final float radiusPx = UiFactory.dp(context, rm.cardRadiusDp);
 
-        if (Build.VERSION.SDK_INT >= 21) {
-            setOutlineProvider(new ViewOutlineProvider() {
-                @Override
-                public void getOutline(View view, Outline outline) {
-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radiusPx);
-                }
-            });
-            setClipToOutline(true);
-        }
+        setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radiusPx);
+            }
+        });
+        setClipToOutline(true);
 
         // Layer 1: instant schematic fallback matching map base palette
         addView(new MapSchematicView(context, pal.dark, rm.cardRadiusDp),

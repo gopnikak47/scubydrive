@@ -8,7 +8,7 @@ N: android=http://schemas.android.com/apk/res/android (line=2)
     A: platformBuildVersionCode=34
     A: platformBuildVersionName=14
       E: uses-sdk (line=7)
-        A: http://schemas.android.com/apk/res/android:minSdkVersion(0x0101020c)=21
+        A: http://schemas.android.com/apk/res/android:minSdkVersion(0x0101020c)=28
         A: http://schemas.android.com/apk/res/android:targetSdkVersion(0x01010270)=29
       E: queries (line=12)
           E: package (line=13)

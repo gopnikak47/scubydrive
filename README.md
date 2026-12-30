@@ -11,14 +11,14 @@ ScubyDrive kết hợp skill Scooby-Doo cho Codex, Claude Code và các agent t�
 Launcher thế hệ mới được dựng lại **100% bằng native Android Views thuần Java** (không dùng `WebView`, không tái sử dụng giao diện V7 Bench), bám sát bố cục, tỷ lệ thẻ, khoảng cách chữ, màu sắc Material 3 và hình nền của bộ thiết kế ScubyDrive V6 (`ScubyDrive-V6-Full-HD-31jtku.zip` / `01-v6.jpg`). Đã nâng cấp toàn bộ **30 icon & logo/adaptive icon sang Material 3 (`Material Symbols Rounded`, Apache-2.0)**, nhúng font **Google Sans (SIL OFL 1.1: Regular/Medium/Bold, đủ tiếng Việt, tracking sát bản Stitch)** và ảnh nền bản đồ đô thị phẳng 2D gốc (`MapPreviewView`: `map_preview_dark.jpg` / `map_preview_light.jpg`, **không** nhúng ảnh chụp hay tile bản quyền Google Maps).
 
 - **Package:** `com.scubydrive.launcher` · **Phiên bản:** `0.8.0-bench` (`versionCode 1`)
-- **APK đã ký & xác minh:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`749,211 bytes` / ~732 KB)
-- **SHA-256:** `7d9576f7d0014b12e048228382279f1c3480693d0e23bd085d171794b118321f`
+- **APK đã ký & xác minh:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`749,133 bytes` / ~732 KB)
+- **SHA-256:** `d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5`
 - **Báo cáo xác minh chi tiết:** [launcher-v8/verification/BUILD.md](launcher-v8/verification/BUILD.md) · [signature.txt](launcher-v8/verification/signature.txt) · [permissions.txt](launcher-v8/verification/permissions.txt) · [manifest.txt](launcher-v8/verification/manifest.txt)
 - **Cấu hình động từ `launcher-plan.json`:** `scripts/configure_launcher_v8.py` sinh `PlanConfig.java` và `AndroidManifest.xml` (không hard-code Android 10 hay dòng xe). Fixture mặc định là **synthetic** (`launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json`), không phải dữ liệu quét AHU thật.
-- **Tương thích Android & ABI:** `minSdk 21` (Android 5.0), `targetSdk` cấu hình theo plan (`29` ở bản bench fixture), `compileSdk 34` (Android 14). Không chứa thư viện native `.so` → tương thích universal (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
+- **Tương thích Android & ABI:** `minSdk 28` (Android 9), `targetSdk` cấu hình theo plan (`29` ở bản bench fixture), `compileSdk 34` (Android 14). Không chứa thư viện native `.so` → tương thích universal (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
 - **Quyền & thành phần nền:** **0 quyền `uses-permission`**, không `HOME` category, không `BOOT_COMPLETED`, không `receiver`/`service`/`provider`, không overlay, không CAN/OBD/MCU/ECU/OEM camera API.
 
-> **Lưu ý:** ảnh chụp và số đo emulator bên dưới thuộc bản build `ccee1ebc…` trước đợt sửa lỗi ngày 30/12/2026. APK hiện tại đã build và xác minh tĩnh, bố cục được kiểm tra bằng Robolectric (API 29) ở 5 cỡ màn hình, nhưng chưa chạy lại trên emulator. Bản cũ ký bằng khóa khác, cần gỡ trước khi cài bản này.
+> **Lưu ý:** ảnh chụp và số đo emulator bên dưới thuộc bản build `ccee1ebc…` trước đợt sửa lỗi ngày 30/12/2026. APK hiện tại đã build và xác minh tĩnh, bố cục được kiểm tra bằng Robolectric (API 28, 29 và 36), nhưng chưa chạy lại trên emulator. Bản cũ ký bằng khóa khác, cần gỡ trước khi cài bản này.
 
 ### Ảnh chụp thật từ Android 10 Emulator (APK `0.8.0-bench`)
 
@@ -35,7 +35,7 @@ bash launcher-v8/build.sh
 # Hoặc build từ launcher-plan.json riêng sinh bởi scripts/plan_launcher.py
 bash launcher-v8/build.sh --plan /path/to/launcher-plan.json
 
-# Chạy toàn bộ test offline (46 Python tests + 2 Node suites + 2 Java suites)
+# Chạy toàn bộ test offline (47 Python tests + 2 Node suites + 2 Java suites)
 python3 -m unittest discover -s tests -v
 node launcher/test-state.cjs
 node launcher/test-bench.cjs

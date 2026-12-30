@@ -2,11 +2,11 @@
 
 - **Deliverable:** [ScubyDrive-v0.8.0-bench.apk](../apk/ScubyDrive-v0.8.0-bench.apk)
 - **Package:** `com.scubydrive.launcher`, `versionCode 1`, `versionName 0.8.0-bench`
-- **Size:** `749,211 bytes` (~732 KB)
-- **SHA-256:** `7d9576f7d0014b12e048228382279f1c3480693d0e23bd085d171794b118321f`
+- **Size:** `749,133 bytes` (~732 KB)
+- **SHA-256:** `d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5`
 - **Typography, icons & map preview:** Bundled **Google Sans** static subset (`Regular`, `Medium`, `Bold`; ~72 KB each, 512 glyphs, full Vietnamese coverage, SIL OFL 1.1) with Stitch-matched negative letter-spacing/tight line-height + **Material Symbols Rounded** (`launcher-v8/src/main/res/drawable/`, 30 icons + M3 brand logo & adaptive icon, Apache-2.0) + original generated flat 2D urban navigation map illustrations (`map_preview_dark.jpg`, `map_preview_light.jpg`) rendered via `MapPreviewView` over the instant `MapSchematicView` fallback (zero copyrighted Google Maps screenshots/tiles).
 - **Plan fixture:** `launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json` (**synthetic test fixture only** — not a real vehicle or AHU scan)
-- **SDK compatibility:** `minSdkVersion 21` (Android 5.0), `targetSdkVersion 29` (from plan fixture), `compileSdkVersion 34` (Android 14)
+- **SDK compatibility:** `minSdkVersion 28` (Android 9), `targetSdkVersion 29` (from plan fixture), `compileSdkVersion 34` (Android 14)
 - **ABIs:** Universal pure Java — zero `.so` native libraries (`native-code:` absent from `badging.txt`)
 - **Requested permissions:** None (`aapt2 dump permissions` lists only `package: com.scubydrive.launcher`)
 - **Manifest audit:** Single exported `MainActivity` with `MAIN` + `LAUNCHER` only. Zero `HOME` category, `BOOT_COMPLETED`, `receiver`, `service`, `provider`, `SYSTEM_ALERT_WINDOW`, or `WebView`. Android 11+ `<queries>` entries cover only allowlisted official apps/actions (`Maps`, `YouTube Music`, `Spotify`, `Android Auto`, `ACTION_DIAL`, `ACTION_BLUETOOTH_SETTINGS`, `geo:`, `CATEGORY_APP_MUSIC`).
@@ -14,9 +14,9 @@
 ## Toolchain & Signing
 
 - JDK `21` (`javac --release 8 -encoding UTF-8 -Xlint:deprecation`)
-- Android SDK Build Tools `35.0.0` (`aapt2`, `d8 --min-api 21`, `zipalign -f -p 4`, `apksigner`)
+- Android SDK Build Tools `35.0.0` (`aapt2`, `d8 --min-api 28`, `zipalign -f -p 4`, `apksigner`)
 - Android SDK Platform `34` (`compileSdk=34 >= max(targetSdk, 30)`)
-- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `fac4d00528bdb55167dae204a5ffb1d72d330b103e6f96a08f483b25d52f8a4e`). Verified v1, v2, and v3 schemes (`signature.txt`). **Not a production release key; private keystore is never committed.**
+- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `94cb3ec0abcb44fdda8ae357bf14ceaf35f2922b503c86b030a0f93b0c4b0b8f`). Verified v2 and v3 schemes (v1 is not needed from Android 7) (`signature.txt`). **Not a production release key; private keystore is never committed.**
 
 ## Verification Artifacts
 
@@ -28,15 +28,15 @@
 
 ## Offline Tests (All Passed)
 
-- `python3 -m unittest discover -s tests -v`: **46 tests OK** (includes `tests/test_v8_plan_config.py`)
+- `python3 -m unittest discover -s tests -v`: **47 tests OK** (includes `tests/test_v8_plan_config.py`)
 - `node launcher/test-state.cjs`: **PASS** (historical V6/V7 regression)
 - `node launcher/test-bench.cjs`: **PASS** (historical V7 regression)
 - `com.scubydrive.demo.BenchRouteTest`: **PASS** (historical V7 route test)
 - `com.scubydrive.launcher.LauncherCoreTest`: **PASS** (V8 state, allowlist, capability gates, responsive metrics)
 
-## Layout Checks (Robolectric, API 29, not an emulator)
+## Layout Checks (Robolectric, not an emulator)
 
-All 14 screens and 3 home presets were rendered at 2000x1200@240, 1280x720, 1024x600, 800x480 and 600x1024 (portrait) without clipped controls; screens too tall for a short display scroll. These checks ran outside this repository and are not part of CI.
+All 14 screens and 3 home presets were rendered at 2000x1200@240, 1280x720, 1024x600, 800x480 and 600x1024 (portrait) without clipped controls; screens too tall for a short display scroll. The final build was rendered on API 28 and API 36 at 2000x1200, 1024x600 and 800x480; the full five-size set ran on API 29 before the Android 9 baseline change. These checks ran outside this repository and are not part of CI.
 
 ## Android 10 (API 29) Emulator Verification
 

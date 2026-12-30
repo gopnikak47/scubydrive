@@ -12,6 +12,10 @@ Pure native Android Views automotive launcher rebuild inspired by the owner-supp
 - Universal pure Java: zero native `.so` binaries (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86` compatible).
 - Default build fixture: `fixtures/synthetic_plan_api29_2000x1200.json` (**synthetic test fixture only**, not a real vehicle scan).
 
+### Android 9+ baseline
+
+V8 requires Android 9 (API 28) or newer; `configure_launcher_v8.py` raises the plan's `minSdk` to 28 and rejects older devices with a clear message. `plan_launcher.py` stays universal (API 21+), so older head units need a separate launcher. The baseline lets V8 use platform APIs directly: playback callbacks instead of guessed play/pause state, light navigation bar icons, adaptive icon and cutout support without fallbacks.
+
 ### Key Modules
 
 - `model/LauncherState.java` — pure Java screen routing, presets, theme, font scale, wallpaper, and app ordering state.

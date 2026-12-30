@@ -1,7 +1,15 @@
 name: Build ScubyDrive V8 Native Bench
 on:
   push:
-    branches: [main, feat/v8-native-launcher, claude/adoring-edison-0821pd]
+    branches: [main, feat/v8-native-launcher]
+    paths:
+      - 'launcher-v8/**'
+      - 'scripts/configure_launcher_v8.py'
+      - 'scripts/plan_launcher.py'
+      - 'tests/**'
+      - '.github/workflows/build-v8-native-bench.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'launcher-v8/**'
       - 'scripts/configure_launcher_v8.py'
@@ -40,7 +48,10 @@ jobs:
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0"
       - name: Build and verify V8 Native Bench APK
         run: |
-          ANDROID_SDK_ROOT="${ANDROID_HOME}" bash launcher-v8/build.sh
+          export ANDROID_SDK_ROOT="${ANDROID_HOME}"
+          python3 scripts/plan_launcher.py launcher-v8/fixtures/synthetic_scan_api28_1024x600.json --output "${RUNNER_TEMP}/plan-api28.json"
+          bash launcher-v8/build.sh --plan "${RUNNER_TEMP}/plan-api28.json" --synthetic
+          bash launcher-v8/build.sh
       - name: Upload V8 APK and verification reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

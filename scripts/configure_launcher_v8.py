@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 
 PLAN_SCHEMA = "scuby.launcher.plan.v1"
+# V8 uses Android 9 platform APIs directly. The planner itself stays universal (API 21+).
+V8_MIN_SDK = 28
 SAFE_TOKEN = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")
 SAFE_ABI = re.compile(r"^[A-Za-z0-9_\-]{1,32}$")
 SAFE_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -39,6 +41,10 @@ def validate_and_extract(plan):
             raise ValueError(f"Invalid {label}: {val!r} (expected integer 21..37).")
     if min_sdk > target_sdk or compile_min < target_sdk:
         raise ValueError("Inconsistent SDK levels in plan (require minSdk <= targetSdk <= compileSdkMin).")
+
+    if target_sdk < V8_MIN_SDK:
+        raise ValueError(f"V8 requires Android 9 (API {V8_MIN_SDK}) or newer; this plan reports API {target_sdk}.")
+    min_sdk = max(min_sdk, V8_MIN_SDK)
 
     release = str(android.get("reported_release") or f"API {target_sdk}")
     if not SAFE_TOKEN.match(release):

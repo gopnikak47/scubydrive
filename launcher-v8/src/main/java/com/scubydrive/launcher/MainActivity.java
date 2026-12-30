@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -46,6 +48,7 @@ import com.scubydrive.launcher.ui.screens.TpmsScreen;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -80,6 +83,21 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private long lastStartupMs = 0L;
     private boolean startupReported = false;
     private int insetLeft = 0, insetTop = 0, insetRight = 0, insetBottom = 0;
+
+    /** System push (API 26+): keeps play/pause truthful without polling. */
+    private final AudioManager.AudioPlaybackCallback playbackCallback = new AudioManager.AudioPlaybackCallback() {
+        @Override
+        public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> configs) {
+            refreshMusicState();
+        }
+    };
+
+    private final Runnable musicCheck = new Runnable() {
+        @Override
+        public void run() {
+            refreshMusicState();
+        }
+    };
 
     private final Runnable clockTick = new Runnable() {
         @Override
@@ -124,6 +142,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         resumed = true;
         updateClockViews();
         scheduleNextMinuteTick();
+        caps.watchPlayback(playbackCallback, clockHandler);
         if (firstResume) {
             // onCreate has just probed capabilities and rendered; do not build the UI twice.
             firstResume = false;
@@ -159,6 +178,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     @Override
     protected void onPause() {
         resumed = false;
+        caps.unwatchPlayback(playbackCallback);
+        clockHandler.removeCallbacks(musicCheck);
         clockHandler.removeCallbacks(clockTick);
         super.onPause();
     }
@@ -265,13 +286,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
         // Update system bar appearance (edge-to-edge wallpaper with safe insets)
         int vis = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
-        if (Build.VERSION.SDK_INT >= 23 && !pal.dark) {
-            vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (!pal.dark) {
+            vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         }
         rootFrame.setSystemUiVisibility(vis);
-        if (Build.VERSION.SDK_INT >= 21) {
-            getWindow().setNavigationBarColor(pal.dark ? 0xFF0C1011 : 0xFFE3EAE8);
-        }
+        getWindow().setNavigationBarColor(pal.dark ? 0xFF0C1011 : 0xFFE3EAE8);
 
         // Keep the scroll position when the same screen is only being refreshed.
         ScrollView oldScroll = renderedScreen == state.currentScreen ? findScroll(contentSlot) : null;
@@ -568,12 +587,10 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                             + " screen=" + state.currentScreen.name()
                             + " api=" + Build.VERSION.SDK_INT
                             + " plan_tier=" + PlanConfig.RESOURCE_TIER);
-                    if (Build.VERSION.SDK_INT >= 19) {
-                        try {
-                            reportFullyDrawn();
-                        } catch (RuntimeException ignored) {
-                            // Some customized AHU builds restrict reportFullyDrawn.
-                        }
+                    try {
+                        reportFullyDrawn();
+                    } catch (RuntimeException ignored) {
+                        // Some customized AHU builds restrict reportFullyDrawn.
                     }
                 }
                 return true;
@@ -719,7 +736,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     }
 
     @Override public void requestPip() {
-        if (!caps.isSystemPipSupported || Build.VERSION.SDK_INT < 26) {
+        if (!caps.isSystemPipSupported) {
             caps.toast("PiP hệ thống không khả dụng trên thiết bị này.");
             return;
         }
@@ -749,13 +766,16 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     @Override public void launchBluetoothSettings() { caps.launchBluetoothSettings(); }
     @Override public void sendMediaKey(int keyCode) {
         caps.sendMediaKey(keyCode);
-        clockHandler.postDelayed(new Runnable() {
-            @Override public void run() {
-                if (resumed && (state.currentScreen == LauncherState.Screen.HOME
-                        || state.currentScreen == LauncherState.Screen.AUDIO_PLAYER)) {
-                    renderCurrentState();
-                }
-            }
-        }, 250L);
+        // Playback changes arrive through playbackCallback; this only covers players that report late.
+        clockHandler.removeCallbacks(musicCheck);
+        clockHandler.postDelayed(musicCheck, 1000L);
+    }
+
+    private void refreshMusicState() {
+        if (resumed && !inPipMode && renderedMusicActive != caps.isMusicActive()
+                && (state.currentScreen == LauncherState.Screen.HOME
+                || state.currentScreen == LauncherState.Screen.AUDIO_PLAYER)) {
+            renderCurrentState();
+        }
     }
 }
