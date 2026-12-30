@@ -1,98 +1,144 @@
 # ScubyDrive
 
-[Tiếng Việt](README.md) | [English](README.en.md)
+**An Android in-car interface shaped around the device you actually own.**
 
-In development · [MIT](LICENSE) · Universal Android AHU workflow
+[Tiếng Việt](README.md) · English  
+`Currently in development` · `V8 Native Bench` · [MIT](LICENSE)
 
-ScubyDrive combines the Scooby-Doo skill for Codex, Claude Code and compatible agents with device-specific launcher generation. No vehicle make, head-unit brand, fixed screen or Android version is assumed.
+[**Download V8 APK**](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) · [Install the skill](INSTALLATION.md) · [Verification results](launcher-v8/verification/BUILD.md)
 
-## ScubyDrive V8 Native Bench (`0.8.0-bench`) — Latest
+![ScubyDrive V8 home screen on Android 10](docs/screenshots/v8-emulator/01-home-nav.png)
 
-Rebuilt as a **100% pure native Android Views Java app** (zero `WebView`, does not reuse the V7 Bench UI), tightly aligned to the card proportions, typography spacing, Material 3 palette, and wallpaper atmosphere of the owner-supplied ScubyDrive V6 design export (`ScubyDrive-V6-Full-HD-31jtku.zip` / `01-v6.jpg`). Features **30 Material Symbols Rounded icons plus brand/adaptive logo (Apache-2.0)**, bundled **Google Sans (SIL OFL 1.1: Regular/Medium/Bold, full Vietnamese support, Stitch-matched tracking)**, and original flat 2D urban navigation map illustrations (`MapPreviewView`: `map_preview_dark.jpg` / `map_preview_light.jpg`, zero copyrighted Google Maps screenshots/tiles).
+*Actual Android 10 emulator capture, 2000 × 1200 px, from the V8 build before the 30 December 2026 fixes. The newer APK has not been rerun on an emulator. The map is an illustration, not live navigation.*
 
-- **Package:** `com.scubydrive.launcher` · **Version:** `0.8.0-bench` (`versionCode 1`)
-- **Signed & verified APK:** [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) (`749,133 bytes` / ~732 KB)
-- **SHA-256:** `d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5`
-- **Verification records:** [launcher-v8/verification/BUILD.md](launcher-v8/verification/BUILD.md) · [signature.txt](launcher-v8/verification/signature.txt) · [permissions.txt](launcher-v8/verification/permissions.txt) · [manifest.txt](launcher-v8/verification/manifest.txt)
-- **Plan-driven build:** `scripts/configure_launcher_v8.py` generates `PlanConfig.java` and `AndroidManifest.xml` directly from `launcher-plan.json` (no hard-coded Android 10 or vehicle model). The default build fixture (`launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json`) is explicitly **synthetic**, not a live AHU scan.
-- **Android SDK & ABI matrix:** `minSdk 28` (Android 9), plan-driven `targetSdk` (`29` in default fixture), `compileSdk 34` (Android 14). Zero `.so` native libraries → universal ABI compatibility (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
-- **Permissions & components:** **Zero `uses-permission` declarations**, no `HOME` category, no `BOOT_COMPLETED`, no `receiver`/`service`/`provider`, no overlays, no CAN/OBD/MCU/ECU/OEM camera APIs.
+## What is ScubyDrive?
 
-> **Note:** the emulator screenshot and timings below belong to build `ccee1ebc…`, before the 30 December 2026 fixes. The current APK is built and statically verified, with layouts checked in Robolectric (API 28, 29 and 36), but has not been re-run on an emulator. The older build used a different signing key; uninstall it first.
+Android automotive head units (AHUs) vary widely in operating system, screen size, memory and integration capabilities. ScubyDrive aims to tailor an interface to the device's reported configuration instead of assuming the same hardware across every vehicle.
 
-### Real Android 10 Emulator Screenshot (`0.8.0-bench` APK)
+The repository combines two parts:
 
-Single exported screenshot captured directly from the running APK via `adb shell screencap -p` at `2000×1200 @ 240 dpi` (not a mockup):
+- **Scooby-Doo skill** for Codex, Claude Code and compatible agents. Capture read-only Android evidence over ADB, generate a device-specific plan and prepare a corresponding build.
+- **ScubyDrive Launcher V8**, a native Android app with navigation shortcuts, audio, phone, apps and settings. Both the source and a bench APK are available.
 
-![ScubyDrive V8 Native Bench — Home (Stitch-aligned Google Sans + Original 2D Map Preview)](docs/screenshots/v8-emulator/01-home-nav.png)
+ScubyDrive is an open-source project in active development, not an OEM launcher replacement or a product certified for use while driving.
 
-### Offline Build & Tests
+## What's in V8
 
-```bash
-# Build V8 APK from the default synthetic API 29 fixture (2000x1200@240dpi)
-bash launcher-v8/build.sh
+V8 is rebuilt with Java and native Android Views, without WebView or third-party runtime dependencies. It draws on the ScubyDrive V6 design, using Material 3, Google Sans, Material Symbols Rounded icons, original wallpapers and responsive layouts.
 
-# Or build from your own launcher-plan.json generated by scripts/plan_launcher.py
-bash launcher-v8/build.sh --plan /path/to/launcher-plan.json
-
-# Run all offline unit and regression tests (47 Python + 2 Node + 2 Java suites)
-python3 -m unittest discover -s tests -v
-node launcher/test-state.cjs
-node launcher/test-bench.cjs
-javac -d /tmp/bench-route-test launcher/src/main/java/com/scubydrive/demo/BenchRoute.java launcher/tests/BenchRouteTest.java
-java -cp /tmp/bench-route-test com.scubydrive.demo.BenchRouteTest
-javac -d /tmp/v8-core-test launcher-v8/src/main/java/com/scubydrive/launcher/model/*.java launcher-v8/tests/LauncherCoreTest.java
-java -cp /tmp/v8-core-test com.scubydrive.launcher.LauncherCoreTest
-```
-
-### Measured App Startup (Separate from OS Boot)
-
-- Environment: Android Emulator `37.3.10.0`, API 29 (`x86_64`), **TCG software CPU emulation (`-accel off`, no `/dev/kvm`)**, SwiftShader GLES, 2048 MB RAM.
-- Cold app start (`am start -S -W` under slow TCG): `first_frame_ms=11857 ms`, `Fully drawn=+19s635ms`, `Displayed=+25s393ms`, **zero crashes**.
-- Measured inside slow software CPU emulation — **not** representative of real AHU hardware speed, OS cold boot, or OEM camera latency.
-
-### Capability Matrix & Known Limitations
-
-| Area | V8 Bench Status |
+| Feature | Current scope |
 | --- | --- |
-| Home (3 presets), App Drawer (4×2 + reorder), Settings, Wallpaper Picker (3 original assets), Home Editor, Dark/Light, Font Size | Implemented natively & verified on emulator |
-| Navigation | Original flat 2D urban map preview (`MapPreviewView`: `map_preview_dark.jpg`/`map_preview_light.jpg`, `MapSchematicView` fallback) + public launch intent for installed maps (`Maps` / `geo:`) |
-| Audio | Standard `AudioManager` media keys + official `YouTube Music` (audio-first), `Spotify`, `CATEGORY_APP_MUSIC` |
-| Phone & Bluetooth | Launches `ACTION_DIAL` & `ACTION_BLUETOOTH_SETTINGS`; no contacts/call-log access; HFP background status explicitly *unverified* |
-| Android Auto / Apple CarPlay | Exact Android Auto package check; CarPlay truthfully shows *Unsupported · Needs OEM* |
-| System PiP | Gated by `API >= 26` + `FEATURE_PICTURE_IN_PICTURE`; invokes real platform API (no overlay simulation) |
-| TPMS | Read-only `—` / *No data* (no verified public source) |
-| Signing | Ephemeral development demo key (`CN=ScubyDrive V8 Bench Demo`); not production signing |
-| Design reference source | Owner-uploaded V6 export archive was used because Google Stitch requires interactive Google Sign-In unavailable in the remote build environment |
+| Home | Three presets focused on navigation, audio or a minimal layout |
+| Apps and personalization | Reorderable app grid, light/dark themes, three wallpapers, font size and home layout editing |
+| Maps | Original 2D illustration; opens installed Google Maps or a compatible app through an Android intent. No live GPS or embedded live map |
+| Audio | Opens Spotify, YouTube Music or a compatible music app; dispatches Android media keys and observes playback state. No streaming-service or track-metadata integration |
+| Phone and Bluetooth | Opens the Android dialer and Bluetooth settings. Hands-free HFP is unverified |
+| Apple CarPlay / Android Auto | Checks whether the official Android Auto app can be opened; no projection implementation. CarPlay is not supported |
+| Picture-in-picture (PiP) | Calls the Android system PiP API when supported, rather than simulating an overlay |
+| Tire pressure (TPMS) | Status card; no verified sensor-data source yet |
 
-## Universal Workflow
+The interface prioritizes legibility, straightforward actions and generous touch targets. Short displays can scroll instead of clipping controls. Driving-mode enforcement and physical hardware compatibility have not been verified.
 
-```bash
-python3 scripts/quick_scan.py --serial SERIAL --confirmed-authorized-stationary --output ahu-scan.json
-python3 scripts/plan_launcher.py ahu-scan.json --output launcher-plan.json
-bash launcher-v8/build.sh --plan launcher-plan.json
+## From device to APK
+
+```mermaid
+flowchart LR
+    A["Read-only Android scan"] --> B["Save report, disconnect ADB"]
+    B --> C["Plan offline"]
+    C --> D["Build native launcher"]
+    D --> E["Verify APK in an isolated environment"]
 ```
 
-[Scanner](SCANNER.md) · [Universal build contract](references/universal-build.md) · [Google Antigravity handoff](docs/ANTIGRAVITY-HANDOFF.md) · [V8 launcher README](launcher-v8/README.md)
+1. **Scan quickly:** select one previously authorized, safely stationary device. The shared host-side ADB budget defaults to 10 seconds, with a 15-second maximum and no automated retries. Capture permitted API, display size and density, memory, ABI and other Android-layer properties.
+2. **Disconnect:** once the scan completes or saves a partial result, the AHU does not need to remain powered for design or build work.
+3. **Plan offline:** choose an SDK baseline, responsive layout and resource tier. If essential evidence is missing, report it rather than guessing.
+4. **Build and verify:** generate Java configuration and a manifest from the plan, build a standalone APK, then check its signature, manifest, permissions and checksum.
 
-## Historical Artifacts (V7 Bench & V6 Mockups)
+Scanning and planning do not assume a vehicle make, head-unit brand or fixed screen size. The planner handles the reviewed API 21+ range, while the **V8 launcher requires Android 9 (API 28) or later**. Older devices need a separate launcher. The ADB budget is a host-side time limit, not a guarantee of total vehicle power-on time.
 
-- **V7 Bench (`0.7.0-bench`, historical — preserved unchanged):** [Download ScubyDrive-v0.7.0-bench.apk](launcher/apk/ScubyDrive-v0.7.0-bench.apk) · [Build verification](launcher/verification/v7-bench/BUILD.md) · [API 29 emulator run](https://github.com/gopnikak47/scubydrive/actions/runs/52516370225). Package `com.scubydrive.bench` (WebView).
-- **V6 Design Mockups (historical):** ![ScubyDrive V6 concept](docs/sneak-peek/01-app-intro.jpg) — [Stitch screens](docs/screens/) · [Glass variants](docs/glass/) · [Image notes](docs/IMAGE-NOTES.md). These are design mockups, not V8 APK screenshots.
-- [Example Honda City 2018/Zestech ZX10+ profile](profiles/honda-city-2018-zx10plus.json) (historical unverified target).
+[Scanner details](SCANNER.md) · [Device-specific build workflow](references/universal-build.md) · [Skill instructions](SKILL.md)
 
-## Repository Layout
+## Try it or build your own
 
-- `launcher-v8/` — pure native Android V8 launcher source, synthetic fixtures, unit tests, signed APK & verification evidence.
-- `scripts/configure_launcher_v8.py` — `launcher-plan.json` → `PlanConfig.java` & `AndroidManifest.xml` generator.
-- `docs/screenshots/v8-emulator/` — single real Android 10 emulator PNG capture (`01-home-nav.png`).
-- `launcher/` — preserved historical V6/V7 source and APKs.
-- `SKILL.md`, `scripts/quick_scan.py`, `scripts/plan_launcher.py`, `tests/`, `references/` — universal scan/plan workflow and offline tests.
+### 1. Try the V8 bench APK on an emulator
 
-## Safety and License
+| Detail | Current bench build |
+| --- | --- |
+| APK | [ScubyDrive-v0.8.0-bench.apk](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) |
+| Package / version | `com.scubydrive.launcher` / `0.8.0-bench` (versionCode 1) |
+| SDK | min 28 (Android 9), target 29, compile 34 |
+| Size | 749,133 bytes (~732 KiB) |
+| Declared permissions / native libraries | 0 / 0 |
+| APK signing | V3 development demo signature, not for production |
 
-No CAN/CAN FD, LIN, ECU, MCU, OBD, firmware, root, private APIs, vehicle services, camera manipulation, overlays, persistent daemon, boot receivers or default-home replacement. Never install on a vehicle-connected AHU using the agent. API compatibility is not proof of camera, TPMS, audio, projection or hardware support. No driver-visible video or bypass of native restrictions.
+SHA-256:
 
-Original software: [MIT](LICENSE). Product vision: [@gopnikak47](https://github.com/gopnikak47); design/documentation assistance: Chiikawa, Google Stitch, and Antigravity. [Open Headunit](https://github.com/andreknieriem/open-headunit) and [DiPlay](https://github.com/shihabal3amri/DiPlay) are references (AGPL-3.0/GPL-3.0), not embedded code. See [Third-party notices](THIRD_PARTY_NOTICES.md).
+```text
+d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5
+```
 
-Keep real AHU reports, serials, app inventory, signing keys and personal data out of Git. Contributions welcome via [Issues](https://github.com/gopnikak47/scubydrive/issues).
+Use a fresh Android 9+ emulator or an isolated bench environment. This app does not replace the default launcher. Earlier V8 builds may have different signing keys, preventing an in-place update; prefer a clean emulator instead of uninstalling an existing app.
+
+### 2. Install the skill and build for your device
+
+Clone this repository and preserve the folder containing `SKILL.md`, `scripts/`, `references/` and `launcher-v8/`. Place the complete folder in your agent's skill directory as `scooby-doo`, following [INSTALLATION.md](INSTALLATION.md). Installing the skill does not install the Android app on a device.
+
+Prepare Python 3.9+, Android SDK Platform Tools for scanning, JDK 17/21, SDK Build Tools 35.0.0 and a suitable Android SDK platform (at least max(targetSdk, 30)). Once the toolchain is ready:
+
+```bash
+# Build using the default synthetic Android 10 profile, 2000 × 1200 px
+bash launcher-v8/build.sh
+```
+
+For a device-specific build, scan only after confirming authorization and safe conditions. Keep device reports in a private folder outside the public repository:
+
+```bash
+mkdir -p "$HOME/scubydrive-private"
+python3 scripts/quick_scan.py --serial SERIAL --confirmed-authorized-stationary --output "$HOME/scubydrive-private/ahu-scan.json"
+# Disconnect ADB here. The remaining steps use local files only.
+python3 scripts/plan_launcher.py "$HOME/scubydrive-private/ahu-scan.json" --output "$HOME/scubydrive-private/launcher-plan.json"
+bash launcher-v8/build.sh --plan "$HOME/scubydrive-private/launcher-plan.json"
+```
+
+The APK and verification reports are written to `launcher-v8/build/`. See the [V8 source guide](launcher-v8/README.md) for configuration and test commands.
+
+## Verification and development status
+
+- The 30 December 2026 update raises the baseline to Android 9, addresses clipping on short displays, improves UI lifecycle behavior and follows audio playback state.
+- The [verification report](launcher-v8/verification/BUILD.md) records 47 passing Python tests, two Node suites and two Java suites, plus Robolectric layout checks on API 28, 29 and 36, including 800 × 480 and 1024 × 600.
+- [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52659058326) succeeded for the V8 merge, running tests and building synthetic API 28 and 29 profiles.
+- The committed APK's SHA-256 and byte size match the report. Signing and manifest evidence lives in [verification/](launcher-v8/verification/).
+- The screenshot above is from an earlier V8 build; the current APK **has not been rerun on an emulator or tested on a physical AHU**. Older software-emulator app-start timings are not vehicle Android boot times.
+
+Next: rerun the current V8 UI on several emulator sizes, test on isolated Android hardware and collect compatibility evidence before considering a real vehicle deployment.
+
+## Previous versions
+
+| Version | Contents |
+| --- | --- |
+| V7 Bench | [APK](launcher/apk/ScubyDrive-v0.7.0-bench.apk) · [Build report](launcher/verification/v7-bench/BUILD.md). Historical WebView bench app |
+| V6 | [Design screens](docs/screens/) · [Glass variants](docs/glass/) · [Sneak peek](docs/sneak-peek/) · [Image notes](docs/IMAGE-NOTES.md). These are design mockups, not V8 APK screenshots |
+| Reference profile | [Honda City 2018 / Zestech ZX10+](profiles/honda-city-2018-zx10plus.json). A proposed test target, hardware unverified |
+
+## Source, safety and contributions
+
+| Component | Location |
+| --- | --- |
+| Skill and instructions | [SKILL.md](SKILL.md), [INSTALLATION.md](INSTALLATION.md), [references/](references/) |
+| Scanner, planner and configuration generator | [scripts/](scripts/) |
+| V8 Android source, build script and fixtures | [launcher-v8/](launcher-v8/) |
+| Tests | [tests/](tests/), [launcher-v8/tests/](launcher-v8/tests/) |
+| Design and screenshots | [docs/](docs/) |
+
+ScubyDrive does not access CAN, LIN, MCU, ECU, OBD, firmware, root, OEM cameras, private APIs or vehicle services. It declares no overlay permissions, boot components or HOME category. Do not use the agent to install an APK on a vehicle-connected AHU, change the OEM launcher or camera, or bypass safety restrictions. Android API compatibility is not evidence of safe in-vehicle operation.
+
+Bug reports and contributions are welcome via [GitHub Issues](https://github.com/gopnikak47/scubydrive/issues). Share synthetic or de-identified evidence only; keep serials, app inventories, signing keys, real AHU reports and personal data out of public Git.
+
+## License and acknowledgments
+
+- Product concept and direction: [@gopnikak47](https://github.com/gopnikak47).
+- Design, engineering and documentation assistance: Chiikawa, Google Stitch, Antigravity and Claude Code.
+- Technical references: [Open Headunit](https://github.com/andreknieriem/open-headunit) (AGPL-3.0) and [DiPlay](https://github.com/shihabal3amri/DiPlay) (GPL-3.0). Neither project's code or binaries are embedded in the current APK.
+- Google Sans (SIL OFL 1.1), Material Symbols Rounded (Apache-2.0) and other third-party assets remain subject to their respective licenses.
+
+ScubyDrive's original software is released under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full attribution and applicable terms. The project is not affiliated with, certified by or endorsed by the referenced brands.
