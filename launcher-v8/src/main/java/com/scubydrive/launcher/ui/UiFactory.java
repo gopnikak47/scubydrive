@@ -112,7 +112,9 @@ public final class UiFactory {
     public static TextView body(Context ctx, String text, float sp, int color) {
         TextView tv = new TextView(ctx);
         tv.setText(text);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        // Secondary text must stay readable at arm's length on a head unit.
+        float readable = sp < 18f ? Math.max(13f, sp * 1.12f) : sp;
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, readable);
         tv.setTextColor(color);
         tv.setTypeface(sansRegular);
         tv.setIncludeFontPadding(false);

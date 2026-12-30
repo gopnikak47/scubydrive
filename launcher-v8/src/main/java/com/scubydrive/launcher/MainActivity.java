@@ -438,18 +438,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                 UiFactory.title(this, sub, rm.sp(20f), pal.dark ? 0xFFE6ECEB : pal.textSecondary, false));
         hdr.addView(headerSubtitleView, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        // Compact honest status pills on right (matching calm dark glass pills in 01-v6.jpg)
-        String benchTag = PlanConfig.IS_SYNTHETIC ? "Bench · Synthetic" : "Bench · Độc lập";
-        LinearLayout benchPill = UiFactory.dotStatusPill(this, benchTag, pal.primary,
-                pal.pillNeutralBg, pal.pillNeutralStroke, pal.textPrimary, rm.sp(15f),
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { navigate(LauncherState.Screen.SETTINGS); }
-                });
-        benchPill.setMinimumHeight(UiFactory.dp(this, 42));
-        hdr.addView(benchPill);
-
+        // Build/bench details live in Settings; the header only shows what helps the driver.
         if (rm.widthDp >= 640) {
-            hdr.addView(UiFactory.hSpacer(this, 10));
             String btText = (rm.widthDp >= 960 ? "Bluetooth · " : "BT · ")
                     + CapabilityPolicy.bluetoothStatusShort(
                     caps.hasBluetoothFeature, caps.hasBluetoothSettingsIntent);

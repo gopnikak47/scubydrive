@@ -3,7 +3,7 @@
 - **Deliverable:** [ScubyDrive-v0.8.0-bench.apk](../apk/ScubyDrive-v0.8.0-bench.apk)
 - **Package:** `com.scubydrive.launcher`, `versionCode 1`, `versionName 0.8.0-bench`
 - **Size:** `749,133 bytes` (~732 KB)
-- **SHA-256:** `d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5`
+- **SHA-256:** `1f03efa79b41c38160d57db11efd1730f2f70854d62043725998be96ed9ba130`
 - **Typography, icons & map preview:** Bundled **Google Sans** static subset (`Regular`, `Medium`, `Bold`; ~72 KB each, 512 glyphs, full Vietnamese coverage, SIL OFL 1.1) with Stitch-matched negative letter-spacing/tight line-height + **Material Symbols Rounded** (`launcher-v8/src/main/res/drawable/`, 30 icons + M3 brand logo & adaptive icon, Apache-2.0) + original generated flat 2D urban navigation map illustrations (`map_preview_dark.jpg`, `map_preview_light.jpg`) rendered via `MapPreviewView` over the instant `MapSchematicView` fallback (zero copyrighted Google Maps screenshots/tiles).
 - **Plan fixture:** `launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json` (**synthetic test fixture only** — not a real vehicle or AHU scan)
 - **SDK compatibility:** `minSdkVersion 28` (Android 9), `targetSdkVersion 29` (from plan fixture), `compileSdkVersion 34` (Android 14)
@@ -16,7 +16,7 @@
 - JDK `21` (`javac --release 8 -encoding UTF-8 -Xlint:deprecation`)
 - Android SDK Build Tools `35.0.0` (`aapt2`, `d8 --min-api 28`, `zipalign -f -p 4`, `apksigner`)
 - Android SDK Platform `34` (`compileSdk=34 >= max(targetSdk, 30)`)
-- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `94cb3ec0abcb44fdda8ae357bf14ceaf35f2922b503c86b030a0f93b0c4b0b8f`). Verified with the v3 scheme, which Android 9+ supports; v1 and v2 are not needed at this minSdk (`signature.txt`). **Not a production release key; private keystore is never committed.**
+- Signing: Fresh ephemeral demo certificate (`CN=ScubyDrive V8 Bench Demo`, RSA-2048, SHA-256 cert digest `ca305ea562f822aa9c17c807f828d47672ff557f653688216247fdf64f71d68d`). Verified with the v3 scheme, which Android 9+ supports; v1 and v2 are not needed at this minSdk (`signature.txt`). **Not a production release key; private keystore is never committed.**
 
 ## Verification Artifacts
 
@@ -36,7 +36,7 @@
 
 ## Layout Checks (Robolectric, not an emulator)
 
-All 14 screens and 3 home presets were rendered at 2000x1200@240, 1280x720, 1024x600, 800x480 and 600x1024 (portrait) without clipped controls; screens too tall for a short display scroll. The final build was rendered on API 28 and API 36 at 2000x1200, 1024x600 and 800x480; the full five-size set ran on API 29 before the Android 9 baseline change. These checks ran outside this repository and are not part of CI.
+All 14 screens and 3 home presets were rendered at 2000x1200@240, 1280x720, 1024x600, 800x480 and 600x1024 (portrait) without clipped controls; screens too tall for a short display scroll. The current build was rendered at all five sizes on API 28; API 29 and 36 were rendered on earlier builds. These checks ran outside this repository and are not part of CI.
 
 ## Android 10 (API 29) Emulator Verification
 

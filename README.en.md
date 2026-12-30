@@ -74,7 +74,7 @@ Scanning and planning do not assume a vehicle make, head-unit brand or fixed scr
 SHA-256:
 
 ```text
-d77d8b710ec0491f633c20828c7a836bcde0950f07c6df068849fd381058b6e5
+1f03efa79b41c38160d57db11efd1730f2f70854d62043725998be96ed9ba130
 ```
 
 Use a fresh Android 9+ emulator or an isolated bench environment. This app does not replace the default launcher. Earlier V8 builds may have different signing keys, preventing an in-place update; prefer a clean emulator instead of uninstalling an existing app.
