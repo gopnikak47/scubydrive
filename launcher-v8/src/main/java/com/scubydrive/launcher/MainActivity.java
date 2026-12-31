@@ -225,7 +225,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         });
         nowPlaying = new NowPlaying(this, clockHandler, new NowPlaying.Listener() {
             @Override public void onTrackChanged() {
-                if (carMusic.needed(nowPlaying) && resumed) enterCarMusicMode();
+                if (carMusic.wasCut(MainActivity.this, nowPlaying) && resumed) enterCarMusicMode();
                 if (showsMusic()) renderCurrentState();
             }
         });
@@ -278,6 +278,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         super.onResume();
         resumed = true;
         resumedAt = SystemClock.elapsedRealtime();
+        CarMusicMode.expectPhoneSound(this);
         visiting = false;
         clockHandler.removeCallbacks(endVisit);
         updateClockViews();
@@ -1054,9 +1055,9 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     @Override public void sendMediaKey(int keyCode) {
         boolean play = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !isPlaying();
         carMusic.pausedHere = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && !play;
-        // The car's Bluetooth music screen starts the phone's music by itself.
-        boolean phoneMusic = nowPlaying.track() != null ? nowPlaying.isBluetooth() : caps.isPhoneConnected();
-        if (play && phoneMusic && enterCarMusicMode()) return;
+        // With no player to send the key to, the car's Bluetooth music screen starts the phone's music by itself.
+        if (play && nowPlaying.track() == null && caps.isPhoneConnected() && !ProjectionSwitch.isProjecting()
+                && enterCarMusicMode()) return;
         if (!nowPlaying.sendKey(keyCode)) caps.sendMediaKey(keyCode);
         // Playback changes arrive through playbackCallback; this only covers players that report late.
         clockHandler.removeCallbacks(musicCheck);

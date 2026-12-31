@@ -1,16 +1,21 @@
 package com.scubydrive.launcher.platform;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.SystemClock;
 
+import com.scubydrive.launcher.model.CapabilityPolicy;
+
 /**
- * Decides when the head unit's Bluetooth music mode is needed. The unit checks every 3 s and pauses phone music
- * outside that mode, which only its own music screen turns on. Another player ends the mode, and an early cut
- * shows that it was lost. The mode belongs to the unit, so it is shared by everyone who watches the music.
+ * Keeps the head unit from pausing the phone's music. The unit checks every 3 s and pauses it outside its own
+ * Bluetooth mode, unless a projection app has told it that the phone's sound is expected; ScubyDrive sends that
+ * same notice. Opening the unit's Bluetooth music screen also helps, but the unit then takes the speakers, which
+ * silences CarPlay. So that is only the fallback after an early cut, and never during a projection.
  */
 public final class CarMusicMode {
+    private static final String NOTICE = "com.suding.speedplay";
     private static final long CUT_MS = 5000L;
     private static final long RETRY_MS = 30000L;
-    private static boolean on;
     private static long enteredAt = -RETRY_MS;
 
     private boolean phoneWasPlaying;
@@ -18,27 +23,30 @@ public final class CarMusicMode {
     /** Set when the driver paused in ScubyDrive, so a short listen is not taken for a cut. */
     public boolean pausedHere;
 
+    /** Lasts until the unit's app restarts, so it is repeated; other head units ignore it. */
+    public static void expectPhoneSound(Context context) {
+        context.sendBroadcast(new Intent(NOTICE).setPackage(CapabilityPolicy.PKG_CAR_APP)
+                .putExtra("status", "CONNECTED").putExtra("phoneMode", "auto_wired"));
+    }
+
     public static void entered() {
-        on = true;
         enteredAt = SystemClock.elapsedRealtime();
     }
 
-    /** Call on every change; true when the unit's music screen should be opened now. */
-    public boolean needed(NowPlaying player) {
+    /** Call on every change; true when music was cut early and the unit's music screen should be opened. */
+    public boolean wasCut(Context context, NowPlaying player) {
         NowPlaying.Track track = player.track();
-        boolean playing = track != null && track.playing;
-        boolean phonePlaying = playing && player.isBluetooth();
+        boolean phonePlaying = track != null && track.playing && player.isBluetooth();
         long now = SystemClock.elapsedRealtime();
-        if (playing && !phonePlaying) on = false;
-        boolean needed = false;
+        boolean cut = false;
         if (phonePlaying && !phoneWasPlaying) {
             phonePlayingSince = now;
-            needed = !on;
+            expectPhoneSound(context);
         } else if (!phonePlaying && phoneWasPlaying && !pausedHere) {
-            needed = now - phonePlayingSince < CUT_MS && now - enteredAt > RETRY_MS;
+            cut = now - phonePlayingSince < CUT_MS && now - enteredAt > RETRY_MS && !ProjectionSwitch.isProjecting();
         }
         if (phonePlaying) pausedHere = false;
         phoneWasPlaying = phonePlaying;
-        return needed;
+        return cut;
     }
 }

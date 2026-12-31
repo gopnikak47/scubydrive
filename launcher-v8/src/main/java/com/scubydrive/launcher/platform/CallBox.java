@@ -98,10 +98,11 @@ public final class CallBox extends AccessibilityService {
         calls.start();
         player = new NowPlaying(this, handler, new NowPlaying.Listener() {
             @Override public void onTrackChanged() {
-                if (carMusic.needed(player)) enterCarMusicMode();
+                if (carMusic.wasCut(CallBox.this, player)) enterCarMusicMode();
             }
         });
         player.start();
+        CarMusicMode.expectPhoneSound(this);
     }
 
     @Override
@@ -211,7 +212,7 @@ public final class CallBox extends AccessibilityService {
     }
 
     /**
-     * Phone music started while another app is in front. ScubyDrive's own screen does this for itself, CarPlay and
+     * Phone music was cut while another app is in front. ScubyDrive's own screen does this for itself, CarPlay and
      * Android Auto carry their own sound, and the camera and calls are never interrupted.
      */
     private void enterCarMusicMode() {
