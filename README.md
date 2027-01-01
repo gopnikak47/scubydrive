@@ -56,7 +56,7 @@ Kết quả do chủ dự án ghi nhận ngày **30/12/2026** tại một đầu
 | Android Auto không dây (Open Headunit) | Chiếu được; chủ dự án báo hoạt động tốt sau tối ưu |
 | Chuyển qua lại CarPlay ↔ Android Auto | Đạt cả hai chiều, kết thúc bên này trước khi mở bên kia |
 | Bluetooth | Hiện tên điện thoại đang kết nối và danh sách đã ghép |
-| Nhạc | Hiện tên bài và nghệ sĩ; phát từ điện thoại khi đang mở Google Maps, chuyển chế độ âm thanh rồi trở lại Maps |
+| Nhạc | Hiện tên bài và nghệ sĩ; nhạc phát từ điện thoại không bị xe tự tạm dừng, chủ dự án báo đã nghe ổn với iPhone |
 | Tắt rồi bật máy | Vào Home đã chọn; tự mở ứng dụng TPMS để lấy dữ liệu rồi trở lại |
 | Cuộc gọi ngay trong ScubyDrive | Hiện số máy và nút Kết thúc trong cuộc gọi thật |
 
@@ -71,7 +71,7 @@ Lần thử trước tối ưu ghi nhận CarPlay đôi lúc bị giật, và An
 | [APK hiện tải được](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) | Không chèn logo của hai nền tảng. Cài mới và mở trên emulator Android 16 (1024 × 672), chưa cấp quyền; Home, Apps, Bluetooth, Settings và trình phát mở được. **Chính file này chưa có kết quả cài trên xe.** |
 | Bản chạy trên xe thật | Cùng mã nguồn, có bổ sung logo riêng; các kết quả phần trên là do chủ dự án ghi nhận trên một máy Android 9. |
 | [Ảnh Home ở đầu README](docs/screenshots/v8-emulator/01-home-nav.png) | Ảnh emulator Android 10 (2000 × 1200), bản V8 cũ `ccee1ebc…`. |
-| [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52765076145) | Đạt test, build/xác minh APK và tải artifact cho mã nguồn tại [a1566e2](https://github.com/gopnikak47/scubydrive/commit/a1566e2ae7f108107cee23ac95c3086d9e2c45b8); không chạy trên xe. |
+| [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/53112748258) | Đạt test, build/xác minh APK và tải artifact cho mã nguồn tại [98cfca0](https://github.com/gopnikak47/scubydrive/commit/98cfca0dd9f7cfef406cee7fbd7ff387e664fe93); không chạy trên xe. |
 
 [Báo cáo build](launcher-v8/verification/BUILD.md) ghi 47 Python tests, 2 bộ Node tests và 2 bộ Java tests đạt. Robolectric đã kiểm tra 14 màn hình và ba bố cục Home trên các bản cũ (API 28/29/36, gồm 800 × 480, 1024 × 600 và các kích thước khác); không phải kết quả chạy lại chính APK hiện tại. Các số đo startup trên giả lập CPU phần mềm cũng không đại diện thời gian khởi động Android/camera của xe thật.
 
@@ -90,7 +90,7 @@ Lần thử trước tối ưu ghi nhận CarPlay đôi lúc bị giật, và An
 | Chữ ký | APK Signature Scheme v3, khóa demo phát triển |
 
 ```text
-SHA-256: e46be71ede5facd2634c6fe6414d6825019dea336fdc0dbb55c61ce81563ae3d
+SHA-256: ba5dae2b045a00d5e22710edcd2e74174a2da2fe07f90ebaefe6852d91f830c8
 ```
 
 [Kiểm tra checksum](launcher-v8/verification/SHA256SUMS.txt) · [Manifest](launcher-v8/verification/manifest.txt) · [Chữ ký](launcher-v8/verification/signature.txt)
