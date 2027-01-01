@@ -57,7 +57,8 @@ Kết quả do chủ dự án ghi nhận ngày **30/12/2026** tại một đầu
 | Chuyển qua lại CarPlay ↔ Android Auto | Đạt cả hai chiều, kết thúc bên này trước khi mở bên kia |
 | Bluetooth | Hiện tên điện thoại đang kết nối và danh sách đã ghép |
 | Nhạc | Hiện tên bài và nghệ sĩ; nhạc phát từ điện thoại không bị xe tự tạm dừng, chủ dự án báo đã nghe ổn với iPhone |
-| Tắt rồi bật máy | Vào Home đã chọn; tự mở ứng dụng TPMS để lấy dữ liệu rồi trở lại |
+| Tắt rồi bật máy | Vào Home đã chọn rồi tự vào CarPlay; chủ dự án báo chạy ổn |
+| Camera 360 | Nút trên Home mở đúng màn hình camera gốc; chủ dự án báo chạy ổn |
 | Cuộc gọi ngay trong ScubyDrive | Hiện số máy và nút Kết thúc trong cuộc gọi thật |
 
 Lần thử trước tối ưu ghi nhận CarPlay đôi lúc bị giật, và Android Auto ngắt quãng khi truyền dữ liệu ADB qua Wi-Fi yếu. Chủ dự án báo cả hai hoạt động tốt sau tối ưu; chưa có đo độ trễ, độ ổn định dài hạn hay đối chiếu nhiều thiết bị. Nếu cần kiểm tra thêm, ngắt ADB qua Wi-Fi và kiểm tra trong điều kiện xe đỗ, không thay đổi kết nối khi lái.

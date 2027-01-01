@@ -57,7 +57,8 @@ The following results were reported by the project owner on **30 December 2026**
 | Switching CarPlay ↔ Android Auto | Passed both directions, ending the current session before opening the other |
 | Bluetooth | Connected phone name and paired-device list displayed |
 | Music | Track title and artist displayed; music played from the phone is no longer paused by the unit; the owner reports it plays through with an iPhone |
-| Power cycle | Returns to selected Home; briefly opens TPMS app to obtain data |
+| Power cycle | Returns to selected Home, then opens CarPlay by itself; the owner reports it works |
+| 360 camera | The Home button opens the unit's own camera screen; the owner reports it works |
 | In-launcher call bar | Displayed the number and End button during a real call |
 
 An earlier test before optimization reported occasional CarPlay stutter; wireless Android Auto audio interruptions coincided with ADB traffic over weak Wi-Fi. The owner later reported both projections working well. No quantified latency, long-term reliability or cross-device results are claimed. For further checks, end wireless ADB and check connectivity in a parked setting; do not change settings while driving.
