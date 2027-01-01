@@ -86,12 +86,12 @@ Lần thử trước tối ưu ghi nhận CarPlay đôi lúc bị giật, và An
 | Package | `com.scubydrive.launcher` |
 | Version | `0.8.0-bench` (versionCode 1) |
 | SDK | Min 28 (Android 9), target 29, compile 36 |
-| Kích thước | 781.967 byte (~764 KiB) |
+| Kích thước | 786.135 byte (~768 KiB) |
 | Quyền / thư viện native | 7 quyền khai báo; 0 thư viện `.so`; không có quyền Internet |
 | Chữ ký | APK Signature Scheme v3, khóa demo phát triển |
 
 ```text
-SHA-256: ba5dae2b045a00d5e22710edcd2e74174a2da2fe07f90ebaefe6852d91f830c8
+SHA-256: 939f29bdc37f0007fa3b51e332a07d2f1b67ea80f38d3df57ee3af2f4a0935e6
 ```
 
 [Kiểm tra checksum](launcher-v8/verification/SHA256SUMS.txt) · [Manifest](launcher-v8/verification/manifest.txt) · [Chữ ký](launcher-v8/verification/signature.txt)

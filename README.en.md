@@ -86,12 +86,12 @@ The [build report](launcher-v8/verification/BUILD.md) records 47 passing Python 
 | Package | `com.scubydrive.launcher` |
 | Version | `0.8.0-bench` (versionCode 1) |
 | SDK | Min 28 (Android 9), target 29, compile 36 |
-| Size | 781,967 bytes (~764 KiB) |
+| Size | 786,135 bytes (~768 KiB) |
 | Permissions / native libraries | 7 declared permissions; 0 native `.so` libraries; no Internet permission |
 | Signing | APK Signature Scheme v3, development demo key |
 
 ```text
-SHA-256: ba5dae2b045a00d5e22710edcd2e74174a2da2fe07f90ebaefe6852d91f830c8
+SHA-256: 939f29bdc37f0007fa3b51e332a07d2f1b67ea80f38d3df57ee3af2f4a0935e6
 ```
 
 [Checksum](launcher-v8/verification/SHA256SUMS.txt) · [Manifest](launcher-v8/verification/manifest.txt) · [Signature](launcher-v8/verification/signature.txt)
