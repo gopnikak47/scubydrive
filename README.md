@@ -33,9 +33,9 @@ V8 sử dụng Java và Android Views thuần native, không WebView hay thư vi
 | Trang chủ | Ba bố cục ưu tiên dẫn đường, âm thanh hoặc tối giản; chỉnh lưới ứng dụng, cỡ chữ, hình nền và giao diện sáng/tối. Có thể được chủ thiết bị chọn làm Home, không tự đặt mặc định. |
 | Dẫn đường | Mở Google Maps hoặc Vietmap Live đã cài trên thiết bị. Hình bản đồ trên Home là minh họa gốc, không phải bản đồ/GPS trực tiếp của ScubyDrive. |
 | Âm nhạc | Điều khiển trình phát tương thích qua Android; mở Spotify hoặc YouTube Music đã cài. Tên bài, nghệ sĩ và ảnh bìa lấy từ phiên phát đang hoạt động nếu có quyền đọc thông báo và trình phát cung cấp. Không có hệ thống streaming riêng. |
-| Apple CarPlay / Android Auto | Mở **DiPlay** và **Open Headunit** cài riêng. Có cơ chế kết thúc phiên đang dùng trước khi chuyển sang ứng dụng còn lại; chuyển CarPlay sang Android Auto cần quyền đọc thông báo. Có lựa chọn điện thoại khi nhiều máy Android được kết nối. |
+| Apple CarPlay / Android Auto | Mở **DiPlay** và **Open Headunit** cài riêng. Có cơ chế kết thúc phiên đang dùng trước khi chuyển sang ứng dụng còn lại; chuyển CarPlay sang Android Auto cần quyền đọc thông báo. Có lựa chọn điện thoại khi nhiều máy Android được kết nối. **Khi mở xe**, ScubyDrive tự vào CarPlay hoặc Android Auto một lần khi điện thoại đã nối Bluetooth; chọn ưu tiên hoặc tắt trong Cài đặt. |
 | Bluetooth và điện thoại | Hiện tên điện thoại, danh sách thiết bị đã ghép và chức năng tìm/thêm/kết nối/xóa thiết bị trên đơn vị tương thích. Thanh cuộc gọi trong launcher hỗ trợ điều khiển với quyền thích hợp; HFP và các trường hợp ngoài launcher chưa được kiểm thử đầy đủ. |
-| TPMS | Đọc giá trị áp suất bốn bánh từ dữ liệu log mới, hợp lệ của ứng dụng TPMS tương thích (`com.syt.tmps`) khi được cấp quyền; nếu chưa có dữ liệu thì báo chưa có, không điền số giả. Không đọc trực tiếp cảm biến hay bus của xe. |
+| TPMS | Đọc giá trị áp suất bốn bánh từ dữ liệu log mới, hợp lệ của ứng dụng TPMS tương thích (`com.syt.tmps`) khi được cấp quyền; nếu chưa có dữ liệu thì báo chưa có, không điền số giả. Ứng dụng TPMS được gọi chạy ngầm, không cần mở màn hình. Không đọc trực tiếp cảm biến hay bus của xe. |
 | PiP | Gọi API cửa sổ thu nhỏ của Android nếu thiết bị hỗ trợ. Không giả lập PiP bằng overlay. |
 | Tùy chỉnh theo máy | Bố cục theo dp, vùng chạm ưu tiên từ 48dp, cuộn khi chiều cao không đủ và tải hình nền giảm kích thước theo RAM. |
 
@@ -57,7 +57,8 @@ Kết quả do chủ dự án ghi nhận ngày **30/12/2026** tại một đầu
 | Chuyển qua lại CarPlay ↔ Android Auto | Đạt cả hai chiều, kết thúc bên này trước khi mở bên kia |
 | Bluetooth | Hiện tên điện thoại đang kết nối và danh sách đã ghép |
 | Nhạc | Hiện tên bài và nghệ sĩ; nhạc phát từ điện thoại không bị xe tự tạm dừng, chủ dự án báo đã nghe ổn với iPhone |
-| Tắt rồi bật máy | Vào Home đã chọn; tự mở ứng dụng TPMS để lấy dữ liệu rồi trở lại |
+| Tắt rồi bật máy | Vào Home đã chọn rồi tự vào CarPlay; chủ dự án báo chạy ổn |
+| Camera 360 | Nút trên Home mở đúng màn hình camera gốc; chủ dự án báo chạy ổn |
 | Cuộc gọi ngay trong ScubyDrive | Hiện số máy và nút Kết thúc trong cuộc gọi thật |
 
 Lần thử trước tối ưu ghi nhận CarPlay đôi lúc bị giật, và Android Auto ngắt quãng khi truyền dữ liệu ADB qua Wi-Fi yếu. Chủ dự án báo cả hai hoạt động tốt sau tối ưu; chưa có đo độ trễ, độ ổn định dài hạn hay đối chiếu nhiều thiết bị. Nếu cần kiểm tra thêm, ngắt ADB qua Wi-Fi và kiểm tra trong điều kiện xe đỗ, không thay đổi kết nối khi lái.
@@ -85,12 +86,12 @@ Lần thử trước tối ưu ghi nhận CarPlay đôi lúc bị giật, và An
 | Package | `com.scubydrive.launcher` |
 | Version | `0.8.0-bench` (versionCode 1) |
 | SDK | Min 28 (Android 9), target 29, compile 36 |
-| Kích thước | 781.967 byte (~764 KiB) |
+| Kích thước | 786.135 byte (~768 KiB) |
 | Quyền / thư viện native | 7 quyền khai báo; 0 thư viện `.so`; không có quyền Internet |
 | Chữ ký | APK Signature Scheme v3, khóa demo phát triển |
 
 ```text
-SHA-256: ba5dae2b045a00d5e22710edcd2e74174a2da2fe07f90ebaefe6852d91f830c8
+SHA-256: 939f29bdc37f0007fa3b51e332a07d2f1b67ea80f38d3df57ee3af2f4a0935e6
 ```
 
 [Kiểm tra checksum](launcher-v8/verification/SHA256SUMS.txt) · [Manifest](launcher-v8/verification/manifest.txt) · [Chữ ký](launcher-v8/verification/signature.txt)

@@ -2,6 +2,9 @@ package com.scubydrive.launcher.model;
 
 /** Pure Java responsive layout, typography scale, and RAM-tier budget calculator. */
 public final class ResponsiveMetrics {
+    /** From this width the header shows the Bluetooth status. */
+    public static final int HEADER_STATUS_MIN_DP = 640;
+
     public final int widthDp;
     public final int heightDp;
     public final boolean landscape;

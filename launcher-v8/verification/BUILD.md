@@ -2,8 +2,8 @@
 
 - **Deliverable:** [ScubyDrive-v0.8.0-bench.apk](../apk/ScubyDrive-v0.8.0-bench.apk)
 - **Package:** `com.scubydrive.launcher`, `versionCode 1`, `versionName 0.8.0-bench`
-- **Size:** `781,967 bytes` (~764 KB)
-- **SHA-256:** `ba5dae2b045a00d5e22710edcd2e74174a2da2fe07f90ebaefe6852d91f830c8`
+- **Size:** `786,135 bytes` (~768 KB)
+- **SHA-256:** `939f29bdc37f0007fa3b51e332a07d2f1b67ea80f38d3df57ee3af2f4a0935e6`
 - **Typography, icons & map preview:** Bundled **Google Sans** static subset (`Regular`, `Medium`, `Bold`; ~72 KB each, 512 glyphs, full Vietnamese coverage, SIL OFL 1.1) with Stitch-matched negative letter-spacing/tight line-height + **Material Symbols Rounded** (`launcher-v8/src/main/res/drawable/`, 30 icons + M3 brand logo & adaptive icon, Apache-2.0) + original generated flat 2D urban navigation map illustrations (`map_preview_dark.jpg`, `map_preview_light.jpg`) rendered via `MapPreviewView` over the instant `MapSchematicView` fallback (zero copyrighted Google Maps screenshots/tiles).
 - **Plan fixture:** `launcher-v8/fixtures/synthetic_plan_api29_2000x1200.json` (**synthetic test fixture only** — not a real vehicle or AHU scan)
 - **SDK compatibility:** `minSdkVersion 28` (Android 9), `targetSdkVersion 29` (from plan fixture), `compileSdkVersion 36` (Android 16)

@@ -433,7 +433,7 @@ public final class HomeScreen {
         return card;
     }
 
-    private static View buildBottomStatusStrip(ScreenHost host) {
+    private static View buildBottomStatusStrip(final ScreenHost host) {
         Context ctx = host.context;
         ResponsiveMetrics rm = host.rm;
         int stripH = UiFactory.dp(ctx, rm.compactHeight ? 64 : (rm.heightDp >= 680 ? 116 : 94));
@@ -443,7 +443,13 @@ public final class HomeScreen {
         strip.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, stripH));
 
-        strip.addView(buildBtStripCard(host), UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.00f));
+        // A wide header already shows Bluetooth and opens its screen, so the camera takes this place.
+        boolean camera = host.caps.camera360Installed && rm.widthDp >= ResponsiveMetrics.HEADER_STATUS_MIN_DP;
+        strip.addView(camera ? projectionButton(host, "Camera 360", "", R.drawable.ic_camera, true,
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) { host.actions.launchCamera360(); }
+                }) : buildBtStripCard(host),
+                UiFactory.weightCol(0, LinearLayout.LayoutParams.MATCH_PARENT, camera ? 0.80f : 1.00f));
         if (host.state.showProjectionCard) {
             strip.addView(UiFactory.hSpacer(ctx, rm.gapDp));
             strip.addView(buildProjectionStripCard(host),
@@ -510,7 +516,7 @@ public final class HomeScreen {
         card.setPadding(pad, pad, pad, pad);
         card.setContentDescription(installed ? label : label + " - Chưa cài đặt");
         int iconDp = rm.compactHeight ? 28 : 36;
-        View icon = UiFactory.brandLogo(ctx, logo, iconDp);
+        View icon = logo.isEmpty() ? null : UiFactory.brandLogo(ctx, logo, iconDp);
         card.addView(icon != null ? icon
                 : UiFactory.icon(ctx, iconRes, iconDp, installed ? pal.btIconTint : pal.textMuted));
         card.addView(UiFactory.vSpacer(ctx, rm.compactHeight ? 3 : 6));

@@ -3,6 +3,7 @@ package com.scubydrive.launcher.ui;
 import android.content.Context;
 
 import com.scubydrive.launcher.model.CapabilityPolicy;
+import com.scubydrive.launcher.model.AutoProjection;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
@@ -16,6 +17,7 @@ public final class ScreenHost {
         void persistAndRerender();
         void applyTheme(LauncherState.ThemeMode mode);
         void applyFont(LauncherState.FontPreset preset);
+        void applyAutoProjection(AutoProjection choice);
         void applyPreset(LauncherState.HomePreset preset);
         void applyWallpaper(LauncherState.WallpaperId id);
         void resetAll();
@@ -29,6 +31,7 @@ public final class ScreenHost {
         void launchCarPlay();
         /** Opens the installed TPMS app, or the empty tire screen when there is none. */
         void openTpms();
+        void launchCamera360();
         void launchVietmap();
         void launchYouTube();
         void launchStockLauncher();

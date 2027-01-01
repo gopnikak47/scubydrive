@@ -32,6 +32,7 @@
         <package android:name="com.andrerinas.headunitrevived" />
         <package android:name="com.shihab.diplay" />
         <package android:name="com.syt.tmps" />
+        <package android:name="com.autochips.avmplayer" />
         <package android:name="vn.vietmap.live" />
         <package android:name="com.vanced.android.youtube" />
         <package android:name="com.google.android.youtube" />

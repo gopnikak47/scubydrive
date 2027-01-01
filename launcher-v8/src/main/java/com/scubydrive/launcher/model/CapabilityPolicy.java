@@ -20,6 +20,8 @@ public final class CapabilityPolicy {
     /** The head unit pauses phone music unless its own Bluetooth music screen was opened first. */
     public static final String PKG_CAR_APP = "com.ts.MainUI";
     public static final String PKG_CAR_CAMERA = "com.autochips.avmplayer";
+    /** The screen that the unit's own menu opens; its settings and calibration screens are never opened. */
+    public static final String CAR_CAMERA_SCREEN = "com.autochips.avmplayer.SurroundViewActivity";
     public static final String PREFS = "scubydrive_v8_prefs";
     public static final String CAR_BLUETOOTH_MUSIC = "com.ts.bt.BtMusicActivity";
     public static final String ACTION_OPEN_HEADUNIT_CONNECT = "com.andrerinas.openheadunit.ACTION_CONNECT";
@@ -27,6 +29,7 @@ public final class CapabilityPolicy {
     private static final String DIPLAY_SESSION_CHANNEL = "diplay_connection";
     /** USB receiver tire pressure app. It publishes no readings, so ScubyDrive opens it and shows none itself. */
     public static final String PKG_TPMS = "com.syt.tmps";
+    public static final String TPMS_RECEIVER = "com.syt.tmps.BKReceiver";
     public static final String PKG_VIETMAP = "vn.vietmap.live";
     public static final String PKG_YOUTUBE_VANCED = "com.vanced.android.youtube";
     public static final String PKG_YOUTUBE = "com.google.android.youtube";

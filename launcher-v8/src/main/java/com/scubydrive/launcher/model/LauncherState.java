@@ -56,6 +56,7 @@ public final class LauncherState {
             "android_auto",
             "apple_carplay",
             "tpms",
+            "camera_360",
             "settings",
             "stock_launcher"
     ));
@@ -75,6 +76,7 @@ public final class LauncherState {
     public boolean showTpmsCard = true;
     public boolean showProjectionCard = true;
     public String preferredAudioId = "youtube_music";
+    public AutoProjection autoProjection = AutoProjection.CARPLAY;
     private final List<String> appOrder = new ArrayList<String>(DEFAULT_APP_ORDER);
 
     public List<String> getAppOrder() {

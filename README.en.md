@@ -33,9 +33,9 @@ V8 uses Java and native Android Views, without WebView or native `.so` libraries
 | Home | Three presets for navigation, audio and a minimal layout; reorganize the app grid, change font size, wallpaper and light/dark theme. The owner may select ScubyDrive as Home; it never makes itself the default. |
 | Navigation | Opens installed Google Maps or Vietmap Live. The Home map preview is an original illustration, not a live map or GPS feed provided by ScubyDrive. |
 | Music | Controls a compatible Android player and opens installed Spotify or YouTube Music. Track title, artist and cover come from the active media session when notification access is enabled and metadata is available. No built-in streaming service. |
-| Apple CarPlay / Android Auto | Launches separately installed **DiPlay** and **Open Headunit**. Ends the active projection before opening the other; CarPlay-to-Android-Auto switching requires notification access. Multiple connected Android phones can be selected. |
+| Apple CarPlay / Android Auto | Launches separately installed **DiPlay** and **Open Headunit**. Ends the active projection before opening the other; CarPlay-to-Android-Auto switching requires notification access. Multiple connected Android phones can be selected. **When the car starts**, ScubyDrive opens CarPlay or Android Auto once, as soon as the phone is connected by Bluetooth; choose the priority or turn it off in Settings. |
 | Bluetooth and phone | Shows connected phone names and paired devices; searching, pairing, connecting and removing devices are implemented for compatible units. The in-launcher call bar supports user actions with appropriate permissions; HFP and cross-app scenarios are not fully validated. |
-| Tire pressure (TPMS) | Displays fresh, valid readings logged by a compatible installed TPMS app (`com.syt.tmps`) when permission is granted; missing data is indicated rather than fabricated. Does not directly read vehicle sensors or buses. |
+| Tire pressure (TPMS) | Displays fresh, valid readings logged by a compatible installed TPMS app (`com.syt.tmps`) when permission is granted; missing data is indicated rather than fabricated. The TPMS app is started in the background, without opening its screen. Does not directly read vehicle sensors or buses. |
 | Picture-in-picture | Uses Android's system PiP API on supported devices, not a simulated overlay. |
 | Device adaptation | dp-based responsive layouts, touch targets designed to be at least 48dp, scrolling when height is constrained, and RAM-tier wallpaper downsampling. |
 
@@ -57,7 +57,8 @@ The following results were reported by the project owner on **30 December 2026**
 | Switching CarPlay ↔ Android Auto | Passed both directions, ending the current session before opening the other |
 | Bluetooth | Connected phone name and paired-device list displayed |
 | Music | Track title and artist displayed; music played from the phone is no longer paused by the unit; the owner reports it plays through with an iPhone |
-| Power cycle | Returns to selected Home; briefly opens TPMS app to obtain data |
+| Power cycle | Returns to selected Home, then opens CarPlay by itself; the owner reports it works |
+| 360 camera | The Home button opens the unit's own camera screen; the owner reports it works |
 | In-launcher call bar | Displayed the number and End button during a real call |
 
 An earlier test before optimization reported occasional CarPlay stutter; wireless Android Auto audio interruptions coincided with ADB traffic over weak Wi-Fi. The owner later reported both projections working well. No quantified latency, long-term reliability or cross-device results are claimed. For further checks, end wireless ADB and check connectivity in a parked setting; do not change settings while driving.
@@ -85,12 +86,12 @@ The [build report](launcher-v8/verification/BUILD.md) records 47 passing Python 
 | Package | `com.scubydrive.launcher` |
 | Version | `0.8.0-bench` (versionCode 1) |
 | SDK | Min 28 (Android 9), target 29, compile 36 |
-| Size | 781,967 bytes (~764 KiB) |
+| Size | 786,135 bytes (~768 KiB) |
 | Permissions / native libraries | 7 declared permissions; 0 native `.so` libraries; no Internet permission |
 | Signing | APK Signature Scheme v3, development demo key |
 
 ```text
-SHA-256: ba5dae2b045a00d5e22710edcd2e74174a2da2fe07f90ebaefe6852d91f830c8
+SHA-256: 939f29bdc37f0007fa3b51e332a07d2f1b67ea80f38d3df57ee3af2f4a0935e6
 ```
 
 [Checksum](launcher-v8/verification/SHA256SUMS.txt) · [Manifest](launcher-v8/verification/manifest.txt) · [Signature](launcher-v8/verification/signature.txt)

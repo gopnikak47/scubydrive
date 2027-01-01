@@ -83,6 +83,7 @@ public final class AppsScreen {
             case "android_auto": return "Android Auto";
             case "apple_carplay": return "CarPlay";
             case "tpms": return "Áp suất lốp";
+            case "camera_360": return "Camera 360";
             case "settings": return "Cài đặt";
             default: return id;
         }
@@ -189,6 +190,16 @@ public final class AppsScreen {
                 iconTint = pal.textSecondary;
                 onClick = new View.OnClickListener() {
                     @Override public void onClick(View v) { host.actions.launchCarPlay(); }
+                };
+                break;
+            case "camera_360":
+                title = "Camera 360";
+                sub = host.caps.camera360Installed ? "Xem quanh xe" : "Xe không có";
+                iconRes = R.drawable.ic_camera;
+                circleBg = pal.btCircleBg;
+                iconTint = pal.primary;
+                onClick = new View.OnClickListener() {
+                    @Override public void onClick(View v) { host.actions.launchCamera360(); }
                 };
                 break;
             case "tpms":

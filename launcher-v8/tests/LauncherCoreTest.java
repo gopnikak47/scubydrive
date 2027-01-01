@@ -1,5 +1,6 @@
 package com.scubydrive.launcher;
 
+import com.scubydrive.launcher.model.AutoProjection;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
@@ -28,6 +29,20 @@ public final class LauncherCoreTest {
         assertEq(28, CapabilityPolicy.connectedPhonesLabel(Collections.singletonList(
                 "Điện thoại có tên rất là dài dòng")).length(), "long name cut");
 
+        // Opening a projection after the car starts
+        AutoProjection car = AutoProjection.CARPLAY;
+        AutoProjection auto = AutoProjection.ANDROID_AUTO;
+        AutoProjection none = AutoProjection.OFF;
+        assertEq(car, AutoProjection.parse(null), "CarPlay is the default");
+        assertEq(none, AutoProjection.parse("OFF"), "saved choice");
+        assertEq(car, car.choose(true, true, 0L), "CarPlay first when both phones are there");
+        assertEq(auto, auto.choose(true, true, 0L), "Android Auto first when preferred");
+        assertEq(none, car.choose(false, true, 9999L), "gives the iPhone time");
+        assertEq(auto, car.choose(false, true, 10000L), "falls back to Android Auto");
+        assertEq(car, auto.choose(true, false, 10000L), "falls back to CarPlay");
+        assertEq(none, car.choose(false, false, 99999L), "no phone");
+        assertEq(none, none.choose(true, true, 99999L), "switched off");
+
         // 0. Only DiPlay's own connection notification may be used to end CarPlay
         assertTrue(CapabilityPolicy.isCarPlaySession("com.shihab.diplay", "diplay_connection", 1), "DiPlay session");
         assertTrue(!CapabilityPolicy.isCarPlaySession("com.other.app", "diplay_connection", 1), "other app ignored");
@@ -39,7 +54,7 @@ public final class LauncherCoreTest {
         // 1. State defaults, app reordering, CSV validation, reset
         LauncherState st = new LauncherState();
         assertEq(LauncherState.Screen.HOME, st.currentScreen, "default screen");
-        assertEq(11, st.getAppOrder().size(), "default 11 app slots");
+        assertEq(12, st.getAppOrder().size(), "default 12 app slots");
         assertTrue(st.moveApp(0, 2), "moveApp valid");
         assertEq("maps", st.getAppOrder().get(2), "maps moved to index 2");
         assertTrue(!st.moveApp(-1, 0), "moveApp rejects negative index");
@@ -48,7 +63,7 @@ public final class LauncherCoreTest {
         List<String> sanitized = st.getAppOrder();
         assertEq("settings", sanitized.get(0), "valid first item");
         assertEq("maps", sanitized.get(1), "deduped valid second item");
-        assertEq(11, sanitized.size(), "missing defaults restored, invalid dropped");
+        assertEq(12, sanitized.size(), "missing defaults restored, invalid dropped");
         st.setPreferredAudioId("com.unknown.video");
         assertEq("youtube_music", st.preferredAudioId, "rejects arbitrary audio id");
         st.setPreferredAudioId("spotify");
