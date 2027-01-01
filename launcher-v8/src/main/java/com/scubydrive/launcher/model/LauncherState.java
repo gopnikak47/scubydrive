@@ -56,6 +56,7 @@ public final class LauncherState {
             "android_auto",
             "apple_carplay",
             "tpms",
+            "camera_360",
             "settings",
             "stock_launcher"
     ));

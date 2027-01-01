@@ -98,6 +98,12 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final long AUTO_CHECK_MS = 1000L;
     /** A phone that connects later than this after the start is left to the driver. */
     private static final long AUTO_WINDOW_MS = 10 * 60 * 1000L;
+    /** While starting, the head unit goes Home once more, about 9 s after ScubyDrive; it would push the projection away. */
+    private static final long BOOT_HOME_WAIT_MS = 12000L;
+    /** If that happens anyway, the projection is brought back. */
+    private static final long BOOT_SETTLE_MS = 180000L;
+    private static final long PUSHED_OUT_MS = 30000L;
+    private static final int MAX_AUTO_RETURNS = 5;
     private static final int REQUEST_SEARCH = 1;
 
     private final LauncherState state = new LauncherState();
@@ -200,6 +206,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private boolean searchOnResume;
     private boolean autoProjectionPending;
     private long phoneSeenAt;
+    /** 0 unless ScubyDrive opened a projection by itself and the driver has not touched the screen since. */
+    private long autoOpenedAt;
+    private int autoReturns;
+    private long createdAt;
+    private boolean homeAgain;
     private boolean visiting;
     private int tpmsWakes;
     private long tpmsWokenAt;
@@ -233,6 +244,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         super.onCreate(savedInstanceState);
 
         prefs = getSharedPreferences(CapabilityPolicy.PREFS, MODE_PRIVATE);
+        createdAt = SystemClock.elapsedRealtime();
         caps = new DeviceCapabilities(this);
         tpmsReader = new TpmsLogReader(this, clockHandler, new TpmsLogReader.Listener() {
             @Override public void onTpmsLine(String line) {
@@ -284,6 +296,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeAgain = true;
         setIntent(intent);
         applyScreenIntent(intent);
         renderCurrentState();
@@ -308,6 +321,12 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         clockHandler.removeCallbacks(tpmsCheck);
         if (caps.tpmsAppInstalled && tpmsReader.isPermitted()) clockHandler.post(tpmsCheck);
         clockHandler.removeCallbacks(autoProjectionCheck);
+        long sinceBoot = SystemClock.elapsedRealtime();
+        if (autoOpenedAt != 0L && sinceBoot < BOOT_SETTLE_MS && sinceBoot - autoOpenedAt < PUSHED_OUT_MS
+                && autoReturns < MAX_AUTO_RETURNS) {
+            autoReturns++;
+            autoProjectionPending = true;
+        }
         clockHandler.post(autoProjectionCheck); // After the tire app was woken.
         if (firstResume) {
             // onCreate has just probed capabilities and rendered; do not build the UI twice.
@@ -648,7 +667,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         hdr.addView(headerSubtitleView, UiFactory.weightCol(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         // Build/bench details live in Settings; the header only shows what helps the driver.
-        if (rm.widthDp >= 640) {
+        if (rm.widthDp >= ResponsiveMetrics.HEADER_STATUS_MIN_DP) {
             hdr.addView(UiFactory.hSpacer(this, 12));
             LinearLayout btPill = UiFactory.statusPill(this, caps.bluetoothStatus(), R.drawable.ic_bluetooth,
                     pal.pillNeutralBg, pal.pillNeutralStroke, pal.textPrimary,
@@ -1080,6 +1099,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     @Override public void openTpms() {
         if (!caps.launchAllowlistedPackage(CapabilityPolicy.PKG_TPMS)) navigate(LauncherState.Screen.TPMS);
     }
+    @Override public void launchCamera360() { caps.launchCamera360(); }
     @Override public void launchDialer() { caps.launchDialer(); }
     @Override public void launchBluetoothSettings() { caps.launchBluetoothSettings(); }
     @Override public void sendMediaKey(int keyCode) {
@@ -1168,6 +1188,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         autoProjectionPending = false;
+        autoOpenedAt = 0L;
         return super.dispatchTouchEvent(event);
     }
 
@@ -1184,10 +1205,12 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
             return;
         }
         if (phoneSeenAt == 0L) phoneSeenAt = now;
+        if (!homeAgain && createdAt < BOOT_SETTLE_MS && now - createdAt < BOOT_HOME_WAIT_MS) return;
         if (visiting || inPipMode || calls.state() != PhoneCalls.State.IDLE) return;
         AutoProjection open = state.autoProjection.choose(carPlay, androidAuto, now - phoneSeenAt);
         if (open == AutoProjection.OFF) return;
         autoProjectionPending = false;
+        autoOpenedAt = now;
         if (open == AutoProjection.CARPLAY) launchCarPlay();
         else launchAndroidAuto();
     }

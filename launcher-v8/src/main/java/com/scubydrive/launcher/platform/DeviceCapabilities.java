@@ -36,6 +36,7 @@ public final class DeviceCapabilities {
     public boolean openHeadunitInstalled;
     public boolean diplayInstalled;
     public boolean tpmsAppInstalled;
+    public boolean camera360Installed;
     public boolean vietmapInstalled;
     public boolean youtubeInstalled;
     public boolean hasGeoIntent;
@@ -65,6 +66,7 @@ public final class DeviceCapabilities {
         openHeadunitInstalled = canLaunchPackage(CapabilityPolicy.PKG_OPEN_HEADUNIT);
         diplayInstalled = canLaunchPackage(CapabilityPolicy.PKG_DIPLAY);
         tpmsAppInstalled = canLaunchPackage(CapabilityPolicy.PKG_TPMS);
+        camera360Installed = pm.resolveActivity(camera360(), 0) != null;
         vietmapInstalled = canLaunchPackage(CapabilityPolicy.PKG_VIETMAP);
         youtubeInstalled = canLaunchPackage(CapabilityPolicy.PKG_YOUTUBE_VANCED)
                 || canLaunchPackage(CapabilityPolicy.PKG_YOUTUBE);
@@ -117,6 +119,15 @@ public final class DeviceCapabilities {
         return result;
     }
 
+    private static Intent camera360() {
+        return new Intent(Intent.ACTION_MAIN)
+                .setClassName(CapabilityPolicy.PKG_CAR_CAMERA, CapabilityPolicy.CAR_CAMERA_SCREEN);
+    }
+
+    public void launchCamera360() {
+        launchSafe(camera360(), "Xe này không có camera 360.");
+    }
+
     /** Tells the tire app that the car is on, as some head units do; it then starts reading without its screen. */
     public void wakeTpms() {
         context.sendBroadcast(new Intent("android.intent.action.ACC_EVENT")
@@ -138,7 +149,7 @@ public final class DeviceCapabilities {
 
     private boolean[] snapshot() {
         return new boolean[]{mapsInstalled, youtubeMusicInstalled, spotifyInstalled, androidAutoInstalled,
-                openHeadunitInstalled, diplayInstalled, tpmsAppInstalled, vietmapInstalled, youtubeInstalled,
+                openHeadunitInstalled, diplayInstalled, tpmsAppInstalled, camera360Installed, vietmapInstalled, youtubeInstalled,
                 hasGeoIntent, hasMusicCategoryIntent, hasDialerIntent, hasBluetoothFeature,
                 hasBluetoothSettingsIntent, hasPipFeature, isSystemPipSupported};
     }

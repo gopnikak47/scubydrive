@@ -31,6 +31,7 @@ public final class ScreenHost {
         void launchCarPlay();
         /** Opens the installed TPMS app, or the empty tire screen when there is none. */
         void openTpms();
+        void launchCamera360();
         void launchVietmap();
         void launchYouTube();
         void launchStockLauncher();

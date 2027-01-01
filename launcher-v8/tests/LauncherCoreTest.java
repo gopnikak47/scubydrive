@@ -54,7 +54,7 @@ public final class LauncherCoreTest {
         // 1. State defaults, app reordering, CSV validation, reset
         LauncherState st = new LauncherState();
         assertEq(LauncherState.Screen.HOME, st.currentScreen, "default screen");
-        assertEq(11, st.getAppOrder().size(), "default 11 app slots");
+        assertEq(12, st.getAppOrder().size(), "default 12 app slots");
         assertTrue(st.moveApp(0, 2), "moveApp valid");
         assertEq("maps", st.getAppOrder().get(2), "maps moved to index 2");
         assertTrue(!st.moveApp(-1, 0), "moveApp rejects negative index");
@@ -63,7 +63,7 @@ public final class LauncherCoreTest {
         List<String> sanitized = st.getAppOrder();
         assertEq("settings", sanitized.get(0), "valid first item");
         assertEq("maps", sanitized.get(1), "deduped valid second item");
-        assertEq(11, sanitized.size(), "missing defaults restored, invalid dropped");
+        assertEq(12, sanitized.size(), "missing defaults restored, invalid dropped");
         st.setPreferredAudioId("com.unknown.video");
         assertEq("youtube_music", st.preferredAudioId, "rejects arbitrary audio id");
         st.setPreferredAudioId("spotify");

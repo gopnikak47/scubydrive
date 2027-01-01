@@ -20,6 +20,8 @@ public final class CapabilityPolicy {
     /** The head unit pauses phone music unless its own Bluetooth music screen was opened first. */
     public static final String PKG_CAR_APP = "com.ts.MainUI";
     public static final String PKG_CAR_CAMERA = "com.autochips.avmplayer";
+    /** The screen that the unit's own menu opens; its settings and calibration screens are never opened. */
+    public static final String CAR_CAMERA_SCREEN = "com.autochips.avmplayer.SurroundViewActivity";
     public static final String PREFS = "scubydrive_v8_prefs";
     public static final String CAR_BLUETOOTH_MUSIC = "com.ts.bt.BtMusicActivity";
     public static final String ACTION_OPEN_HEADUNIT_CONNECT = "com.andrerinas.openheadunit.ACTION_CONNECT";
