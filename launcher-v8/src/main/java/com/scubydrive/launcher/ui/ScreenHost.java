@@ -3,6 +3,7 @@ package com.scubydrive.launcher.ui;
 import android.content.Context;
 
 import com.scubydrive.launcher.model.CapabilityPolicy;
+import com.scubydrive.launcher.model.AutoProjection;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.platform.DeviceCapabilities;
@@ -16,6 +17,7 @@ public final class ScreenHost {
         void persistAndRerender();
         void applyTheme(LauncherState.ThemeMode mode);
         void applyFont(LauncherState.FontPreset preset);
+        void applyAutoProjection(AutoProjection choice);
         void applyPreset(LauncherState.HomePreset preset);
         void applyWallpaper(LauncherState.WallpaperId id);
         void resetAll();

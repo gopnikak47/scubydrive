@@ -1,5 +1,6 @@
 package com.scubydrive.launcher;
 
+import com.scubydrive.launcher.model.AutoProjection;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
@@ -27,6 +28,20 @@ public final class LauncherCoreTest {
         assertEq("Máy A +1", CapabilityPolicy.connectedPhonesLabel(Arrays.asList("Máy A", "Máy B")), "two phones");
         assertEq(28, CapabilityPolicy.connectedPhonesLabel(Collections.singletonList(
                 "Điện thoại có tên rất là dài dòng")).length(), "long name cut");
+
+        // Opening a projection after the car starts
+        AutoProjection car = AutoProjection.CARPLAY;
+        AutoProjection auto = AutoProjection.ANDROID_AUTO;
+        AutoProjection none = AutoProjection.OFF;
+        assertEq(car, AutoProjection.parse(null), "CarPlay is the default");
+        assertEq(none, AutoProjection.parse("OFF"), "saved choice");
+        assertEq(car, car.choose(true, true, 0L), "CarPlay first when both phones are there");
+        assertEq(auto, auto.choose(true, true, 0L), "Android Auto first when preferred");
+        assertEq(none, car.choose(false, true, 9999L), "gives the iPhone time");
+        assertEq(auto, car.choose(false, true, 10000L), "falls back to Android Auto");
+        assertEq(car, auto.choose(true, false, 10000L), "falls back to CarPlay");
+        assertEq(none, car.choose(false, false, 99999L), "no phone");
+        assertEq(none, none.choose(true, true, 99999L), "switched off");
 
         // 0. Only DiPlay's own connection notification may be used to end CarPlay
         assertTrue(CapabilityPolicy.isCarPlaySession("com.shihab.diplay", "diplay_connection", 1), "DiPlay session");

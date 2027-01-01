@@ -10,6 +10,7 @@ import android.widget.ScrollView;
 
 import com.scubydrive.launcher.R;
 import com.scubydrive.launcher.config.PlanConfig;
+import com.scubydrive.launcher.model.AutoProjection;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
 import com.scubydrive.launcher.ui.ScreenHost;
@@ -134,6 +135,18 @@ public final class SettingsScreen {
                 }));
         panel.addView(settingsRow(host, "Cỡ chữ",
                 "Chọn cỡ chữ dễ nhìn", fontActions));
+        panel.addView(UiFactory.vSpacer(ctx, 10));
+
+        // Row: what opens by itself after the car starts
+        LinearLayout autoActions = new LinearLayout(ctx);
+        autoActions.setOrientation(LinearLayout.HORIZONTAL);
+        addAutoChip(host, autoActions, "CarPlay", AutoProjection.CARPLAY);
+        autoActions.addView(UiFactory.hSpacer(ctx, 8));
+        addAutoChip(host, autoActions, "Android Auto", AutoProjection.ANDROID_AUTO);
+        autoActions.addView(UiFactory.hSpacer(ctx, 8));
+        addAutoChip(host, autoActions, "Tắt", AutoProjection.OFF);
+        panel.addView(settingsRow(host, "Khi mở xe",
+                host.state.autoProjection == AutoProjection.OFF ? "Ở lại Trang chủ" : "Ưu tiên vào", autoActions));
         panel.addView(UiFactory.vSpacer(ctx, 10));
 
         // Row 3: Home Layout
@@ -659,5 +672,12 @@ public final class SettingsScreen {
         chip.setOnClickListener(onClick);
         chip.addView(UiFactory.singleLine(UiFactory.title(ctx, label, host.rm.sp(14f), fg, selected)));
         return chip;
+    }
+
+    private static void addAutoChip(final ScreenHost host, LinearLayout row, String label,
+                                    final AutoProjection choice) {
+        row.addView(toggleChip(host, label, host.state.autoProjection == choice, new View.OnClickListener() {
+            @Override public void onClick(View v) { host.actions.applyAutoProjection(choice); }
+        }));
     }
 }

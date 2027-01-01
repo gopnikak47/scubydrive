@@ -1,6 +1,7 @@
 package com.scubydrive.launcher.platform;
 
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -114,6 +115,25 @@ public final class DeviceCapabilities {
             for (BluetoothPhones.Phone phone : phones) if (!phone.iphone) result.add(phone);
         }
         return result;
+    }
+
+    /** Tells the tire app that the car is on, as some head units do; it then starts reading without its screen. */
+    public void wakeTpms() {
+        context.sendBroadcast(new Intent("android.intent.action.ACC_EVENT")
+                .setComponent(new ComponentName(CapabilityPolicy.PKG_TPMS, CapabilityPolicy.TPMS_RECEIVER))
+                .putExtra("android.intent.extra.ACC_STATE", 1));
+    }
+
+    public boolean isIphoneConnected() {
+        if (phones != null) {
+            for (BluetoothPhones.Phone phone : phones) if (phone.iphone) return true;
+        }
+        return false;
+    }
+
+    /** Changes every time the head unit starts Android; 0 when unknown. */
+    public int bootCount() {
+        return Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
     }
 
     private boolean[] snapshot() {

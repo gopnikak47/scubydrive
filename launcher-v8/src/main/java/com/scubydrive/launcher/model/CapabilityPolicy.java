@@ -27,6 +27,7 @@ public final class CapabilityPolicy {
     private static final String DIPLAY_SESSION_CHANNEL = "diplay_connection";
     /** USB receiver tire pressure app. It publishes no readings, so ScubyDrive opens it and shows none itself. */
     public static final String PKG_TPMS = "com.syt.tmps";
+    public static final String TPMS_RECEIVER = "com.syt.tmps.BKReceiver";
     public static final String PKG_VIETMAP = "vn.vietmap.live";
     public static final String PKG_YOUTUBE_VANCED = "com.vanced.android.youtube";
     public static final String PKG_YOUTUBE = "com.google.android.youtube";

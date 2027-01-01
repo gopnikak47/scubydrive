@@ -28,6 +28,7 @@ import android.util.Log;
 import android.util.Rational;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -39,6 +40,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.scubydrive.launcher.config.PlanConfig;
+import com.scubydrive.launcher.model.AutoProjection;
 import com.scubydrive.launcher.model.CapabilityPolicy;
 import com.scubydrive.launcher.model.LauncherState;
 import com.scubydrive.launcher.model.ResponsiveMetrics;
@@ -90,9 +92,12 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private static final long VISIT_MS = 1200L;
     /** Return even when the visited app never covered the whole screen. */
     private static final long VISIT_LIMIT_MS = 6000L;
-    /** Tire values arrive about every 4 s while the tire app is working. */
-    private static final long TPMS_SILENCE_MS = 9000L;
-    private static final int MAX_TPMS_VISITS = 2;
+    /** The tire app was seen to need about 50 s from its start to the first value. */
+    private static final long TPMS_WAKE_MS = 60000L;
+    private static final int MAX_TPMS_WAKES = 3;
+    private static final long AUTO_CHECK_MS = 1000L;
+    /** A phone that connects later than this after the start is left to the driver. */
+    private static final long AUTO_WINDOW_MS = 10 * 60 * 1000L;
     private static final int REQUEST_SEARCH = 1;
 
     private final LauncherState state = new LauncherState();
@@ -141,6 +146,15 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         }
     };
 
+    private final Runnable autoProjectionCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (!autoProjectionPending) return;
+            openProjectionWhenReady();
+            clockHandler.postDelayed(this, AUTO_CHECK_MS);
+        }
+    };
+
     private final Runnable openCarPlay = new Runnable() {
         @Override
         public void run() {
@@ -184,9 +198,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     private String shownCall = "";
     private BluetoothDevices devices;
     private boolean searchOnResume;
+    private boolean autoProjectionPending;
+    private long phoneSeenAt;
     private boolean visiting;
-    private long resumedAt;
-    private int tpmsVisits;
+    private int tpmsWakes;
+    private long tpmsWokenAt;
     private final CarMusicMode carMusic = new CarMusicMode();
 
     private final Runnable endVisit = new Runnable() {
@@ -277,7 +293,6 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        resumedAt = SystemClock.elapsedRealtime();
         CarMusicMode.expectPhoneSound(this);
         visiting = false;
         clockHandler.removeCallbacks(endVisit);
@@ -292,6 +307,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         nowPlaying.start();
         clockHandler.removeCallbacks(tpmsCheck);
         if (caps.tpmsAppInstalled && tpmsReader.isPermitted()) clockHandler.post(tpmsCheck);
+        clockHandler.removeCallbacks(autoProjectionCheck);
+        clockHandler.post(autoProjectionCheck); // After the tire app was woken.
         if (firstResume) {
             // onCreate has just probed capabilities and rendered; do not build the UI twice.
             firstResume = false;
@@ -342,6 +359,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         nowPlaying.stop();
         clockHandler.removeCallbacks(phoneCheck);
         clockHandler.removeCallbacks(tpmsCheck);
+        clockHandler.removeCallbacks(autoProjectionCheck);
         tpmsReader.stop();
         clockHandler.removeCallbacks(musicCheck);
         clockHandler.removeCallbacks(clockTick);
@@ -872,6 +890,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         state.showProjectionCard = prefs.getBoolean("show_proj", true);
         state.setPreferredAudioId(prefs.getString("audio_id", "youtube_music"));
         state.setAppOrderCsv(prefs.getString("app_order", null));
+        state.autoProjection = AutoProjection.parse(prefs.getString("auto_projection", null));
+        // Only the first ScubyDrive after the car starts may open a projection, not one that Android restarted.
+        int boot = caps.bootCount();
+        autoProjectionPending = boot != 0 && boot != prefs.getInt("auto_projection_boot", 0);
+        prefs.edit().putInt("auto_projection_boot", boot).apply();
     }
 
     private void savePrefs() {
@@ -885,6 +908,7 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
                 .putBoolean("show_proj", state.showProjectionCard)
                 .putString("audio_id", state.preferredAudioId)
                 .putString("app_order", state.getAppOrderCsv())
+                .putString("auto_projection", state.autoProjection.name())
                 .apply();
     }
 
@@ -915,6 +939,11 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         persistAndRerender();
     }
 
+    @Override public void applyAutoProjection(AutoProjection choice) {
+        state.autoProjection = choice;
+        persistAndRerender();
+    }
+
     @Override public void applyPreset(LauncherState.HomePreset preset) {
         state.homePreset = preset;
         persistAndRerender();
@@ -927,7 +956,8 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
 
     @Override public void resetAll() {
         state.resetAppearanceAndLayout();
-        prefs.edit().clear().apply();
+        prefs.edit().clear().putInt("auto_projection_boot", caps.bootCount()).apply();
+        savePrefs();
         renderCurrentState();
     }
 
@@ -1122,19 +1152,44 @@ public final class MainActivity extends Activity implements ScreenHost.Actions {
         return true;
     }
 
-    /** The tire app reports only after its screen was opened once, so open it when no value arrives. */
+    /** The tire app reads its sensors in the background, but only once something has started it. */
     private void wakeTpmsIfSilent() {
         long now = SystemClock.elapsedRealtime();
         if (tpmsReadings.snapshot(now, true).available) {
-            tpmsVisits = 0;
+            tpmsWakes = 0;
+        } else if (tpmsWakes < MAX_TPMS_WAKES && (tpmsWakes == 0 || now - tpmsWokenAt >= TPMS_WAKE_MS)) {
+            tpmsWakes++;
+            tpmsWokenAt = now;
+            caps.wakeTpms();
+        }
+    }
+
+    /** Any touch means the driver has taken over. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        autoProjectionPending = false;
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void openProjectionWhenReady() {
+        long now = SystemClock.elapsedRealtime();
+        if (now > AUTO_WINDOW_MS || state.autoProjection == AutoProjection.OFF) {
+            autoProjectionPending = false;
             return;
         }
-        if (visiting || tpmsVisits >= MAX_TPMS_VISITS || now - resumedAt < TPMS_SILENCE_MS
-                || state.currentScreen != LauncherState.Screen.HOME
-                || (phoneChooser != null && phoneChooser.isShowing())
-                || calls.state() != PhoneCalls.State.IDLE) return;
-        tpmsVisits++;
-        visit(caps.launchAllowlistedPackage(CapabilityPolicy.PKG_TPMS));
+        boolean carPlay = caps.diplayInstalled && caps.isIphoneConnected();
+        boolean androidAuto = caps.openHeadunitInstalled && !caps.androidPhones().isEmpty();
+        if (!carPlay && !androidAuto) {
+            phoneSeenAt = 0L;
+            return;
+        }
+        if (phoneSeenAt == 0L) phoneSeenAt = now;
+        if (visiting || inPipMode || calls.state() != PhoneCalls.State.IDLE) return;
+        AutoProjection open = state.autoProjection.choose(carPlay, androidAuto, now - phoneSeenAt);
+        if (open == AutoProjection.OFF) return;
+        autoProjectionPending = false;
+        if (open == AutoProjection.CARPLAY) launchCarPlay();
+        else launchAndroidAuto();
     }
 
     private void syncBluetooth() {
