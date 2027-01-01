@@ -62,7 +62,8 @@ A build from this source ran on a real Android 9, 1024 × 600 head unit on 30 De
 - TPMS shows values only from fresh, checksum-valid frames logged by `com.syt.tmps`; otherwise `—`, an invitation to open it or `Chưa có dữ liệu`.
 - CarPlay and Android Auto run in DiPlay and Open Headunit, one at a time; opening one from ScubyDrive ends the other first.
 - Bluetooth HFP background reliability is unverified; launcher links to system Bluetooth settings and `ACTION_DIAL`.
-- Two apps are opened briefly and left again: the TPMS app when no value arrives, at most twice in a row, and the head unit's `com.ts.bt.BtMusicActivity` when Bluetooth music starts, also over other apps through `CallBox`, because that unit pauses Bluetooth music outside its own Bluetooth mode. Neither app is modified. In the car the unit entered that mode and stayed in it.
+- The TPMS app is opened briefly and left again when no value arrives, at most twice in a row.
+- Phone music: the tested head unit's app `com.ts.MainUI` pauses it every 3 s outside its own Bluetooth mode. ScubyDrive sends that app the broadcast `com.suding.speedplay`, the notice a projection app uses to turn this pause off. The unit's app is not modified and forgets the notice when it restarts. If music is still cut within 5 s, ScubyDrive opens the unit's `com.ts.bt.BtMusicActivity` briefly and returns, but never during CarPlay or Android Auto, because that screen takes the speakers and CarPlay then mutes itself. With this version the owner reported that iPhone music no longer cuts out in the car.
 - System PiP invokes `enterPictureInPictureMode()` only on API 26+ with `FEATURE_PICTURE_IN_PICTURE`; otherwise displays an unavailable state (never simulates PiP with an overlay).
 - No fabricated paired devices, songs, album art (only what the active player reports), or Google Maps imagery.
 - Development demo signing certificate is ephemeral and not for production release.

@@ -89,6 +89,11 @@ public final class ProjectionSwitch extends NotificationListenerService {
         }
     }
 
+    /** True only when notification access shows a CarPlay or Android Auto session. */
+    public static boolean isProjecting() {
+        return carPlaySession() != null || (connected != null && mayAndroidAutoBeRunning());
+    }
+
     private static Notification carPlaySession() {
         for (StatusBarNotification item : activeNotifications()) {
             if (!CapabilityPolicy.PKG_DIPLAY.equals(item.getPackageName())) continue;
