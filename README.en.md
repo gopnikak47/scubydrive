@@ -56,7 +56,7 @@ The following results were reported by the project owner on **30 December 2026**
 | Wireless Android Auto through Open Headunit | Projected; owner reported it working well after optimization |
 | Switching CarPlay ↔ Android Auto | Passed both directions, ending the current session before opening the other |
 | Bluetooth | Connected phone name and paired-device list displayed |
-| Music | Track title and artist displayed; pressing Play on the phone while Maps was open switched audio mode and returned to Maps |
+| Music | Track title and artist displayed; music played from the phone is no longer paused by the unit; the owner reports it plays through with an iPhone |
 | Power cycle | Returns to selected Home; briefly opens TPMS app to obtain data |
 | In-launcher call bar | Displayed the number and End button during a real call |
 
@@ -71,7 +71,7 @@ An earlier test before optimization reported occasional CarPlay stutter; wireles
 | [Downloadable APK](launcher-v8/apk/ScubyDrive-v0.8.0-bench.apk) | Neutral icons instead of the two platform logos. Fresh install and smoke test reported on an Android 16 emulator at 1024 × 672, with permissions not granted; Home, Apps, Bluetooth, Settings and player opened. **This exact file has not been tested in the car.** |
 | Physical head-unit build | Same source, optional logos added; owner-reported results above on one Android 9 unit. |
 | [Home image at the top](docs/screenshots/v8-emulator/01-home-nav.png) | Earlier `ccee1ebc…` V8 build on Android 10 emulator, 2000 × 1200. |
-| [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/52765076145) | Successful offline tests, APK build/verification and artifact upload for [a1566e2](https://github.com/gopnikak47/scubydrive/commit/a1566e2ae7f108107cee23ac95c3086d9e2c45b8); not an in-car test. |
+| [GitHub Actions](https://github.com/gopnikak47/scubydrive/actions/runs/53112748258) | Successful offline tests, APK build/verification and artifact upload for [98cfca0](https://github.com/gopnikak47/scubydrive/commit/98cfca0dd9f7cfef406cee7fbd7ff387e664fe93); not an in-car test. |
 
 The [build report](launcher-v8/verification/BUILD.md) records 47 passing Python tests, two Node suites and two Java suites. Robolectric layout checks covered 14 screens and all three Home presets on earlier builds (API 28/29/36 and sizes including 800 × 480 and 1024 × 600); they were not a fresh layout test of this exact APK. Earlier software-CPU-emulator startup measurements do not represent Android OS or camera boot times in a vehicle.
 
@@ -90,7 +90,7 @@ The [build report](launcher-v8/verification/BUILD.md) records 47 passing Python 
 | Signing | APK Signature Scheme v3, development demo key |
 
 ```text
-SHA-256: e46be71ede5facd2634c6fe6414d6825019dea336fdc0dbb55c61ce81563ae3d
+SHA-256: ba5dae2b045a00d5e22710edcd2e74174a2da2fe07f90ebaefe6852d91f830c8
 ```
 
 [Checksum](launcher-v8/verification/SHA256SUMS.txt) · [Manifest](launcher-v8/verification/manifest.txt) · [Signature](launcher-v8/verification/signature.txt)
